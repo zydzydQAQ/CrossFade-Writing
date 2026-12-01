@@ -1,0 +1,22 @@
+// OriginPro 2022 LabTalk Script for fig6_eval_slo_cdf (MorphServe OSDI '27)
+// Execute from this origin/ directory using anonymous relative %Y project paths.
+[Main]
+doc -n;
+newbook name:="fig6_eval_slo_cdf_W1" option:=lsname;
+impASC fname:="%Ydata\fig6a_qps_slo_sweep.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+newbook name:="fig6_eval_slo_cdf_W2" option:=lsname;
+impASC fname:="%Ydata\fig6b_dit_improper_cdf.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+win -t plot line "fig6_eval_slo_cdf_G";
+page.unit = 0;
+page.width = 7.0000;
+page.height = 2.3500;
+layer1.x.label.fsize = 7.5;
+layer1.y.label.fsize = 7.5;
+xb.fsize = 7.5;
+xb.font = font("Arial");
+yl.fsize = 7.5;
+yl.font = font("Arial");
+legend.fsize = 7.0;
+legend.font = font("Arial");
+save "%Yfig6_eval_slo_cdf.opju";
+expGraph type:=pdf filename:="fig6_eval_slo_cdf" path:="%Y.." overwrite:=1 tr.margin:=0;

@@ -1,0 +1,15 @@
+\section{Implementation}
+\label{sec:impl}
+
+\sysname{} spans 69,356 LOC: 20,459 LOC of C++17 core, 25,324 LOC of Python runtime (engine/router/VMM/worker/simulator, model adapters, and M3 kernels), 12,995 LOC of benchmarks (including a zero-hook standalone 8-GPU vanilla \texttt{vLLM-Omni} driver), and 10,578 LOC of CTest/pytest suites.
+
+\paragraph{Zero-\texttt{nvcc} Pure C ABI Core.}
+A standard host C++17 compiler builds \texttt{libmorphserve\_\allowbreak core.so} with zero \texttt{nvcc} or \texttt{pybind11} dependencies, resolving CUDA VMM (\texttt{libcuda.so.1}) and NCCL P2P (\texttt{libnccl.so.2}) via \texttt{dlopen} at runtime.
+Python binds via \texttt{ctypes} over a 478-LOC \texttt{extern "C"} ABI (\texttt{c\_\allowbreak api.h}) exposing opaque control handles, POD telemetry structs, and \texttt{CUDAPluggableAllocator} callbacks (\texttt{tripool\_\allowbreak alloc}/\texttt{tripool\_\allowbreak free}).
+
+\paragraph{Pluggable Interfaces and Applicability.}
+Three narrow interfaces decouple hardware and models: \texttt{PageBackend} (\texttt{CudaPageAdapter} and deterministic CPU \texttt{HostMmapPageAdapter}), \texttt{PeerByteTransport} (NCCL, TCP, and in-memory FIFO), and \texttt{CPTGModelAdapter} (\texttt{BagelCPTGAdapter} wrapping \texttt{vLLM-Omni}~\cite{vllmomni2026} \texttt{BagelPipeline}~\cite{deng2025bagel}, \texttt{InternVLUCPTGAdapter} wrapping \texttt{InternVL-U}~\cite{internvlu2026}, and \texttt{SyntheticCPTGAdapter}).
+M1 and M2 run uniformly across both CPTG families; M3 activates on \texttt{tight\_\allowbreak mot} and disables cleanly on \texttt{bridge\_\allowbreak mllm\_\allowbreak dit}; M4 preempts via \texttt{PreemptionSession} on BAGEL and DiT block forward hooks (with 12\,GiB VLM/DiT co-paging) on \texttt{InternVL-U}.
+
+\paragraph{Accounting and OOM Invariants.}
+All policies share three runtime invariants: \texttt{RESET\_\allowbreak SUITE} resets PyTorch peaks and samples instantaneous \texttt{cuMemGetInfo}/NVML telemetry; OOM recovery enforces identical retry budgets (one Turn-0 coordinator retry counting any Path-A$\to$B fallback, plus up to two in-worker cleanup retries) without pausing arrival clocks; and multi-node runs combine queue wait and worker TTFT using local monotonic clocks to avoid cross-node skew.

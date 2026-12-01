@@ -1,0 +1,24 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{Unified Interleaved Multimodal Architectures}
+\label{sec:bg_arch}
+
+Open-weight unified multimodal models~\cite{deng2025bagel,internvlu2026,zhou2025transfusion,xie2025showo,chen2025januspro} follow two primary architectures governing cross-paradigm state transfer (Figure~\ref{fig:cptg_models}):
+\textbf{Tightly Coupled MoT (\texttt{tight\_mot})}---represented by \texttt{BAGEL-7B-MoT}~\cite{deng2025bagel} ($L=28$, SigLIP ViT, FLUX VAE~\cite{rombach2022ldm})---pairs dedicated AR and DiT experts per layer over one shared multi-turn KV cache, running 20 rectified-flow~\cite{esser2024sd3} 3-way CFG~\cite{ho2021cfg} steps (\texttt{main}, \texttt{cfg\_text}, \texttt{cfg\_img}).
+\textbf{Semantic-Bridge MLLM+DiT (\texttt{bridge\_mllm\_dit})}---represented by \texttt{InternVL-U}~\cite{internvlu2026} ($L=20$ DiT)---connects an AR MLLM to a separate DiT decoder via compact semantic conditioning tensors instead of raw KV caches.
+Both serve bidirectional co-creation ($\text{AR}\to\text{DiT}\to\text{AR}\to\text{DiT}$), chained editing, multi-image VQA, and Visual-CoT / high-res ($512^2$/$1024^2$) T2I with image loopback.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figure/02-background/fig2_cptg_models.pdf}
+  \caption{Cross-Paradigm Transition Graph (CPTG) archetypes: (a)~tightly coupled MoT (\texttt{BAGEL-7B-MoT}, $L=28$) carrying KV state $S_{\text{kv}}$, and (b)~semantic-bridge MLLM+DiT (\texttt{InternVL-U}, $L=20$) carrying bridge state $S_{\text{br}}$.}
+  \label{fig:cptg_models}
+\end{figure}
+
+\subsection{CPTGs, Serving SLOs, and OOM-Aware Tail Metrics}
+\label{sec:bg_cptg}
+
+We model each multi-turn session $r \in \mathcal{R}$ (arrival $a_r$) as a \emph{Cross-Paradigm Transition Graph (CPTG)} whose nodes execute AR or DiT/VAE turns separated by think time, and whose cross-paradigm edges carry transition state $S_{\text{st}}$ ($S_{\text{kv}}$ or $S_{\text{br}}$); $S_{\text{exp}}$ denotes the secondary expert weights needed to morph a GPU.
+Following prior serving evaluations~\cite{zhong2024distserve,lu2026tetriserve}, per-class SLOs scale solo unloaded latency $T_0$ by $\kappa_{\text{ar}} = 2.0\times$ for interactive AR (modality-normalized TTFT and turn-P95 TPOT $D_{\text{ar}} = 101.4\,\mathrm{ms}$ BAGEL / $88.0\,\mathrm{ms}$ InternVL-U) and $\kappa_{\text{dit}} = 3.0\times$ for $512^2$/$1024^2$ DiT completion; \texttt{cot\_then\_dit} scores AR and DiT phases independently.
+Because survivor-only percentiles mask OOM crashes, we evaluate tail latency via the OOM-aware improper empirical CDF $F_{\text{all}}(x)$ over all scheduled DiT turns, mapping OOM-aborted turns to $+\infty$ so survival $<95\%$ yields undefined P95 (\texttt{DNF}).

@@ -1,0 +1,92 @@
+\section{\sysname{} Design}
+\label{sec:design}
+
+We present \sysname{}'s architecture (\S\ref{sec:design_overview}), TriPool-VMM (\S\ref{sec:design_vmm}), dual-path routing (\S\ref{sec:design_router}), lossless state deduplication (\S\ref{sec:design_m3}), and layer-chunk preemption (\S\ref{sec:design_preempt}).
+
+\subsection{System Overview}
+\label{sec:design_overview}
+
+\sysname{} decouples control-plane scheduling from data-plane execution over the CPTG abstraction (Figure~\ref{fig:architecture}).
+An asynchronous coordinator tracks live telemetry across $N$ GPUs ($g \in \{1,\dots,N\}$, HBM budget $M$) and routes multi-turn sessions $r \in \mathcal{R}$; each worker pairs a model adapter with a GIL-free C++17 core (\texttt{libmorphserve\_\allowbreak core.so}).
+At arrival $a_r$, the coordinator picks an initial GPU from the model's CPTG class and turn modality.
+During AR turns, M1 grows KV in Arena~1 while M4 preempts colocated DiT layers for packed AR microbatches; at AR-to-DiT edges, M2 selects Path~A peer shipping or Path~B paced NUMA-mirror morphing; across chained edits, M3 deduplicates CFG prefixes via Copy-on-Write (CoW) and loops images inside HBM while M1 reclaims VAE spikes.
+\sysname{} enforces a zero-approximation contract across all modules (no quantization, pruning, or token dropping), preserving $B=1$ bit-exact AR decoding and $\text{SSIM} = 1.0000$ images.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figure/04-design/fig4_architecture.pdf}
+  \caption{Two-plane architecture of \sysname{}. The C++17 coordinator runs topology-aware dual-path routing, causal queueing, and half-node H2D pacing; workers pair TriPool-VMM with NUMA mirrors, decoupled P2P, lossless LECP CoW/loopback, and layer-chunk EDF preemption.}
+  \label{fig:architecture}
+\end{figure*}
+
+\subsection{TriPool-VMM: Three-Arena Dual-Tier Virtual Memory}
+\label{sec:design_vmm}
+
+Unlike KV-only GPU allocators~\cite{kwon2023vllm,prabhu2025vattention,guo2024gmlake,yu2026prism}, TriPool-VMM (Figure~\ref{fig:tripool_preempt}(a)) shares one bounded CUDA VMM pool across three virtual-address (VA) arenas using fine pages ($P_f = 2\,\mathrm{MiB}$) and super-handles ($P_s \in \{16, 64\}\,\mathrm{MiB}$):
+\textbf{Arena~1 (Persistent KV, $P_f = 2\,\mathrm{MiB}$)} maps KV pages on demand, sharing one split-half page ($[0,1)$ / $[1,2)\,\mathrm{MiB}$) whenever K and V each fit in ${\le}1\,\mathrm{MiB}$ (${\le}1{,}024$ tokens, halving BAGEL's 28-layer floor from 112 to 56\,MiB) before copy-free promotion.
+\textbf{Arena~2 (Scoped VAE Scratchpad, $P_s$)} serves transient VAE spikes through a PyTorch pluggable allocator with first-fit coalescing and bulk \texttt{cuMemUnmap} on scope exit.
+\textbf{Arena~3 (Expert Cache, $P_s$)} maps secondary expert layers with residency $\alpha_g \in [0, 1]$ ($28{\times}448\,\mathrm{MiB}$ at $99.22\%$ packing on BAGEL; $P_s = 16\,\mathrm{MiB}$ First-Fit Decreasing VLM/DiT co-paging on 12\,GiB \texttt{InternVL-U}), enabling zero-D2H \emph{Drop-Clean} eviction against read-only host mirrors.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figure/04-design/fig5_tripool_preempt.pdf}
+  \caption{(a)~TriPool-VMM shares one CUDA VMM pool across Arena~1 ($P_f = 2\,\mathrm{MiB}$ split-half K/V), Arena~2 ($P_s \in \{16,64\}\,\mathrm{MiB}$ VAE scratchpad), and Arena~3 ($P_s$ drop-clean experts). (b)~Layer-chunk EDF preemption bounds AR TPOT within $D_{\text{ar}}$ via quantum $k$ and coalesced microbatches.}
+  \label{fig:tripool_preempt}
+\end{figure*}
+
+When fine pages deplete, TriPool-VMM carves one free $P_s$ handle into $P_s/P_f$ fine pages; returning capacity bundles $P_s/P_f$ free fine pages into one contiguous logical super-slot via a single batched \texttt{cuMemSetAccess}, avoiding driver-release jitter.
+Each worker enforces a hard physical cap ($8.75\,\mathrm{GiB}$ reserved for $1024^2$ activations/NCCL on 40\,GB BAGEL; non-overflowing $6.5\,\mathrm{GiB}$ super + $32\,\mathrm{MiB}$ fine pool on 12\,GiB \texttt{InternVL-U}).
+Super-slot allocation follows an eight-step hierarchy: pop free $P_s$ $\to$ bundle fine pages $\to$ drain async KV swaps $\to$ grow within cap $\to$ Drop-Clean unmap unpinned tail experts ($L{-}1 \dots 0$, keeping prefix layers $0\dots\lfloor\alpha_g L\rfloor - 1$ hot for Step-1 launch) $\to$ re-bundle $\to$ LRU-swap thinking KV to host DRAM $\to$ bounded overflow if headroom permits.
+Missing layers map in one batched \texttt{cuMemSetAccess} and overlap async H2D transfers behind Step-1 prefix compute via per-layer CUDA events; Scoped-VAE unpins tail Arena~3 layers during spikes for lazy reload.
+AR decode pre-maps contiguous layer views once per loop ($0.0\,\mathrm{ms}$ fast-path overhead, $100\%$ exact), while a think-time watermark swapper (0.85 high, 0.65 low, 1.0\,s idle) offloads idle Arena~1 pages asynchronously without invalidating VAs.
+
+\subsection{Topology-Aware Dual-Path Routing and Transport}
+\label{sec:design_router}
+
+At startup, the coordinator calibrates three fabric tiers $\tau \in \{\text{intra}, \text{xsock}, \text{xnode}\}$ (bandwidth $B_{\text{p2p}}(\tau)$, handoff $T_{\text{ho}}(\tau)$, paced H2D $B_{\text{h2d}}$).
+Initial placement sends AR-only sessions to low-$\alpha_g$ GPUs, interleaved \texttt{tight\_\allowbreak mot} sessions to high-$\alpha_g$ GPUs for KV locality, and \texttt{bridge\_\allowbreak mllm\_\allowbreak dit} sessions to low-$\alpha_g$ GPUs.
+
+At an AR-to-DiT edge on source GPU $g_s$ with state $S_{\text{st}}$ and secondary expert size $S_{\text{exp}}$, let $Q_g$ be queued wait, $W_{\text{h2d}}$ half-node H2D wait, $T_{\text{map}}(g)$ remap latency, $T_{\text{step1}}$ Step-1 compute, and $\sigma(B_g) \equiv 1$ under our default analytical model.
+Our zero-parameter $L$-layer pipelined model (\texttt{pipeline\_\allowbreak analytical}) sets per-layer compute $c_{\text{eff}} = \eta T_{\text{step1}}/L$ ($\eta = 0.90$), per-layer DMA $h = S_{\text{exp}}/(L B_{\text{h2d}})$, prefix $p = \alpha_g L$, missing $m = (1{-}\alpha_g)L$, and contention-bounded overlap $\rho = \min(1, c_{\text{eff}}/h)$, giving exposed stall $T_{\text{dma}}(g) = m h$ post-eviction and $\max(0,\, h - p c_{\text{eff}},\, m h - \rho(L{-}1)c_{\text{eff}})$ in steady pipelining.
+Path~B (\texttt{in\_\allowbreak place\_\allowbreak morph}) and Path~A (\texttt{state\_\allowbreak ship}, using causal sliding-window continuation factor $\gamma = 1 + \hat{p}_{\text{edit}} \in [1, 2]$ over the last $W = 64$ sessions) cost:
+\begin{equation}
+\label{eq:path_b_cost}
+T_{\text{morph}}(g) = \sigma(B_g) Q_g + W_{\text{h2d}} + T_{\text{map}}(g) + T_{\text{dma}}(g),
+\end{equation}
+\begin{equation}
+\label{eq:path_a_cost}
+T_{\text{ship}}(g_s \to g_d) = \frac{\gamma S_{\text{st}}}{B_{\text{p2p}}(\tau)} + T_{\text{ho}}(\tau) + \sigma(B_{g_d}) Q_{g_d}.
+\end{equation}
+If $\alpha_{g_d} < 1$, the router adds $g_d$'s zero-queue morphing cost and chooses Path~A only when $\min_{g_d} T_{\text{ship}} < T_{\text{morph}}(g_s)$.
+Three guards block remote OOMs (infinite cost when peer headroom $< S_{\text{st}} + 512\,\mathrm{MiB}$), busy hot-GPU thrashing (2.0\,s hysteresis for $>64\,\mathrm{MiB}$ \texttt{tight\_\allowbreak mot} states between busy $\alpha \ge 0.99$ peers), and Ethernet stalls (128\,MiB cap on $\tau = \text{xnode}$).
+
+To prevent 98.0\,GiB host mirror duplication, \sysname{} pins one read-only \texttt{memfd} buffer per NUMA socket via \texttt{mbind} and \texttt{cuMemHostRegister} ($4.0\times$ RAM reduction to 24.5\,GiB).
+A half-node PCIe H2D pacer combines a coordinator wait ledger ($W_{\text{h2d}}$) with per-root \texttt{flock} serialization for bulk morphs ($\ge \min(8, L/4)$ missing layers), releasing the lock asynchronously once DMA finishes.
+A dedicated transfer thread overlaps non-blocking NCCL P2P sends/receives with local compute using canonical rank-ordered locking ($\text{lo} < \text{hi}$) to prevent deadlocks.
+
+\subsection{Lossless State Deduplication and GPU Loopback}
+\label{sec:design_m3}
+
+In \texttt{tight\_\allowbreak mot} 3-way CFG editing, \texttt{main} and \texttt{cfg\_\allowbreak text} share a bitwise-identical history prefix $L_{\text{sh}}$ (99.7\%--99.9\% of tokens).
+Extending prefix sharing~\cite{zheng2024sglang} with zero-copy CoW forking (\texttt{LECP}), \texttt{cfg\_\allowbreak text} aliases read-only views of \texttt{main[:L\_sh]} via $O(1)$ stride checks and binary-searched equality, halving CFG KV HBM ($-49.9\%$) while packing branch views into native non-causal attention to preserve $\text{SSIM} = 1.0000$.
+For inter-turn feedback, \sysname{} keeps VAE decode, \texttt{uint8} quantization, resizing, normalization, and ViT/VAE KV updates on GPU using cached separable 1D \texttt{float64} weights that replicate Pillow's 22-bit fixed-point bicubic filter and TorchVision's \texttt{int16} antialiasing with zero pixel drift (0-ULP \texttt{fp32} normalization, deterministic FLUX VAE seeding).
+
+\subsection{Layer-Chunk EDF Preemption and Causal Queueing}
+\label{sec:design_preempt}
+
+Because a 289.0\,ms BAGEL DiT step exceeds $D_{\text{ar}} = 101.4\,\mathrm{ms}$ by $2.85\times$~\cite{lu2026tetriserve}, \sysname{} preempts at deterministic MoT layer boundaries (10.4--13.4\,ms, $\text{CV} = 5.15\%$; Figure~\ref{fig:tripool_preempt}(b)).
+A C++17 EDF controller tracks EMA AR step time $\hat{t}_{\text{ar}}$, guard band $t_{\text{grd}} = 12.0\,\mathrm{ms}$, and branch-isolated per-layer DiT EMA $\hat{t}_{\text{lay}}$ (separating 3-way CFG from 1-branch tail steps), setting quantum $k \in \{1,\dots,L\}$ analytically:
+\begin{equation}
+\label{eq:layer_chunk}
+k = \max\!\Bigl(1,\, \min\!\Bigl(L,\, \Bigl\lfloor \frac{D_{\text{ar}} - \hat{t}_{\text{ar}} - t_{\text{grd}}}{\hat{t}_{\text{lay}}} \Bigr\rfloor\Bigr)\Bigr),
+\end{equation}
+yielding $k = 3$ at $512^2$ and $k = 1$ at $1024^2$ ($D_{\text{ar}} = 101.4\,\mathrm{ms}$), with a 1-chunk CUDA event pacing ring avoiding per-layer host syncs.
+To eliminate anti-phase ping-pong, the controller coalesces AR peers whose post-yield slack falls within:
+\begin{equation}
+\label{eq:edf_coalesce}
+w_{\text{coal}} = 2\hat{t}_{\text{ar}} + \hat{t}_{\text{lay}} + t_{\text{grd}},
+\end{equation}
+packing $B \ge 1$ tokens into a $[B, d]$ microbatch ($5.22\times$ throughput at $B = 8$, single $[B]$ \texttt{int64} readback; $100\%$ bit-exact at $B=1$, bounding $B>1$ cuBLAS \texttt{bf16} ties in \S\ref{sec:eval-exactness}).
+Five causal guards pause H2D waits during AR yields, emit EOS ACKs immediately, admit light text prefills only when slack permits while deferring heavy ViT prefills, drain active AR before FLUX VAE decode, and defer excess mid-DiT AR arrivals if they would breach an intact DiT SLO.
+
+Finally, a pure-causal per-GPU \texttt{GpuWaitQueueScheduler} (shared symmetrically across all unified baselines in \S\ref{sec:eval}, zero future-turn peeking, adapted from~\cite{jeong2025flashgen}) filters waiters whose KV+VAE footprint fits free HBM headroom and dispatches three tiers---(0)~SLO-feasible intact sessions (EDF/SRPT), (1)~feasible prior-miss sessions, (2)~expired sessions---with 45\,s / 5-bypass aging (90\,s unconditional) to prevent starvation.

@@ -1,0 +1,32 @@
+\section{Introduction}
+\label{sec:intro}
+
+Unified multimodal models consolidate autoregressive (AR) vision-language understanding and Diffusion Transformer (DiT)~\cite{peebles2023dit,esser2024sd3} image generation behind one interactive endpoint.
+Deployments span tightly coupled Mixture-of-Transformers (MoT) models---such as \texttt{BAGEL-7B-MoT}~\cite{deng2025bagel}, Transfusion~\cite{zhou2025transfusion}, and Show-o~\cite{xie2025showo}---and semantic-bridge MLLM+DiT pipelines such as \texttt{InternVL-U}~\cite{internvlu2026} and Janus-Pro~\cite{chen2025januspro}.
+Within one session, users interleave AR visual question answering (VQA), Visual Chain-of-Thought (Visual-CoT) planning, and high-resolution DiT/VAE~\cite{rombach2022ldm} synthesis whose decoded images loop back into subsequent editing turns.
+
+Serving interleaved sessions exposes an OS-level resource conflict unresolved by existing paradigms (Figure~\ref{fig:intro_paradigm}).
+\emph{Static colocation}~\cite{kwon2023vllm,zheng2024sglang,prabhu2025vattention,yu2026prism,lu2026tetriserve} pins both experts in HBM: on a 40\,GB A100 (39.49\,GiB driver-usable), \texttt{BAGEL-7B-MoT} weights occupy 27.49\,GiB allocated (27.61\,GiB reserved), so multi-turn KV growth and a $1024^2$ batch-2 VAE spike ($+7.00\,\mathrm{GiB}$) reach 38.72\,GiB, leaving $<0.8\,\mathrm{GiB}$ headroom before OOM crashes, while ${\sim}289\,\mathrm{ms}$ 3-way CFG~\cite{ho2021cfg} DiT steps head-of-line (HoL) block interactive AR tokens.
+\emph{Static disaggregation}~\cite{zhong2024distserve,patel2024splitwise,chung2026cornserve,vllmomni2026} splits AR and DiT across fixed pools, paying multi-GiB KV serialization stalls (654\,MiB and 2.61--2.87\,s/turn on stock \texttt{vLLM-Omni}~\cite{vllmomni2026}) and stranding GPUs whenever AR/DiT skews shift.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figure/01-introduction/fig1_intro_paradigm.pdf}
+  \caption{Serving paradigms on unified multimodal models. Static colocation hits HBM/VAE exhaustion and DiT HoL blocking; static disaggregation hits KV transfer stalls and skew imbalance. \sysname{} co-schedules GPU virtual memory, dual-path routing, state deduplication, and sub-step preemption.}
+  \label{fig:intro_paradigm}
+\end{figure}
+
+Profiling an 8-GPU A100 server (\S\ref{sec:motivation}) reveals four coupled bottlenecks: (1)~rigid HBM pools and up to $68.4\times$ CUDA VMM ioctl amplification at 2\,MiB granularity; (2)~transition states $S_{\text{st}}$ spanning three orders of magnitude ($0.44\,\mathrm{MiB}$ semantic bridges to multi-GiB MoT KV) across asymmetric PCIe/Ethernet fabrics; (3)~3-way CFG duplicating 99.7\%--99.9\% of history KV ($2\times$ HBM) plus 68.7--140.7\,ms/turn CPU PIL/PNG loopbacks; and (4)~${\sim}289\,\mathrm{ms}$ DiT step boundaries violating ${\sim}101\,\mathrm{ms}$ AR deadlines and uncoordinated yields causing anti-phase ping-pong.
+
+Modeling sessions as \emph{Cross-Paradigm Transition Graphs (CPTGs)}, we present \sysname{} (\S\ref{sec:design}), integrating four modules:
+\textbf{M1 (\texttt{TriPool-VMM}, \S\ref{sec:design_vmm})} unifies $P_f = 2\,\mathrm{MiB}$ KV pages and $P_s \in \{16, 64\}\,\mathrm{MiB}$ super-handles across three virtual arenas (persistent KV, bulk-unmap VAE scratchpad, drop-clean expert cache) from one bounded physical HBM pool.
+\textbf{M2 (Dual-Path Routing \& Transport, \S\ref{sec:design_router})} chooses online between Path~A peer state shipping and Path~B in-place morphing from a NUMA-shared \texttt{memfd} host mirror under half-node PCIe H2D pacing.
+\textbf{M3 (Lossless Deduplication \& Loopback, \S\ref{sec:design_m3})} eliminates $2\times$ CFG KV duplication via copy-on-write prefix sharing and replaces CPU PIL round-trips with a bit-exact \texttt{float64} GPU bicubic loopback.
+\textbf{M4 (Layer-Chunk EDF Preemption, \S\ref{sec:design_preempt})} preempts DiT at analytical $k$-layer boundaries ($k \in \{1,\dots,L\}$) and coalesces near-deadline AR streams into $[B, d]$ microbatches.
+
+Implemented in 20,459 LOC of C++17 and 25,324 LOC of Python runtime (69,356 LOC total, \S\ref{sec:impl}) across \texttt{BAGEL-7B-MoT} and \texttt{InternVL-U}, \sysname{} delivers on live $1{\times}8$ and $2{\times}8$ A100 clusters plus calibrated 64-GPU/H100 simulations (\S\ref{sec:eval}):
+\begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt,parsep=0pt]
+  \item \textbf{Zero OOM \& Tail Speedups:} 0 OOMs across all 2,217 live 8-GPU \texttt{BAGEL-7B-MoT} sessions (vs.\ 4--194 OOMs across five baselines including standalone \texttt{vLLM-Omni} on the 924-session sweep), $1.67\times$ higher Max Sustainable QPS ($0.25$ vs.\ $0.15\,\mathrm{RPS}$), $4.0\times$ lower host RAM (24.7 vs.\ 98.2\,GiB), up to $8.50\times$ lower AR TTFT P95 vs.\ \texttt{vLLM-Omni} ($3.13$ vs.\ $26.59\,\mathrm{s}$), and $1.25\times$--$1.67\times$ lower all-session DiT P95.
+  \item \textbf{Cross-Model \& Multi-Node Elasticity:} 0 OOMs and $1.67\times$ higher Turn SLO ($60.0\%$ vs.\ $36.0\%$ \texttt{Static-Fission}) under 12\,GiB \texttt{InternVL-U} quotas ($n=216$; $62.0\%$ Turn SLO and $12.2\times$ lower TTFT P95 at 40\,GB), plus $42.0\%$ Turn / $15.1\%$ Session SLO on $2{\times}8$ Ethernet ($q=1.6\,\mathrm{RPS}$, $n=384$; $1.22\times$--$3.09\times$ Turn SLO, 0 vs.\ 75--111 OOMs).
+  \item \textbf{Bit-Exact Fidelity:} $\text{SSIM}=1.0000$ across 288/288 images, 100.0\% $B=1$ greedy AR match (228/228 turns; bounding $B>1$ cuBLAS \texttt{bf16} ties in \S\ref{sec:eval-exactness}), and $0.00\,\mathrm{pp}$ MM-Vet, GenEval, and CLIP delta.
+\end{itemize}

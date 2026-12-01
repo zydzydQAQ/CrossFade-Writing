@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Serving interleaved unified multimodal models exposes a structural conflict between autoregressive decoding and iterative diffusion.
+\sysname{} integrates dual-tier \texttt{TriPool-VMM}, topology-aware dual-path routing with NUMA-shared H2D pacing, lossless copy-on-write CFG sharing and GPU loopback, and layer-chunk EDF preemption with packed AR batching.
+Across $3{,}249$ live multi-GPU sessions ($2{,}217$ 8-GPU and $528$ 16-GPU \texttt{BAGEL-7B-MoT}, plus $504$ \texttt{InternVL-U}), \sysname{} achieves $0$ OOMs ($100.0\%$ survival), lifts Max Sustainable QPS $1.67\times$ over five baselines including standalone \texttt{vLLM-Omni}, cuts AR TTFT P95 up to $8.50\times$ ($12.2\times$ on \texttt{InternVL-U}), lifts 16-GPU Ethernet Turn SLO $1.22\times$--$3.09\times$ and 12\,GiB \texttt{InternVL-U} Turn SLO $1.67\times$, and preserves bit-exact parity ($\text{SSIM} = 1.0000$ across $288/288$ images).

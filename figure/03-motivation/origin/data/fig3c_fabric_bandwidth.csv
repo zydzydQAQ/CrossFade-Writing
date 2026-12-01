@@ -1,0 +1,7 @@
+tier_label,tier_key,effective_gbps_per_gpu
+Intra-Half 1-Pair P2P,intra_half_1p,10.58
+Solo H2D (1 GPU),solo_h2d,8.55
+Intra-Half 4-Pair P2P,intra_half_4p,4.92
+4-Way H2D (Half Root),h2d_4way,2.58
+Cross-Half 4-Pair P2P,cross_half,2.5
+Inter-Node Ethernet,inter_node,1.12

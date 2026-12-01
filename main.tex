@@ -1,0 +1,53 @@
+% OSDI '27 Submission — Official USENIX Template (usenix2019_v3.sty)
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix2019_v3}
+
+% Standard math, tables, graphics, and captions (zero margin/font/leading overrides)
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[labelfont=bf]{caption}
+
+\newcommand{\sysname}{MorphServe}
+
+\definecolor{insightbg}{RGB}{246,248,250}
+\definecolor{insightframe}{RGB}{120,130,140}
+\newcommand{\insightbox}[2]{%
+  \par\vskip\smallskipamount\noindent
+  \fcolorbox{insightframe}{insightbg}{%
+    \parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{%
+      \textbf{#1:} #2%
+    }%
+  }\par\vskip\smallskipamount%
+}
+
+\begin{document}
+
+\date{}
+
+\title{\Large \bf \sysname{}: Elastic Cross-Paradigm Serving for Unified Multimodal Models\\
+  via Three-Arena GPU Virtual Memory and Sub-Step Preemption}
+
+\author{
+{\rm Anonymous OSDI '27 Submission}\\
+Paper \#XXX
+}
+
+\maketitle
+
+\input{body/00-abstract}
+\input{body/01-introduction}
+\input{body/02-background}
+\input{body/03-motivation}
+\input{body/04-design}
+\input{body/05-implementation}
+\input{body/06-evaluation}
+\input{body/07-relatedwork}
+\input{body/08-conclusion}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,6 @@
+policy_key,policy_label,steady_turn_slo_pct,steady_session_slo_pct,steady_turn_goodput_rps,steady_survival_pct,oom_sessions,cross_node_ships,max_cross_node_ship_mib,dit_turn_p95_s
+morphserve,MorphServe,42.0,15.1,0.2408,100.0,0,36,13.18,217.68
+monolithic_dp,Monolithic-DP,14.8,4.7,0.0849,74.4,111,0,0.0,140.87
+monolithic_kv_swap,Mono-KVSwap,13.6,3.5,0.078,100.0,1,0,0.0,240.35
+prism_tetriserve_coloc,Prism+TetriServe,19.6,7.0,0.1124,100.0,0,0,0.0,249.75
+static_nccl_fission,Static-Fission,34.4,8.1,0.1972,80.2,75,0,0.0,281.12

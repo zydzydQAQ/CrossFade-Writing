@@ -1,0 +1,19 @@
+phase_key,phase_label,policy_key,policy_label,joint_slo_attainment_pct,ar_slo_attainment_pct,dit_slo_attainment_pct,survival_rate_pct,oom_sessions,ar_ttft_p95_s,dit_turn_p95_s
+ar80_dit20,P1: AR80:DiT20,morphserve,MorphServe,41.7,61.5,71.9,100.0,0,9.085,256.665
+ar80_dit20,P1: AR80:DiT20,monolithic_dp,Monolithic-DP,29.2,32.3,75.0,86.5,13,17.931,159.107
+ar80_dit20,P1: AR80:DiT20,monolithic_kv_swap,Mono-KVSwap,30.2,42.7,74.0,99.0,1,18.731,215.573
+ar80_dit20,P1: AR80:DiT20,prism_tetriserve_coloc,Prism+TetriServe,31.2,46.9,68.8,100.0,0,9.456,351.522
+ar80_dit20,P1: AR80:DiT20,static_nccl_fission,Static-Fission,6.2,13.5,59.4,90.6,9,20.598,331.93
+ar80_dit20,P1: AR80:DiT20,vanilla_vllm_omni,vLLM-Omni,20.8,29.2,74.0,96.9,3,29.681,53.071
+ar20_dit80,P2: AR20:DiT80,morphserve,MorphServe,12.5,79.2,20.8,100.0,0,10.746,312.965
+ar20_dit80,P2: AR20:DiT80,monolithic_dp,Monolithic-DP,4.2,25.0,17.7,56.2,42,57.462,356.426
+ar20_dit80,P2: AR20:DiT80,monolithic_kv_swap,Mono-KVSwap,4.2,57.3,19.8,97.9,2,66.554,360.163
+ar20_dit80,P2: AR20:DiT80,prism_tetriserve_coloc,Prism+TetriServe,3.1,56.2,20.8,100.0,0,13.716,329.123
+ar20_dit80,P2: AR20:DiT80,static_nccl_fission,Static-Fission,4.2,40.6,10.4,62.5,36,16.476,413.159
+ar20_dit80,P2: AR20:DiT80,vanilla_vllm_omni,vLLM-Omni,14.6,51.0,42.7,93.8,6,39.484,50.057
+ar50_dit50,P3: AR50:DiT50,morphserve,MorphServe,6.2,60.4,26.0,100.0,0,14.153,305.671
+ar50_dit50,P3: AR50:DiT50,monolithic_dp,Monolithic-DP,2.1,13.5,24.0,50.0,48,96.238,213.292
+ar50_dit50,P3: AR50:DiT50,monolithic_kv_swap,Mono-KVSwap,1.0,32.3,26.0,97.9,2,81.722,380.015
+ar50_dit50,P3: AR50:DiT50,prism_tetriserve_coloc,Prism+TetriServe,2.1,34.4,27.1,99.0,1,16.029,346.336
+ar50_dit50,P3: AR50:DiT50,static_nccl_fission,Static-Fission,1.0,22.9,21.9,68.8,30,46.117,433.053
+ar50_dit50,P3: AR50:DiT50,vanilla_vllm_omni,vLLM-Omni,9.4,27.1,53.1,92.7,7,37.881,44.626

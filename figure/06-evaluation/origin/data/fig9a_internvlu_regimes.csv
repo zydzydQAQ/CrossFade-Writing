@@ -1,0 +1,10 @@
+regime_key,regime_label,policy_key,policy_label,steady_turn_slo_pct,steady_session_slo_pct,steady_survival_pct,oom_sessions,dit_turn_p95_s,peak_nvml_gib
+regime_a_40gb_burst,40 GB Unconst.,morphserve,MorphServe,62.0,20.9,100.0,0,136.991,19.38
+regime_a_40gb_burst,40 GB Unconst.,monolithic_dp,Monolithic-DP,30.3,7.9,100.0,0,154.912,17.39
+regime_a_40gb_burst,40 GB Unconst.,prism_tetriserve_coloc,Prism+TetriServe,56.4,15.1,100.0,0,136.688,17.56
+regime_a_40gb_burst,40 GB Unconst.,static_nccl_fission,Static-Fission,28.8,6.5,100.0,0,128.928,11.37
+regime_b_memory_capped,12 GiB Quota,morphserve,MorphServe,60.0,20.7,100.0,0,85.868,11.07
+regime_b_memory_capped,12 GiB Quota,monolithic_dp,Monolithic-DP,41.0,19.6,80.4,36,46.391,13.08
+regime_b_memory_capped,12 GiB Quota,prism_tetriserve_coloc,Prism+TetriServe,42.3,19.6,80.4,36,41.182,13.07
+regime_b_memory_capped,12 GiB Quota,static_nccl_fission,Static-Fission,36.0,7.6,100.0,0,74.094,11.24
+regime_b_memory_capped,12 GiB Quota,naive_host_offload,Naive-Offload,32.3,9.8,80.4,36,50.19,13.09

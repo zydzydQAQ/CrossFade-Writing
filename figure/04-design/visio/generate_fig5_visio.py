@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Generate native editable OpenXML Visio (.vsdx) for Figure 5 of MorphServe (OSDI '27).
+
+Canvas: 7.000 in x 2.55 in (504.00 pt x 183.60 pt) — exact USENIX double-column width.
+Two side-by-side panels with bold sub-captions strictly below each panel:
+  (a) TriPool-VMM 3-Arena Dual-Tier (2 MiB / 64 MiB) Page Sharing & Scoped-VAE Drop-Clean
+  (b) Deterministic Layer-Chunk EDF Preemption + Anti-Phase [B, d] Coalescing Timeline
+      vs. Non-Preemptive FCFS & Step-Level Preemption
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+VISIO_DIR = Path(__file__).resolve().parent
+REPO_ROOT = VISIO_DIR.parents[2]
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+from visio_xml_lib import (  # noqa: E402
+    BG_AMBER_MID,
+    BG_AMBER_SOFT,
+    BG_BAR,
+    BG_BLUE_MID,
+    BG_GREEN_SOFT,
+    BG_PURPLE_MID,
+    BG_PURPLE_SOFT,
+    BG_RED_MIST,
+    BG_RED_SOFT,
+    BG_REGION,
+    BG_TEAL_MID,
+    COL_AMBER,
+    COL_BLUE,
+    COL_BORDER,
+    COL_BORDER_MUTED,
+    COL_MUTED,
+    COL_OURS,
+    COL_PURPLE,
+    COL_TEAL,
+    COL_TEXT,
+    LP_SHDASH,
+    VisioCanvas,
+)
+
+OUT_VSDX = VISIO_DIR / "fig5_tripool_preempt.vsdx"
+
+
+def build_fig5() -> VisioCanvas:
+    c = VisioCanvas(
+        width_in=7.000,
+        height_in=2.55,
+        title="Figure 5 - TriPool-VMM & Layer-Chunk EDF Preemption",
+        page_name="Figure 5",
+    )
+    # 504.00 pt x 183.60 pt
+
+    # =========================================================================
+    # PANEL (a): TRIPOOL-VMM DUAL-TIER PAGE SHARING & SCOPED-VAE DROP-CLEAN
+    # Frame x: 2.5 .. 248.5 (w=246.0), y: 14.5 .. 181.6 (h=167.1)
+    # =========================================================================
+    c.box_pt("PanelA_Frame", 2.5, 14.5, 246.0, 167.1, fc=BG_REGION, ec=COL_BORDER, lw=0.65, r_pt=1.6)
+
+    # Top title banner inside Panel (a)
+    c.txt_pt(
+        "PanelA_TopLbl", 125.5, 175.8,
+        "Three Virtual Arenas Sharing One Dual-Tier Physical HBM Pool",
+        fs=7.1, bold=True, col=COL_TEXT, box_w_pt=235.0, box_h_pt=8.6,
+    )
+
+    # Left column: 3 Virtual Address Arenas (matching Section 4.1 numbering: A1 KV, A2 VAE, A3 Expert)
+    c.box_pt(
+        "PanelA_Arena1", 6.5, 147.8, 84.0, 21.8,
+        fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.62, r_pt=1.0,
+        spans=[
+            ("Arena 1: KV Cache\n", True, 0),
+            ("P", False, 0), ("f", False, 2), ("=2 MiB Split K/V", False, 0),
+        ],
+        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.5,
+    )
+    c.box_pt(
+        "PanelA_Arena2", 6.5, 122.4, 84.0, 21.8,
+        fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.62, r_pt=1.0,
+        spans=[
+            ("Arena 2: Scoped VAE\n", True, 0),
+            ("P", False, 0), ("s", False, 2), ("=16/64 MiB Scratch", False, 0),
+        ],
+        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.5,
+    )
+    c.box_pt(
+        "PanelA_Arena3", 6.5, 97.0, 84.0, 21.8,
+        fc=BG_RED_SOFT, ec=COL_OURS, lw=0.62, r_pt=1.0,
+        spans=[("Arena 3: Expert Cache\n", True, 0), ("28L x 448 MiB (Drop)", False, 0)],
+        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.5,
+    )
+
+    # Center column: Dual-Tier Physical Pool (x: 104.5 .. 175.5, w = 71.0, y: 97.0 .. 169.6)
+    c.box_pt(
+        "PanelA_PhysPool", 104.5, 97.0, 71.0, 72.6,
+        fc="#FFFFFF", ec=COL_BORDER, lw=0.65, r_pt=1.2,
+        text="Physical HBM Pool", fs=7.0, bold=True, col=COL_TEXT,
+        horz_align=1, vert_align=0, margin_top_pt=1.5,
+    )
+    c.box_pt(
+        "PanelA_Fine", 108.0, 138.0, 64.0, 21.0,
+        fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.55, r_pt=0.9,
+        spans=[("2 MiB Fine\n", True, 0), ("84 us / page", False, 0)],
+        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
+    )
+    c.arrow_pt("PanelA_CarveArr", 140.0, 137.8, 140.0, 122.8, col=COL_TEAL, lw=0.80, head_l_pt=2.4, head_w_pt=2.0, bidir=True)
+    c.txt_pt("PanelA_CarveLbl", 140.0, 130.3, "Carve / Bundle", fs=7.0, bold=True, col=COL_TEAL, box_w_pt=58.0, box_h_pt=8.2)
+    c.box_pt(
+        "PanelA_Super", 108.0, 100.5, 64.0, 21.5,
+        fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.55, r_pt=0.9,
+        spans=[("64 MiB Super\n", True, 0), ("0.66 ms / 512 MiB", False, 0)],
+        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
+    )
+
+    # Right column: NUMA Host Mirror (x: 186.5 .. 244.5, w = 58.0, y: 97.0 .. 169.6)
+    c.box_pt(
+        "PanelA_Mirror", 186.5, 97.0, 58.0, 72.6,
+        fc=BG_PURPLE_SOFT, ec=COL_PURPLE, lw=0.62, r_pt=1.2,
+        spans=[
+            ("NUMA memfd\nHost Mirror\n", True, 0),
+            ("12.21 GiB\nClean Copy\n\nPaced H2D\n11.9 GB/s", False, 0),
+        ],
+        fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.5,
+    )
+
+    # Remap arrows: Arenas -> Physical Pool (zero crossings!)
+    c.arrow_pt("PanelA_Map1", 90.7, 158.0, 104.3, 150.0, col=COL_TEAL, lw=0.82, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("PanelA_Map2", 90.7, 133.0, 104.3, 115.0, col=COL_AMBER, lw=0.82, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("PanelA_Map3", 90.7, 108.0, 104.3, 108.0, col=COL_OURS, lw=0.82, head_l_pt=2.6, head_w_pt=2.1)
+
+    # Mirror <-> Physical Pool arrows
+    c.arrow_pt("PanelA_H2D", 186.3, 148.0, 175.7, 148.0, col=COL_PURPLE, lw=0.85, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("PanelA_Drop", 175.7, 112.0, 186.3, 112.0, col=COL_OURS, lw=0.80, lp=LP_SHDASH, head_l_pt=2.5, head_w_pt=2.0)
+
+    # Bottom lifecycle strip inside Panel (a): Scoped-VAE Drop-Clean (y: 19.0 .. 90.5)
+    c.box_pt(
+        "PanelA_VAE_Frame", 6.5, 19.0, 238.0, 71.5,
+        fc="#FFFFFF", ec=COL_BORDER_MUTED, lw=0.58, r_pt=1.2,
+        spans=[
+            ("Scoped-VAE Lifecycle (1024", True, 0),
+            ("2", True, 1),
+            (" Spike +3.5-7.0 GiB, 0 OOM)", True, 0),
+        ],
+        fs=7.0, col=COL_TEXT, horz_align=1, vert_align=0, margin_top_pt=1.8,
+    )
+    c.box_pt(
+        "PanelA_Step1", 10.5, 23.8, 70.5, 52.5,
+        fc=BG_RED_SOFT, ec=COL_OURS, lw=0.58, r_pt=1.0,
+        spans=[
+            ("1. Drop-Clean\n", True, 0),
+            ("Unmap Gen\nα", False, 0), ("g", False, 2), (": 1.0->0.18\n~2.0 ms\n(Zero D2H)", False, 0),
+        ],
+        fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
+    )
+    c.arrow_pt("PanelA_S12", 81.2, 50.0, 90.2, 50.0, col=COL_OURS, lw=0.85, head_l_pt=2.6, head_w_pt=2.1)
+
+    c.box_pt(
+        "PanelA_Step2", 90.5, 23.8, 70.5, 52.5,
+        fc=BG_AMBER_SOFT, ec=COL_AMBER, lw=0.58, r_pt=1.0,
+        spans=[
+            ("2. VAE Spike\n", True, 0),
+            ("Map 64 MiB Super\n5.39 ms / 4 GiB\n35.5x vs 2 MiB\nZero Overflow", False, 0),
+        ],
+        fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
+    )
+    c.arrow_pt("PanelA_S23", 161.2, 50.0, 170.2, 50.0, col=COL_TEAL, lw=0.85, head_l_pt=2.6, head_w_pt=2.1)
+
+    c.box_pt(
+        "PanelA_Step3", 170.5, 23.8, 70.0, 52.5,
+        fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.58, r_pt=1.0,
+        spans=[
+            ("3. Restore H2D\n", True, 0),
+            ("Async Stream\n1,043 ms Hid.\n(95% at α=0.25)\nBit-Exact", False, 0),
+        ],
+        fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
+    )
+
+    # Bottom sub-caption (a) strictly BELOW Panel (a)
+    c.txt_pt(
+        "Subcap_A", 125.5, 7.2,
+        "(a) TriPool-VMM Dual-Tier Sharing & Scoped-VAE Drop-Clean",
+        fs=7.2, bold=True, col=COL_TEXT, box_w_pt=244.0, box_h_pt=9.5,
+    )
+
+    # =========================================================================
+    # PANEL (b): LAYER-CHUNK EDF PREEMPTION & [B, d] COALESCING TIMELINE
+    # Frame x: 255.5 .. 501.5 (w=246.0), y: 14.5 .. 181.6 (h=167.1)
+    # =========================================================================
+    c.box_pt("PanelB_Frame", 255.5, 14.5, 246.0, 167.1, fc=BG_REGION, ec=COL_BORDER, lw=0.65, r_pt=1.6)
+
+    # Legend strip at top of Panel (b)
+    c.box_pt("PanelB_LegBg", 259.5, 166.8, 238.0, 11.4, fc=BG_BAR, ec=COL_BORDER_MUTED, lw=0.45, r_pt=0.9)
+    c.box_pt("PanelB_SwDiT", 263.0, 169.3, 8.5, 6.4, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.50)
+    c.txt_pt("PanelB_SwDiTLbl", 273.5, 172.5, "DiT Layers", fs=7.0, ha="left", box_w_pt=40.0, box_h_pt=8.2)
+
+    c.box_pt("PanelB_SwAR", 314.5, 169.3, 8.5, 6.4, fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.50)
+    c.txt_pt("PanelB_SwARLbl", 325.0, 172.5, "AR [B, d]", fs=7.0, ha="left", box_w_pt=38.0, box_h_pt=8.2)
+
+    c.box_pt("PanelB_SwMiss", 365.5, 169.3, 8.5, 6.4, fc=BG_RED_SOFT, ec=COL_OURS, lw=0.55)
+    c.txt_pt("PanelB_SwMissLbl", 376.0, 172.5, "SLO Miss", fs=7.0, ha="left", box_w_pt=40.0, box_h_pt=8.2)
+
+    c.line_pt("PanelB_SwTick", 420.5, 168.8, 420.5, 176.2, col=COL_OURS, lw=1.10)
+    c.txt_pt("PanelB_SwTickLbl", 424.5, 172.5, "Layer Yield", fs=7.0, ha="left", box_w_pt=46.0, box_h_pt=8.2)
+
+    tx0 = 313.0  # Timeline X start (width = 182 pt -> x: 313..495)
+
+    # --- Track 1: Non-Preemptive FCFS (y: 127.0 .. 162.0) ---
+    c.txt_pt("Track1_Lbl", 285.0, 148.5, "FCFS\n(No Preempt)", fs=7.0, bold=True, col=COL_TEXT, box_w_pt=50.0, box_h_pt=18.0)
+    c.box_pt(
+        "Track1_DiT", tx0, 142.0, 146.0, 16.5,
+        fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8,
+        text="DiT 20-Step Run (5,004 ms, Uninterruptible)", fs=7.0, bold=False, col=COL_TEXT,
+    )
+    c.box_pt(
+        "Track1_AR", tx0 + 146.8, 142.0, 35.2, 16.5,
+        fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8,
+        text="AR1+2", fs=7.0, bold=True, col="#1E3A8A",
+    )
+    c.box_pt(
+        "Track1_Stall", tx0, 127.5, 182.0, 12.2,
+        fc=BG_RED_SOFT, ec=COL_OURS, lw=0.55, r_pt=0.8, lp=LP_SHDASH,
+        text="AR Blocked Behind Full DiT: TTFT max = 4,584 ms",
+        fs=7.0, bold=True, col=COL_OURS,
+    )
+
+    # --- Track 2: Step-Level Preempt (y: 86.0 .. 121.0) ---
+    c.txt_pt("Track2_Lbl", 285.0, 107.5, "Step-Preempt\n(Prism/Tetri.)", fs=7.0, bold=True, col=COL_TEXT, box_w_pt=52.0, box_h_pt=18.0)
+    c.box_pt("Track2_S1", tx0, 101.0, 64.5, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="DiT Step 1 (286 ms)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.4)
+    c.box_pt("Track2_AR1", tx0 + 65.1, 101.0, 17.5, 16.5, fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8, text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.3)
+    c.box_pt("Track2_S2", tx0 + 83.2, 101.0, 64.5, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="DiT Step 2 (286 ms)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.4)
+    c.box_pt("Track2_AR2", tx0 + 148.3, 101.0, 17.5, 16.5, fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8, text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.3)
+    c.box_pt("Track2_Ell", tx0 + 166.4, 101.0, 15.6, 16.5, fc="#FFFFFF", ec=COL_BORDER_MUTED, lw=0.45, r_pt=0.8, text="...", fs=7.0, bold=True, col=COL_MUTED)
+    c.box_pt(
+        "Track2_Miss", tx0, 86.5, 182.0, 12.2,
+        fc=BG_RED_SOFT, ec=COL_OURS, lw=0.55, r_pt=0.8, lp=LP_SHDASH,
+        text="TPOT P99 = 345.8 ms > 102.5 ms SLO (18.4% Met)",
+        fs=7.0, bold=True, col=COL_OURS, margin_lr_pt=0.6,
+    )
+
+    # --- Track 3: MorphServe Deterministic Layer-Chunk EDF (y: 34.5 .. 82.0) ---
+    c.box_pt("Track3_HiBg", 258.5, 34.0, 240.0, 48.0, fc=BG_RED_MIST, ec=COL_OURS, lw=0.82, r_pt=1.2)
+    c.txt_pt("Track3_Lbl", 285.0, 58.0, "MorphServe\nChunk-EDF\n(k=3, [B, d])", fs=7.0, bold=True, col="#991B1B", box_w_pt=52.0, box_h_pt=28.0)
+
+    # 5 alternating chunks of kL + coalesced AR microbatch across 182 pt
+    cur_x = tx0
+    for idx in range(5):
+        w_dit = 20.5
+        w_ar = 14.5
+        c.box_pt(
+            f"Track3_DiT_{idx}", cur_x, 56.0, w_dit, 16.0,
+            fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.55, r_pt=0.6,
+            text="kL", fs=7.0, bold=False, col=COL_TEXT, margin_lr_pt=0.3,
+        )
+        # Crimson yield tick at layer-chunk boundary
+        c.line_pt(f"Track3_Yld_{idx}", cur_x + w_dit + 0.5, 54.0, cur_x + w_dit + 0.5, 73.5, col=COL_OURS, lw=1.05)
+        cur_x += w_dit + 1.0
+        c.box_pt(
+            f"Track3_AR_{idx}", cur_x, 56.0, w_ar, 16.0,
+            fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.6,
+            text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.2,
+        )
+        cur_x += w_ar + 0.6
+
+    # Anti-phase coalescing window callout
+    c.txt_pt(
+        "Track3_CoalLbl", tx0 + 91.0, 77.5,
+        spans=[
+            ("w", True, 0), ("coal", True, 2),
+            (" Packs AR Tokens into 1 [B, d] Step (5.22x wall)", True, 0),
+        ],
+        fs=7.0, col="#1E3A8A", box_w_pt=182.0, box_h_pt=8.2,
+    )
+
+    c.box_pt(
+        "Track3_Pass", tx0, 37.5, 182.0, 14.5,
+        fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.65, r_pt=0.9,
+        text="TTFT 91.3 ms | TPOT P99 94.5 ms < 102.5 ms (100%)",
+        fs=7.0, bold=True, col=COL_TEAL, margin_lr_pt=0.5,
+    )
+
+    # Bottom time axis arrow inside Panel (b)
+    c.arrow_pt("PanelB_TimeAxis", tx0, 27.0, tx0 + 182.0, 27.0, col=COL_BORDER, lw=0.80, head_l_pt=3.0, head_w_pt=2.3)
+    c.txt_pt(
+        "PanelB_AxisLbl", tx0 + 91.0, 19.8,
+        spans=[
+            ("Timeline (ms) — 2.0x TPOT Deadline D", False, 0),
+            ("ar", False, 2),
+            (" = 102.5 ms", False, 0),
+        ],
+        fs=7.0, col=COL_MUTED, box_w_pt=188.0, box_h_pt=8.4,
+    )
+
+    # Bottom sub-caption (b) strictly BELOW Panel (b)
+    c.txt_pt(
+        "Subcap_B", 378.5, 7.2,
+        "(b) Deterministic Layer-Chunk EDF & [B, d] Coalescing Timeline",
+        fs=7.2, bold=True, col=COL_TEXT, box_w_pt=244.0, box_h_pt=9.5,
+    )
+    return c
+
+
+def main() -> None:
+    canvas = build_fig5()
+    n_shapes = canvas.save_and_validate(OUT_VSDX)
+    print(f"[OK] {OUT_VSDX} ({OUT_VSDX.stat().st_size:,} bytes, {n_shapes} shapes, XML validated)")
+
+
+if __name__ == "__main__":
+    main()

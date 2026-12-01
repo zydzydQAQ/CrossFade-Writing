@@ -1,0 +1,5 @@
+stage,und_expert_gib,gen_expert_gib,vit_vae_overhead_gib,kv_and_cache_gib,vae_spike_gib,total_reserved_gib
+Static Load,14.185,12.208,1.22,0.0,0.0,27.613
++4-Turn KV & Alloc.,14.185,12.208,1.22,6.766,0.0,34.379
++VAE 1024² (b=1),14.185,12.208,1.22,5.604,3.501,36.719
++VAE 1024² (b=2),14.185,12.208,1.22,4.109,7.002,38.725

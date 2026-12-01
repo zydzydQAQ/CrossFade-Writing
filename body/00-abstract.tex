@@ -1,0 +1,9 @@
+\begin{abstract}
+Unified multimodal models merge autoregressive (AR) understanding and Diffusion Transformer (DiT) synthesis inside multi-turn sessions, spanning Mixture-of-Transformers (\texttt{BAGEL-7B-MoT}) and semantic-bridge pipelines (\texttt{InternVL-U}).
+Static colocation pins both experts in GPU HBM, triggering out-of-memory (OOM) crashes under multi-turn KV growth and VAE decode spikes while ${\sim}289\,\mathrm{ms}$ DiT steps block interactive AR tokens.
+Static disaggregation isolates stages onto fixed GPUs, incurring multi-GiB KV transfer stalls and stranding capacity under shifting modality skews.
+
+We present \sysname{}, an elastic serving system unified over Cross-Paradigm Transition Graphs (CPTGs).
+\sysname{} combines \texttt{TriPool-VMM} (unifying fine KV pages, bulk-unmap transient workspaces, and drop-clean expert layers) with dual-path elastic routing between peer state shipping and paced, NUMA-shared in-place morphing, alongside copy-on-write CFG prefix sharing, bit-exact GPU loopback, and layer-chunk EDF preemption with packed AR batching.
+Across 3,249 live 8- and 16-GPU A100 sessions (2,217 8-GPU and 528 16-GPU \texttt{BAGEL-7B-MoT}, plus 504 \texttt{InternVL-U}), \sysname{} achieves 0 OOMs (vs.\ 4--194 OOMs across five baselines including standalone \texttt{vLLM-Omni} on the 924-session sweep), raises Max Sustainable QPS $1.67\times$, cuts AR TTFT P95 up to $8.50\times$ vs.\ \texttt{vLLM-Omni} ($12.2\times$ on \texttt{InternVL-U}), reduces host RAM $4.0\times$, delivers $1.67\times$ higher Turn SLO under 12\,GiB \texttt{InternVL-U} quotas and $1.22\times$--$3.09\times$ over 1.07\,GB/s Ethernet ($16{\times}$A100), and preserves $\text{SSIM}=1.0000$ across 288/288 images and 100.0\% $B=1$ greedy AR match.
+\end{abstract}

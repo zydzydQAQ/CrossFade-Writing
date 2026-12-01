@@ -1,0 +1,606 @@
+\begin{thebibliography}{10}
+
+\bibitem{agarwal2024nirvana}
+Shubham Agarwal, Subrata Mitra, Sarthak Chakraborty, Srikrishna Karanam, Koyel
+  Mukherjee, and Shiv~Kumar Saini.
+\newblock Approximate caching for efficiently serving text-to-image diffusion
+  models.
+\newblock In {\em Proceedings of the USENIX Symposium on Networked Systems
+  Design and Implementation (NSDI)}, pages 1173--1189, 2024.
+
+\bibitem{agrawal2024sarathi}
+Amey Agrawal, Nitin Kedia, Ashish Panwar, Jayashree Mohan, Nipun Kwatra,
+  Bhargav~S. Gulavani, Alexey Tumanov, and Ramachandran Ramjee.
+\newblock Taming throughput-latency tradeoff in {LLM} inference with
+  {Sarathi-Serve}.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 117--134, 2024.
+
+\bibitem{ahmad2025diffserve}
+Sohaib Ahmad, Qizheng Yang, Haoliang Wang, Ramesh~K. Sitaraman, and Hui Guan.
+\newblock {DiffServe}: Efficiently serving text-to-image diffusion models with
+  query-aware model scaling.
+\newblock In {\em Proceedings of the Conference on Machine Learning and Systems
+  (MLSys)}, volume~7, 2025.
+
+\bibitem{alibaba2026gentd26}
+{Alibaba Group}.
+\newblock {GenTD26}: Production generative-{AI} serving trace
+  (\texttt{cluster-trace-v2026-GenAI}).
+\newblock \url{https://github.com/alibaba/clusterdata}, 2026.
+
+\bibitem{bai2020pipeswitch}
+Zhihao Bai, Zhen Zhang, Yibo Zhu, and Xin Jin.
+\newblock {PipeSwitch}: Fast pipelined context switching for deep learning
+  applications.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 499--514, 2020.
+
+\bibitem{chen2025januspro}
+Xiaokang Chen, Zhiyu Wu, Xingchao Liu, Zizheng Pan, Wen Liu, Zhenda Xie,
+  Xingkai Yu, and Chong Ruan.
+\newblock {Janus-Pro}: Unified multimodal understanding and generation with
+  data and model scaling.
+\newblock arXiv preprint arXiv:2501.17811, 2025.
+
+\bibitem{cheng2026kunserve}
+Rongxin Cheng, Yuxin Lai, Xingda Wei, Rong Chen, and Haibo Chen.
+\newblock {KunServe}: Parameter-centric memory management for efficient memory
+  overloading handling in {LLM} serving.
+\newblock In {\em Proceedings of the European Conference on Computer Systems
+  (EuroSys)}, pages 1244--1260, 2026.
+
+\bibitem{chung2026cornserve}
+Jae-Won Chung, Jeff~J. Ma, Jisang Ahn, Yizhuo Liang, Akshay Jajoo, Myungjin
+  Lee, and Mosharaf Chowdhury.
+\newblock {Cornserve}: A distributed serving system for any-to-any multimodal
+  models.
+\newblock In {\em Proceedings of the ACM Conference on AI and Agentic Systems
+  (CAIS)}, 2026.
+
+\bibitem{dao2024flashattention2}
+Tri Dao.
+\newblock {FlashAttention-2}: Faster attention with better parallelism and work
+  partitioning.
+\newblock In {\em Proceedings of the International Conference on Learning
+  Representations (ICLR)}, 2024.
+
+\bibitem{dao2022flashattention}
+Tri Dao, Daniel~Y. Fu, Stefano Ermon, Atri Rudra, and Christopher R{\'e}.
+\newblock {FlashAttention}: Fast and memory-efficient exact attention with
+  {IO}-awareness.
+\newblock In {\em Proceedings of the Advances in Neural Information Processing
+  Systems (NeurIPS)}, pages 16344--16359, 2022.
+
+\bibitem{deng2025bagel}
+Chaorui Deng, Deyao Zhu, Kunchang Li, Chenhui Gou, Feng Li, Zeyu Wang, Shu
+  Zhong, Weihao Yu, Xiaonan Nie, Ziang Song, Guang Shi, and Haoqi Fan.
+\newblock Emerging properties in unified multimodal pretraining.
+\newblock arXiv preprint arXiv:2505.14683, 2025.
+
+\bibitem{dong2026triinfer}
+Xianzhe Dong, Tongxuan Liu, Yuting Zeng, Weizhe Huang, Xiaoyang Zhao, Siyu Wu,
+  Liangyu Liu, Yang Liu, Yu~Wu, Hailong Yang, Ke~Zhang, and Jing Li.
+\newblock {TriInfer}: Hybrid {EPD} disaggregation for efficient multimodal
+  large language model inference.
+\newblock In {\em Proceedings of the Conference on Machine Learning and Systems
+  (MLSys)}, volume~8, pages 1670--1684, 2026.
+
+\bibitem{duan2024muxserve}
+Jiangfei Duan, Runyu Lu, Haojie Duanmu, Xiuhong Li, Xingcheng Zhang, Dahua Lin,
+  Ion Stoica, and Hao Zhang.
+\newblock {MuxServe}: Flexible spatial-temporal multiplexing for multiple {LLM}
+  serving.
+\newblock In {\em Proceedings of the International Conference on Machine
+  Learning (ICML)}, pages 11905--11917, 2024.
+
+\bibitem{esser2024sd3}
+Patrick Esser, Sumith Kulal, Andreas Blattmann, Rahim Entezari, Jonas
+  M{\"u}ller, Harry Saini, Yam Levi, Dominik Lorenz, Axel Sauer, Frederic
+  Boesel, Dustin Podell, Tim Dockhorn, Zion English, Kyle Lacey, Alex Goodwin,
+  Yannik Marek, and Robin Rombach.
+\newblock Scaling rectified flow transformers for high-resolution image
+  synthesis.
+\newblock In {\em Proceedings of the International Conference on Machine
+  Learning (ICML)}, pages 12606--12633, 2024.
+
+\bibitem{fang2025pipefusion}
+Jiarui Fang, Jinzhe Pan, Aoyu Li, Xibo Sun, and Jiannan Wang.
+\newblock {PipeFusion}: Patch-level pipeline parallelism for diffusion
+  transformers inference.
+\newblock In {\em Proceedings of the Advances in Neural Information Processing
+  Systems (NeurIPS)}, pages 98434--98455, 2025.
+
+\bibitem{fang2024xdit}
+Jiarui Fang, Jinzhe Pan, Xibo Sun, Aoyu Li, and Jiannan Wang.
+\newblock {xDiT}: An inference engine for diffusion transformers ({DiTs}) with
+  massive parallelism.
+\newblock arXiv preprint arXiv:2411.01738, 2024.
+
+\bibitem{fu2024serverlessllm}
+Yao Fu, Leyang Xue, Yeqi Huang, Andrei-Octavian Brabete, Dmitrii Ustiugov,
+  Yuvraj Patel, and Luo Mai.
+\newblock {ServerlessLLM}: Low-latency serverless inference for large language
+  models.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 135--153, 2024.
+
+\bibitem{ghosh2023geneval}
+Dhruba Ghosh, Hannaneh Hajishirzi, and Ludwig Schmidt.
+\newblock {GenEval}: An object-focused framework for evaluating text-to-image
+  alignment.
+\newblock In {\em Proceedings of the Advances in Neural Information Processing
+  Systems (NeurIPS)}, pages 52132--52152, 2023.
+
+\bibitem{gujarati2020clockwork}
+Arpan Gujarati, Reza Karimi, Safya Alzayat, Wei Hao, Antoine Kaufmann, Ymir
+  Vigfusson, and Jonathan Mace.
+\newblock Serving {DNNs} like {Clockwork}: Performance predictability from the
+  bottom up.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 443--462, 2020.
+
+\bibitem{guo2024gmlake}
+Cong Guo, Rui Zhang, Jiale Xu, Jingwen Leng, Zihan Liu, Ziyu Huang, Minyi Guo,
+  Hao Wu, Shouren Zhao, Junping Zhao, and Ke~Zhang.
+\newblock {GMLake}: Efficient and transparent {GPU} memory defragmentation for
+  large-scale {DNN} training with virtual memory stitching.
+\newblock In {\em Proceedings of the ACM International Conference on
+  Architectural Support for Programming Languages and Operating Systems
+  (ASPLOS)}, pages 450--466, 2024.
+
+\bibitem{han2022reef}
+Mingcong Han, Hanze Zhang, Rong Chen, and Haibo Chen.
+\newblock Microsecond-scale preemption for concurrent {GPU}-accelerated {DNN}
+  inferences.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 539--558, 2022.
+
+\bibitem{ho2021cfg}
+Jonathan Ho and Tim Salimans.
+\newblock Classifier-free diffusion guidance.
+\newblock In {\em Proceedings of the NeurIPS Workshop on Deep Generative Models
+  and Downstream Applications (NeurIPS-W)}, 2021.
+
+\bibitem{hong2026eevee}
+Zicong Hong, Yuyan Chen, Haoyue Zhang, Peng Li, Wuhui Chen, Song Guo, and
+  Xiaowei Shen.
+\newblock Efficient multimodal serving via module multiplexing.
+\newblock In {\em Proceedings of the European Conference on Computer Systems
+  (EuroSys)}, pages 2292--2307, 2026.
+
+\bibitem{hu2026bidaw}
+Shipeng Hu, Guangyan Zhang, Yuqi Zhou, Yaya Wei, Ziyan Zhong, and Jike Chen.
+\newblock {Bidaw}: Enhancing {Key-Value} caching for interactive {LLM} serving
+  via bidirectional computation--storage awareness.
+\newblock In {\em Proceedings of the USENIX Conference on File and Storage
+  Technologies (FAST)}, pages 101--116, 2026.
+
+\bibitem{jeong2025flashgen}
+Jinwoo Jeong and Jeongseob Ahn.
+\newblock Accelerating {LLM} serving for multi-turn dialogues with efficient
+  resource management.
+\newblock In {\em Proceedings of the ACM International Conference on
+  Architectural Support for Programming Languages and Operating Systems
+  (ASPLOS)}, volume~2, pages 1--15, 2025.
+
+\bibitem{jha2026mstar}
+Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin, Rohan Sanda, Steven
+  Gao, Mark Horowitz, Luke Zettlemoyer, Olivia Hsu, Jure Leskovec, Baris
+  Kasikci, and Stephanie Wang.
+\newblock {M*}: A modular, extensible, serving system for multimodal models.
+\newblock In {\em Proceedings of the Advances in Neural Information Processing
+  Systems (NeurIPS)}, 2026.
+\newblock arXiv:2606.12688, to appear.
+
+\bibitem{jiang2026flashps}
+Xiaoxiao Jiang, Suyi Li, Lingyun Yang, Tianyu Feng, Zhipeng Di, Weiyi Lu,
+  Guoxuan Zhu, Xiu Lin, Kan Liu, Yinghao Yu, Tao Lan, Guodong Yang, Lin Qu,
+  Liping Zhang, and Wei Wang.
+\newblock {FlashPS}: Efficient generative image editing with mask-aware caching
+  and scheduling.
+\newblock In {\em Proceedings of the European Conference on Computer Systems
+  (EuroSys)}, pages 2109--2125, 2026.
+
+\bibitem{juravsky2024hydragen}
+Jordan Juravsky, Bradley Brown, Ryan Ehrlich, Daniel~Y. Fu, Christopher R{\'e},
+  and Azalia Mirhoseini.
+\newblock {Hydragen}: High-throughput {LLM} inference with shared prefixes.
+\newblock arXiv preprint arXiv:2402.05099, 2024.
+
+\bibitem{kang2026xema}
+Xueze Kang, Guangyu Xiang, Suyi Li, Yuxin Wang, Shaohuai Shi, Lin Zhang, and
+  Xiaowen Chu.
+\newblock {Xema}: Efficient diffusion serving through fine-grained memory
+  management and auto-configuration.
+\newblock arXiv preprint arXiv:2607.11136, 2026.
+
+\bibitem{kwon2023vllm}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu,
+  Joseph~E. Gonzalez, Hao Zhang, and Ion Stoica.
+\newblock Efficient memory management for large language model serving with
+  {PagedAttention}.
+\newblock In {\em Proceedings of the ACM Symposium on Operating Systems
+  Principles (SOSP)}, pages 611--626, 2023.
+
+\bibitem{li2024distrifusion}
+Muyang Li, Tianle Cai, Jiaxin Cao, Qinsheng Zhang, Han Cai, Junjie Bai,
+  Yangqing Jia, Kai Li, and Song Han.
+\newblock {DistriFusion}: Distributed parallel inference for high-resolution
+  diffusion models.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pages 7183--7193, 2024.
+
+\bibitem{li2026resonator}
+Zhicheng Li, Jiacheng Zhao, Yangyu Zhang, Zhaolin Duan, Xinyu Liu, Siqi Li,
+  Shuoming Zhang, Shuaijiang Li, Donglin Yu, Yuan Wen, Chunwei Xia, Xiyu Shi,
+  and Huimin Cui.
+\newblock Symbiotic {MLLM} serving: Dynamically balancing parallelism across
+  {GPUs} and resources within {GPUs}.
+\newblock In {\em Proceedings of the International Symposium on Computer
+  Architecture (ISCA)}, pages 2475--2489, 2026.
+
+\bibitem{li2023alpaserve}
+Zhuohan Li, Lianmin Zheng, Yinmin Zhong, Vincent Liu, Ying Sheng, Xin Jin,
+  Yanping Huang, Zhifeng Chen, Hao Zhang, Joseph~E. Gonzalez, and Ion Stoica.
+\newblock {AlpaServe}: Statistical multiplexing with model parallelism for deep
+  learning serving.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 663--679, 2023.
+
+\bibitem{liao2026laser}
+Jianxiong Liao, Quanxing Dong, Yunkai Liang, Zhi Zhou, and Xu~Chen.
+\newblock {Laser}: Unlocking layer-level scheduling for efficient multi-{SLO}
+  {LLM} serving.
+\newblock In {\em Proceedings of the ACM SIGPLAN Symposium on Principles and
+  Practice of Parallel Programming (PPoPP)}, pages 509--521, 2026.
+
+\bibitem{lin2024parrot}
+Chaofan Lin, Zhenhua Han, Chengruidong Zhang, Yuqing Yang, Fan Yang, Chen Chen,
+  and Lili Qiu.
+\newblock {Parrot}: Efficient serving of {LLM}-based applications with semantic
+  variable.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 929--945, 2024.
+
+\bibitem{liu2026cacheslide}
+Yang Liu, Yunfei Gu, Liqiang Zhang, Chentao Wu, Guangtao Xue, Jie Li, Minyi
+  Guo, Junhao Hu, and Jie Meng.
+\newblock {CacheSlide}: Unlocking cross position-aware {KV} cache reuse for
+  accelerating {LLM} serving.
+\newblock In {\em Proceedings of the USENIX Conference on File and Storage
+  Technologies (FAST)}, pages 83--99, 2026.
+
+\bibitem{lu2026tetriserve}
+Runyu Lu, Shiqi He, Wenxuan Tan, Shenggui Li, Ruofan Wu, Jeff~J. Ma, Ang Chen,
+  and Mosharaf Chowdhury.
+\newblock {TetriServe}: Efficiently serving mixed {DiT} workloads.
+\newblock In {\em Proceedings of the ACM International Conference on
+  Architectural Support for Programming Languages and Operating Systems
+  (ASPLOS)}, pages 1982--1997, 2026.
+
+\bibitem{lu2025hyperbagel}
+Yanzuo Lu, Xin Xia, Manlin Zhang, Huafeng Kuang, Jianbin Zheng, Yuxi Ren, and
+  Xuefeng Xiao.
+\newblock {Hyper-Bagel}: A unified acceleration framework for multimodal
+  understanding and generation.
+\newblock arXiv preprint arXiv:2509.18824, 2025.
+
+\bibitem{ma2025cornfigurator}
+Jeff~J. Ma, Jae-Won Chung, Jisang Ahn, Yizhuo Liang, Runyu Lu, Akshay Jajoo,
+  Myungjin Lee, and Mosharaf Chowdhury.
+\newblock {Cornfigurator}: Automated planning for any-to-any multimodal model
+  serving.
+\newblock arXiv preprint arXiv:2512.14098, 2025.
+
+\bibitem{meng2026chunkflow}
+Han Meng, Danny~Willow Liu, and Dong Li.
+\newblock {ChunkFlow}: Communication-aware chunked prefetching for layerwise
+  offloading in distributed diffusion transformer inference.
+\newblock arXiv preprint arXiv:2605.11335, 2026.
+
+\bibitem{minderer2023owlv2}
+Matthias Minderer, Alexey Gritsenko, and Neil Houlsby.
+\newblock Scaling open-vocabulary object detection.
+\newblock In {\em Proceedings of the Advances in Neural Information Processing
+  Systems (NeurIPS)}, pages 72983--73007, 2023.
+
+\bibitem{papaioannou2026rps}
+Konstantinos Papaioannou and Thaleia~Dimitra Doudali.
+\newblock Rocks, pebbles and sand: Modality-aware scheduling for multimodal
+  large language model inference.
+\newblock In {\em Proceedings of the ACM SIGOPS Annual Technical Conference
+  (ATC)}, pages 67--82, 2026.
+
+\bibitem{patel2024splitwise}
+Pratyush Patel, Esha Choukse, Chaojie Zhang, Aashaka Shah, {\'I}{\~n}igo Goiri,
+  Saeed Maleki, and Ricardo Bianchini.
+\newblock {Splitwise}: Efficient generative {LLM} inference using phase
+  splitting.
+\newblock In {\em Proceedings of the International Symposium on Computer
+  Architecture (ISCA)}, pages 118--132, 2024.
+
+\bibitem{peebles2023dit}
+William Peebles and Saining Xie.
+\newblock Scalable diffusion models with transformers.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pages 4195--4205, 2023.
+
+\bibitem{prabhu2025vattention}
+Ramya Prabhu, Ajay Nayak, Jayashree Mohan, Ramachandran Ramjee, and Ashish
+  Panwar.
+\newblock {vAttention}: Dynamic memory management for serving {LLMs} without
+  {PagedAttention}.
+\newblock In {\em Proceedings of the ACM International Conference on
+  Architectural Support for Programming Languages and Operating Systems
+  (ASPLOS)}, pages 1133--1150, 2025.
+
+\bibitem{qi2026excave}
+Chunyu Qi, Zhuoran Song, Cheng Gu, Zhihui Fu, Jianglong Chang, Jun Wang,
+  Xiaoyao Liang, and Haibing Guan.
+\newblock Excavating consistency across editing steps for effective multi-step
+  image editing.
+\newblock In {\em Proceedings of the ACM/IEEE Design Automation Conference
+  (DAC)}, pages 1--7, 2026.
+
+\bibitem{qin2025mooncake}
+Ruoyu Qin, Zheming Li, Weiran He, Jialei Cui, Feng Ren, Mingxing Zhang, Yongwei
+  Wu, Weimin Zheng, and Xinran Xu.
+\newblock {Mooncake}: Trading more storage for less computation---a
+  {KVCache}-centric architecture for serving {LLM} chatbot.
+\newblock In {\em Proceedings of the USENIX Conference on File and Storage
+  Technologies (FAST)}, pages 155--170, 2025.
+
+\bibitem{radford2021clip}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In {\em Proceedings of the International Conference on Machine
+  Learning (ICML)}, pages 8748--8763, 2021.
+
+\bibitem{ren2021zerooffload}
+Jie Ren, Samyam Rajbhandari, Reza~Yazdani Aminabadi, Olatunji Ruwase, Shuangyan
+  Yang, Minjia Zhang, Dong Li, and Yuxiong He.
+\newblock {ZeRO-Offload}: Democratizing billion-scale model training.
+\newblock In {\em Proceedings of the USENIX Annual Technical Conference (ATC)},
+  pages 551--564, 2021.
+
+\bibitem{rombach2022ldm}
+Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and Bj{\"o}rn
+  Ommer.
+\newblock High-resolution image synthesis with latent diffusion models.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pages 10684--10695, 2022.
+
+\bibitem{sheng2023flexgen}
+Ying Sheng, Lianmin Zheng, Binhang Yuan, Zhuohan Li, Max Ryabinin, Beidi Chen,
+  Percy Liang, Christopher R{\'e}, Ion Stoica, and Ce~Zhang.
+\newblock {FlexGen}: High-throughput generative inference of large language
+  models with a single {GPU}.
+\newblock In {\em Proceedings of the International Conference on Machine
+  Learning (ICML)}, pages 31094--31116, 2023.
+
+\bibitem{strati2024orion}
+Foteini Strati, Xianzhe Ma, and Ana Klimovic.
+\newblock {Orion}: Interference-aware, fine-grained {GPU} sharing for {ML}
+  applications.
+\newblock In {\em Proceedings of the European Conference on Computer Systems
+  (EuroSys)}, pages 1075--1092, 2024.
+
+\bibitem{sun2024llumnix}
+Biao Sun, Ziming Huang, Hanyu Zhao, Wencong Xiao, Xinyi Zhang, Yong Li, and Wei
+  Lin.
+\newblock {Llumnix}: Dynamic scheduling for large language model serving.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 173--191, 2024.
+
+\bibitem{sun2026mixfusion}
+Desen Sun, Zepeng Zhao, and Yuke Wang.
+\newblock {MixFusion}: A patch-level parallel serving system for
+  mixed-resolution diffusion models.
+\newblock In {\em Proceedings of the ACM SIGPLAN Symposium on Principles and
+  Practice of Parallel Programming (PPoPP)}, pages 522--536, 2026.
+
+\bibitem{internvlu2026}
+Changyao Tian, Danni Yang, Guanzhou Chen, Erfei Cui, Zhaokai Wang, Yuchen Duan,
+  Penghao Yin, Sitao Chen, Ganlin Yang, Mingxin Liu, Zirun Zhu, Ziqian Fan,
+  Leyao Gu, Haomin Wang, Qi~Wei, Jinhui Yin, Xue Yang, Zhihang Zhong, Qi~Qin,
+  Yi~Xin, Bin Fu, Yihao Liu, Jiaye Ge, Qipeng Guo, Gen Luo, Hongsheng Li,
+  Yu~Qiao, Kai Chen, and Hongjie Zhang.
+\newblock {InternVL-U}: Democratizing unified multimodal models for
+  understanding, reasoning, generation and editing.
+\newblock arXiv preprint arXiv:2603.09877, 2026.
+
+\bibitem{tian2026tilecache}
+Yuyang Tian, Desen Sun, Shuncheng Jie, Lishan Yang, and Sihang Liu.
+\newblock {TileCache}: Serving multi-round diffusion image editing with
+  compressed activation caches.
+\newblock arXiv preprint arXiv:2611.20246, 2026.
+
+\bibitem{vllmomni2026tr}
+{vLLM-Omni Team}.
+\newblock {vLLM-Omni} technical report: A unified serving runtime for
+  omni-modality generation.
+\newblock arXiv preprint arXiv:2610.09307, 2026.
+
+\bibitem{wang2025burstgpt}
+Yuxin Wang, Yuhan Chen, Zeyu Li, Xueze Kang, Yuchu Fang, Yeju Zhou, Yang Zheng,
+  Zhenheng Tang, Xin He, Rui Guo, Xin Wang, Qiang Wang, Amelie~Chi Zhou, and
+  Xiaowen Chu.
+\newblock {BurstGPT}: A real-world workload dataset to optimize {LLM} serving
+  systems.
+\newblock In {\em Proceedings of the ACM SIGKDD Conference on Knowledge
+  Discovery and Data Mining (KDD)}, pages 5831--5841, 2025.
+
+\bibitem{wu2024loongserve}
+Bingyang Wu, Shengyu Liu, Yinmin Zhong, Peng Sun, Xuanzhe Liu, and Xin Jin.
+\newblock {LoongServe}: Efficiently serving long-context large language models
+  with elastic sequence parallelism.
+\newblock In {\em Proceedings of the ACM Symposium on Operating Systems
+  Principles (SOSP)}, pages 640--654, 2024.
+
+\bibitem{wu2026chitudiffusion}
+Chengzhang Wu, Liyan Zheng, Haojie Wang, Kezhao Huang, Zixuan Ma, Dong Dong,
+  and Jidong Zhai.
+\newblock {ChituDiffusion}: A data-characteristic-aware serving system for
+  diffusion models.
+\newblock In {\em Proceedings of the ACM SIGPLAN Symposium on Principles and
+  Practice of Parallel Programming (PPoPP)}, pages 537--550, 2026.
+
+\bibitem{xia2026modm}
+Yuchen Xia, Divyam Sharma, Yichao Yuan, Souvik Kundu, and Nishil Talati.
+\newblock {MoDM}: Efficient serving for image generation via
+  mixture-of-diffusion models.
+\newblock In {\em Proceedings of the ACM International Conference on
+  Architectural Support for Programming Languages and Operating Systems
+  (ASPLOS)}, pages 163--182, 2026.
+
+\bibitem{xiao2026omniflow}
+Bin Xiao, Jingfu Dong, Changran Wang, Yitian Chen, Xiaoyu Zhao, Yuqi Peng,
+  Jianping Lin, and Yuchen Xie.
+\newblock {Omni-Flow}: A unified workflow orchestration and distributed {KV}
+  cache sharing framework for multimodal inference.
+\newblock arXiv preprint arXiv:2606.31093, 2026.
+
+\bibitem{xie2025showo}
+Jinheng Xie, Weijia Mao, Zechen Bai, David~Junhao Zhang, Weihao Wang,
+  Kevin~Qinghong Lin, Yuchao Gu, Zhijie Chen, Zhenheng Yang, and Mike~Zheng
+  Shou.
+\newblock {Show-o}: One single transformer to unify multimodal understanding
+  and generation.
+\newblock In {\em Proceedings of the International Conference on Learning
+  Representations (ICLR)}, pages 28240--28264, 2025.
+
+\bibitem{xie2026strata}
+Zhiqiang Xie, Ziyi Xu, Mark Zhao, Yuwei An, Vikram~Sharma Mailthody, Scott
+  Mahlke, Michael Garland, and Christos Kozyrakis.
+\newblock {Strata}: Hierarchical context caching for long context language
+  model serving.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 1--16, 2026.
+
+\bibitem{xu2026nixie}
+Yechen Xu, Yifei Wang, Nathanael Ren, Yiran Chen, and Danyang Zhuo.
+\newblock {Nixie}: Efficient, transparent temporal multiplexing for consumer
+  {GPUs}.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 2085--2101, 2026.
+
+\bibitem{yang2026diflow}
+Lingyun Yang, Suyi Li, Tianyu Feng, Xiaoxiao Jiang, Zhipeng Di, Weiyi Lu, Kan
+  Liu, Yinghao Yu, Tao Lan, Guodong Yang, Lin Qu, Liping Zhang, and Wei Wang.
+\newblock {DiFlow}: A system for micro-serving text-to-image diffusion
+  workflows.
+\newblock In {\em Proceedings of the ACM Symposium on Operating Systems
+  Principles (SOSP)}, pages 533--549, 2026.
+
+\bibitem{yang2026hadis}
+Qizheng Yang, Tung-I Chen, Siyu Zhao, Ramesh~K. Sitaraman, and Hui Guan.
+\newblock {HADIS}: A hybrid architecture for query-aware diffusion model
+  serving.
+\newblock arXiv preprint arXiv:2509.00642, 2025.
+
+\bibitem{yang2026unicache}
+Wanqi Yang, Yuexiao Ma, Mei Xie, Xiawu Zheng, and Shiwei Liu.
+\newblock {UniCache}: Task- and type-aware {KV} cache compression for unified
+  multimodal models.
+\newblock arXiv preprint arXiv:2609.32831, 2026.
+
+\bibitem{ye2025flashinfer}
+Zihao Ye, Lequn Chen, Ruihang Lai, Wuwei Lin, Yineng Zhang, Stephanie Wang,
+  Tianqi Chen, Baris Kasikci, Vinod Grover, Arvind Krishnamurthy, and Luis
+  Ceze.
+\newblock {FlashInfer}: Efficient and customizable attention engine for {LLM}
+  inference serving.
+\newblock In {\em Proceedings of the Conference on Machine Learning and Systems
+  (MLSys)}, volume~7, 2025.
+
+\bibitem{vllmomni2026}
+Peiqi Yin, Jiangyun Zhu, Han Gao, Chenguang Zheng, Yongxiang Huang, Taichang
+  Zhou, Ruirui Yang, Weizhi Liu, Weiqing Chen, Canlin Guo, Didan Deng, Zifeng
+  Mo, Cong Wang, James Cheng, Roger Wang, and Hongsheng Liu.
+\newblock {vLLM-Omni}: Fully disaggregated serving for any-to-any multimodal
+  models.
+\newblock arXiv preprint arXiv:2602.02204, 2026.
+
+\bibitem{yu2022orca}
+Gyeong-In Yu, Joo~Seong Jeong, Geon-Woo Kim, Soojeong Kim, and Byung-Gon Chun.
+\newblock {Orca}: A distributed serving system for transformer-based generative
+  models.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 521--538, 2022.
+
+\bibitem{yu2026cacheedit}
+Jinxin Yu, Xueqing Chen, Yudong Pan, Lian Liu, Shengwen Liang, Huawei Li,
+  Xiaowei Li, and Ying Wang.
+\newblock {CacheEdit}: Efficient multi-round image editing via adaptive
+  token-wise reuse.
+\newblock In {\em Proceedings of the International Conference on Machine
+  Learning (ICML)}, volume 306 of {\em Proceedings of Machine Learning Research
+  (PMLR)}, 2026.
+\newblock OpenReview, to appear.
+
+\bibitem{yu2026prism}
+Shan Yu, Yifan Qiao, Mingyuan Ma, Yangmin Li, Shuo Yang, Xinyuan Tong, Yang
+  Wang, Zhiqiang Xie, Yuwei An, Shiyi Cao, Ke~Bao, Deepak Vij, Xiaoning Ding,
+  Yichen Wang, Qingda Lu, Zhong Wang, Gao Gao, Harry Xu, Junyi Shu, Jiarong
+  Xing, and Ying Sheng.
+\newblock {Prism}: Cost-efficient multi-{LLM} serving via {GPU} memory
+  ballooning.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 75--93, 2026.
+
+\bibitem{yu2024mmvet}
+Weihao Yu, Zhengyuan Yang, Linjie Li, Jianfeng Wang, Kevin Lin, Zicheng Liu,
+  Xinchao Wang, and Lijuan Wang.
+\newblock {MM-Vet}: Evaluating large multimodal models for integrated
+  capabilities.
+\newblock In {\em Proceedings of the International Conference on Machine
+  Learning (ICML)}, pages 57730--57754, 2024.
+
+\bibitem{zhang2023shepherd}
+Hong Zhang, Yupeng Tang, Anurag Khandelwal, and Ion Stoica.
+\newblock {SHEPHERD}: Serving {DNNs} in the wild.
+\newblock In {\em Proceedings of the USENIX Symposium on Networked Systems
+  Design and Implementation (NSDI)}, pages 787--808, 2023.
+
+\bibitem{zhang2023magicbrush}
+Kai Zhang, Lingbo Mo, Wenhu Chen, Huan Sun, and Yu~Su.
+\newblock {MagicBrush}: A manually annotated dataset for instruction-guided
+  image editing.
+\newblock In {\em Proceedings of the Advances in Neural Information Processing
+  Systems (NeurIPS)}, pages 31428--31449, 2023.
+
+\bibitem{zhang2026horizonserve}
+Yuning Zhang and Dong Yuan.
+\newblock {HorizonServe}: Coordinating request scheduling with {GPU} sharing
+  for omni-model serving.
+\newblock arXiv preprint arXiv:2608.01785, 2026.
+
+\bibitem{zheng2024sglang}
+Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody~Hao
+  Yu, Shiyi Cao, Christos Kozyrakis, Ion Stoica, Joseph~E. Gonzalez, Clark
+  Barrett, and Ying Sheng.
+\newblock {SGLang}: Efficient execution of structured language model programs.
+\newblock In {\em Proceedings of the Advances in Neural Information Processing
+  Systems (NeurIPS)}, pages 62557--62583, 2024.
+
+\bibitem{zhong2024distserve}
+Yinmin Zhong, Shengyu Liu, Junda Chen, Jianbo Hu, Yibo Zhu, Xuanzhe Liu, Xin
+  Jin, and Hao Zhang.
+\newblock {DistServe}: Disaggregating prefill and decoding for
+  goodput-optimized large language model serving.
+\newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)}, pages 193--210, 2024.
+
+\bibitem{zhou2025transfusion}
+Chunting Zhou, Lili Yu, Arun Babu, Kushal Tirumala, Michihiro Yasunaga, Leonid
+  Shamis, Jacob Kahn, Xuezhe Ma, Luke Zettlemoyer, and Omer Levy.
+\newblock {Transfusion}: Predict the next token and diffuse images with one
+  multi-modal model.
+\newblock In {\em Proceedings of the International Conference on Learning
+  Representations (ICLR)}, 2025.
+
+\end{thebibliography}
