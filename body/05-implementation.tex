@@ -1,16 +1,14 @@
 \section{Implementation}
 \label{sec:impl}
 
-% [PENDING-R1: re-verify exact LOC on final frozen Wave-2 commit]
-\sysname{} is organized as a strict top-down 4-layer DAG totaling 13,303 LOC of C++17 library core---control plane (6,049 LOC: \texttt{MorphControlEngine}, \texttt{DualPathMorphRouter}, \texttt{WorkerBudgetPlanner}, \texttt{ReportAggregator}), per-worker VMM/transport data plane (5,522 LOC), and pure C ABI bridge (1,732 LOC)---paired with 20,640 LOC of Python runtime, 7,564 LOC of benchmarks (including a zero-hook 8-GPU \texttt{vLLM-Omni} driver), and 16,874 LOC of CTest/pytest suites.
+\sysname{} forms a strict top-down 4-layer DAG totaling 13,366 LOC of C++17 core---control plane (6,106 LOC: \texttt{MorphControlEngine}, \texttt{DualPathMorphRouter}, \texttt{WorkerBudgetPlanner}, \texttt{PerformanceAtlas}, \texttt{ReportAggregator}), VMM/transport data plane (5,522 LOC), and C ABI bridge (1,738 LOC)---paired with 21,900 LOC of Python runtime (including \texttt{ClusterWorkStealPool}), 12,477 LOC of benchmarks (including a zero-hook 8-GPU \texttt{vLLM-Omni} driver), and 19,567 LOC of tests (4/4 CTest, 218/218 pytest).
 
-\paragraph{Zero-\texttt{nvcc} Pure C ABI Core.}
-A host C++17 compiler builds \texttt{libcrossfade\_\allowbreak core.so} without \texttt{nvcc} or \texttt{pybind11}, resolving CUDA VMM (\texttt{libcuda.so.1}) and NCCL (\texttt{libnccl.so.2}) symbols via \texttt{dlopen}.
-Python calls C++ through \texttt{ctypes} over a 292-LOC \texttt{extern "C"} header (\texttt{c\_api.h}) exporting 109 symbols for opaque scheduler handles, POD telemetry, and \texttt{CUDAPluggableAllocator} Arena~2 hooks.
-
-\paragraph{Model-Agnostic Runtime and CPTG Adapters.}
-Below the C ABI, a model-agnostic Python runtime (\texttt{WorkerRuntime}, \texttt{ClusterStateShipper}, and \texttt{vmm/pager.py}) sits above pluggable \texttt{PageBackend}, \texttt{PeerByteTransport} (NCCL, TCP, FIFO), and \texttt{CPTGModelAdapter} implementations wrapping \texttt{vLLM-Omni}~\cite{vllmomni2026} for \texttt{BAGEL-7B-MoT} and \texttt{InternVL-U}~\cite{internvlu2026}; M1/M2 span both archetypes while M3 targets \texttt{tight\_\allowbreak mot} CFG graphs.
-On \texttt{BAGEL-7B-MoT}, \texttt{PreemptionSession} intercepts the unified MoT loop at $k$-layer boundaries (Equation~\ref{eq:layer_chunk}) for packed AR decode; on decoupled \texttt{InternVL-U}, $1024^2$ 40\,GB runs (${\sim}445\,\mathrm{ms}$/step) hook every 4 DiT blocks (${\sim}88\,\mathrm{ms}$) for whole-turn VLM waves, whereas $512^2$ (${\sim}115\,\mathrm{ms}$/step) and 12\,GiB co-paging yield at \texttt{scheduler.step()}.
+\paragraph{Zero-\texttt{nvcc} C ABI and Model-Agnostic Adapters.}
+A host C++17 compiler builds \texttt{libcrossfade\_\allowbreak core.so} without \texttt{nvcc} or \texttt{pybind11}, loading CUDA VMM (\texttt{libcuda.so.1}) and NCCL (\texttt{libnccl.so.2}) via \texttt{dlopen}.
+Python invokes C++ through \texttt{ctypes} over a 292-LOC \texttt{extern "C"} header (\texttt{c\_api.h}, 119 \texttt{ms\_*} + 2 Arena-2 hooks) exporting opaque handles, POD telemetry, and \texttt{CUDAPluggableAllocator} hooks.
+The model-agnostic Python runtime (\texttt{WorkerRuntime}, \texttt{ClusterStateShipper}, \texttt{vmm/pager.py}) sits over pluggable \texttt{PageBackend}, \texttt{PeerByteTransport} (NCCL/TCP/FIFO), and \texttt{CPTGModelAdapter} wrappers for \texttt{BAGEL-7B-MoT} (\texttt{vLLM-Omni}~\cite{vllmomni2026}) and \texttt{InternVL-U}~\cite{internvlu2026}.
+\texttt{TriPool-VMM} and topology-aware routing span both archetypes, whereas CoW CFG sharing and GPU loopback target \texttt{tight\_\allowbreak mot} CFG graphs.
+On \texttt{BAGEL}, \texttt{PreemptionSession} yields at $k$-layer boundaries (Equation~\ref{eq:layer_chunk}); on decoupled \texttt{InternVL-U}, $1024^2$ 40\,GB runs (${\sim}445\,\mathrm{ms}$/step) yield every 4 DiT blocks (${\sim}88\,\mathrm{ms}$) for whole-turn VLM waves, while $512^2$ (${\sim}115\,\mathrm{ms}$/step) and 12\,GiB co-paging yield at \texttt{scheduler.step()}.
 
 \paragraph{Accounting and OOM Invariants.}
-All policies share three invariants: \texttt{RESET\_SUITE} clears PyTorch peaks and samples \texttt{cuMemGetInfo}/NVML between runs; OOM recovery applies identical retry budgets without pausing arrival clocks (one Turn-0 retry with Path-A$\to$B fallback plus up to two worker cleanups); and multi-node runs combine queue wait and worker TTFT using local monotonic clocks.
+All policies share three invariants: \texttt{RESET\_SUITE} resets peaks and samples \texttt{cuMemGetInfo}/NVML between runs; OOM recovery applies identical retry budgets without pausing arrival clocks (one Turn-0 Path-A$\to$B retry plus up to two worker cleanups); and multi-node runs sum queue wait and worker TTFT via local monotonic clocks.

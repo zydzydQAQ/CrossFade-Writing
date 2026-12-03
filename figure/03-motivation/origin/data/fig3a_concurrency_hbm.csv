@@ -1,0 +1,8 @@
+concurrency_c,static_weights_gib,vae_1024_b2_gib,nocow_plus_vae_gib,cow_plus_vae_gib,a100_40gb_cap_gib,a800_80gb_cap_gib,nocow_measured,cow_measured,source
+1,27.364,7.002,36.469,35.485,39.49,79.15,True,True,live_measured
+2,27.364,7.002,38.439,36.47,39.49,79.15,True,True,live_measured
+4,27.364,7.002,41.998,38.441,39.49,79.15,False,True,live_measured
+8,27.364,7.002,49.629,42.006,39.49,79.15,False,False,measured_unit_extrapolated
+12,27.364,7.002,57.26,45.826,39.49,79.15,False,False,measured_unit_extrapolated
+16,27.364,7.002,64.891,49.646,39.49,79.15,False,False,measured_unit_extrapolated
+24,27.364,7.002,80.153,57.286,39.49,79.15,False,False,measured_unit_extrapolated

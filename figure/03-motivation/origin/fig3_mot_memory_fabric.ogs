@@ -3,15 +3,21 @@
 [Main]
 doc -n;
 newbook name:="fig3_mot_memory_fabric_W1" option:=lsname;
-impASC fname:="%Ydata\fig3a_hbm_breakdown.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+impASC fname:="%Ydata\fig3a_concurrency_hbm.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
 newbook name:="fig3_mot_memory_fabric_W2" option:=lsname;
 impASC fname:="%Ydata\fig3b_vmm_granularity.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
 newbook name:="fig3_mot_memory_fabric_W3" option:=lsname;
 impASC fname:="%Ydata\fig3c_fabric_bandwidth.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+newbook name:="fig3_mot_memory_fabric_W4" option:=lsname;
+impASC fname:="%Ydata\fig3c_dualpath_crossover.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+newbook name:="fig3_mot_memory_fabric_W5" option:=lsname;
+impASC fname:="%Ydata\fig3d_temporal_chasm.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+newbook name:="fig3_mot_memory_fabric_W6" option:=lsname;
+impASC fname:="%Ydata\fig3d_preemption_modes.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
 win -t plot column "fig3_mot_memory_fabric_G";
 page.unit = 0;
 page.width = 7.0000;
-page.height = 2.4000;
+page.height = 4.0500;
 layer1.x.label.fsize = 7.5;
 layer1.y.label.fsize = 7.5;
 xb.fsize = 7.5;

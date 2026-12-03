@@ -133,7 +133,7 @@ def build_fig5() -> VisioCanvas:
         fc=BG_PURPLE_SOFT, ec=COL_PURPLE, lw=0.62, r_pt=1.2,
         spans=[
             ("NUMA memfd\nHost Mirror\n", True, 0),
-            ("12.21 GiB Clean\n11.9 GB/s H2D", False, 0),
+            ("12.21 GiB Clean\n12.3 GB/s H2D", False, 0),
         ],
         fs=6.8, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
@@ -190,7 +190,7 @@ def build_fig5() -> VisioCanvas:
         fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.58, r_pt=1.0,
         spans=[
             ("3. Restore H2D\n", True, 0),
-            ("Async Stream\n1,043 ms Hid.\n(94.7% at α", False, 0), ("g", False, 2), ("=0.25)\nBit-Exact", False, 0),
+            ("Async Stream\n805 ms Hid.\n(91.1% at α", False, 0), ("g", False, 2), ("=0.25)\nBit-Exact", False, 0),
         ],
         fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
     )
@@ -229,7 +229,7 @@ def build_fig5() -> VisioCanvas:
     c.box_pt(
         "Track1_DiT", tx0, 142.0, 146.0, 16.5,
         fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8,
-        text="DiT 20-Step Run (5,004 ms, Uninterruptible)", fs=7.0, bold=False, col=COL_TEXT,
+        text="DiT 20-Step Run (5,017 ms, Uninterruptible)", fs=7.0, bold=False, col=COL_TEXT,
     )
     c.box_pt(
         "Track1_AR", tx0 + 146.8, 142.0, 35.2, 16.5,
@@ -239,7 +239,7 @@ def build_fig5() -> VisioCanvas:
     c.box_pt(
         "Track1_Stall", tx0, 127.5, 182.0, 12.2,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.55, r_pt=0.8, lp=LP_SHDASH,
-        text="AR Blocked Behind Full DiT: TTFT max = 4,584 ms",
+        text="AR Blocked Behind Full DiT: TTFT max = 4,616 ms",
         fs=7.0, bold=True, col=COL_OURS,
     )
 
@@ -253,12 +253,12 @@ def build_fig5() -> VisioCanvas:
     c.box_pt(
         "Track2_Miss", tx0, 86.5, 182.0, 12.2,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.55, r_pt=0.8, lp=LP_SHDASH,
-        text="TPOT P99 = 345.8 ms > 102.5 ms SLO (18.4% Met)",
+        text="TPOT P99 = 350.1 ms > 103.1 ms SLO (18.4% Met)",
         fs=7.0, bold=True, col=COL_OURS, margin_lr_pt=0.6,
     )
 
-    # --- Track 3: Crossfade Deterministic Layer-Chunk EDF (y: 34.5 .. 82.0) ---
-    c.box_pt("Track3_HiBg", 258.5, 34.0, 240.0, 48.0, fc=BG_RED_MIST, ec=COL_OURS, lw=0.82, r_pt=1.2)
+    # --- Track 3: Crossfade Deterministic Layer-Chunk EDF (y: 33.5 .. 84.0) ---
+    c.box_pt("Track3_HiBg", 258.5, 33.5, 240.0, 50.5, fc=BG_RED_MIST, ec=COL_OURS, lw=0.82, r_pt=1.2)
     c.txt_pt("Track3_Lbl", 285.0, 58.0, "Crossfade\nChunk-EDF\n(k=3, [B, d])", fs=7.0, bold=True, col="#991B1B", box_w_pt=52.0, box_h_pt=28.0)
 
     # 5 alternating chunks of kL + coalesced AR microbatch across 182 pt
@@ -267,15 +267,15 @@ def build_fig5() -> VisioCanvas:
         w_dit = 20.5
         w_ar = 14.5
         c.box_pt(
-            f"Track3_DiT_{idx}", cur_x, 56.0, w_dit, 16.0,
+            f"Track3_DiT_{idx}", cur_x, 54.0, w_dit, 15.0,
             fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.55, r_pt=0.6,
             text="kL", fs=7.0, bold=False, col=COL_TEXT, margin_lr_pt=0.3,
         )
         # Crimson yield tick at layer-chunk boundary
-        c.line_pt(f"Track3_Yld_{idx}", cur_x + w_dit + 0.5, 54.0, cur_x + w_dit + 0.5, 73.5, col=COL_OURS, lw=1.05)
+        c.line_pt(f"Track3_Yld_{idx}", cur_x + w_dit + 0.5, 52.5, cur_x + w_dit + 0.5, 70.5, col=COL_OURS, lw=1.05)
         cur_x += w_dit + 1.0
         c.box_pt(
-            f"Track3_AR_{idx}", cur_x, 56.0, w_ar, 16.0,
+            f"Track3_AR_{idx}", cur_x, 54.0, w_ar, 15.0,
             fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.6,
             text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.2,
         )
@@ -283,18 +283,18 @@ def build_fig5() -> VisioCanvas:
 
     # Anti-phase coalescing window callout
     c.txt_pt(
-        "Track3_CoalLbl", tx0 + 91.0, 77.5,
+        "Track3_CoalLbl", tx0 + 91.0, 76.2,
         spans=[
             ("w", True, 0), ("coal", True, 2),
-            (" Packs AR Tokens into 1 [B, d] Step (5.22× wall)", True, 0),
+            (" Packs AR Tokens into 1 [B, d] Step (5.16× wall)", True, 0),
         ],
-        fs=7.0, col="#1E3A8A", box_w_pt=182.0, box_h_pt=8.2,
+        fs=6.9, col="#1E3A8A", box_w_pt=182.0, box_h_pt=8.0,
     )
 
     c.box_pt(
-        "Track3_Pass", tx0, 37.5, 182.0, 14.5,
+        "Track3_Pass", tx0, 36.2, 182.0, 14.2,
         fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.65, r_pt=0.9,
-        text="TTFT 91.3 ms | TPOT P99 94.5 ms < 102.5 ms (100%)",
+        text="TTFT 88.7 ms | TPOT P99 94.1 ms < 103.1 ms (100%)",
         fs=7.0, bold=True, col=COL_TEAL, margin_lr_pt=0.5,
     )
 
@@ -305,7 +305,7 @@ def build_fig5() -> VisioCanvas:
         spans=[
             ("Timeline (ms) — 2.0× TPOT Deadline D", False, 0),
             ("ar", False, 2),
-            (" = 102.5 ms", False, 0),
+            (" = 103.1 ms", False, 0),
         ],
         fs=7.0, col=COL_MUTED, box_w_pt=188.0, box_h_pt=8.4,
     )

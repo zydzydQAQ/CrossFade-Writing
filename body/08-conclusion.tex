@@ -1,7 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Interleaved unified multimodal serving exposes an OS-level conflict between interactive AR decoding and iterative DiT synthesis across memory, interconnect, and preemption boundaries.
-\sysname{} resolves this conflict by co-designing dual-tier \texttt{TriPool-VMM}, topology-aware dual-path routing with NUMA-shared H2D pacing, lossless CoW CFG sharing with bit-exact GPU loopback, and analytical $k$-layer EDF preemption across both 40\,GB and memory-constrained regimes.
-Across live 8- and 16-GPU A100 evaluations on \texttt{BAGEL-7B-MoT} and \texttt{InternVL-U}, \sysname{} sustains zero OOMs, substantially improves sustainable QPS, multi-node elasticity, and AR tail latency over static colocation and disaggregation baselines, and preserves $B = 1$ bit-exact parity without model approximation.
-% [PENDING-R1: Wave-2 refresh BAGEL Suite-A / 16-GPU totals & add constrained-memory BAGEL quota result]
+Interleaved unified multimodal serving faces a static paradigm-binding dilemma across memory, cluster fabric, and execution granularity.
+\sysname{} resolves this dilemma via three elastic OS pillars over CPTGs: an elastic memory/lossless state plane (\texttt{TriPool-VMM}, CoW CFG sharing, GPU loopback), topology-aware routing with NUMA-shared H2D pacing, and analytical $k$-layer EDF preemption with coalesced AR batching.
+On live 8- and 16-GPU A100 clusters across \texttt{BAGEL-7B-MoT} and \texttt{InternVL-U} (40\,GB and 35/12\,GiB quotas), \sysname{} sustains zero OOMs and zero rejections without approximation, lifting sustainable throughput, tight-quota survival, multi-node scaling ($99\%$ to 16 GPUs), and AR tail latency while preserving $B = 1$ bit-exactness and optional $B > 1$ batch-invariant decode.

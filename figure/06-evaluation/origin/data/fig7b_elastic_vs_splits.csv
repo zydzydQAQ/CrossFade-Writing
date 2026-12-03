@@ -1,13 +1,13 @@
 phase_key,phase_label,split_key,split_label,turn_slo_attainment_pct,joint_slo_attainment_pct,ar_slo_attainment_pct,dit_slo_attainment_pct,oom_sessions,dit_turn_p95_s
-ar80_dit20,P1: AR80:DiT20,morphserve,Crossfade (Elastic),,41.7,61.5,71.9,0,256.665
-ar80_dit20,P1: AR80:DiT20,static_2und_6gen,Static 2U:6G,,1.0,8.3,55.2,23,664.657
-ar80_dit20,P1: AR80:DiT20,static_nccl_fission,Static 4U:4G,,6.2,13.5,59.4,9,331.93
-ar80_dit20,P1: AR80:DiT20,static_6und_2gen,Static 6U:2G,,28.1,53.1,59.4,3,807.812
-ar20_dit80,P2: AR20:DiT80,morphserve,Crossfade (Elastic),,12.5,79.2,20.8,0,312.965
-ar20_dit80,P2: AR20:DiT80,static_2und_6gen,Static 2U:6G,,0.0,28.1,10.4,39,645.48
-ar20_dit80,P2: AR20:DiT80,static_nccl_fission,Static 4U:4G,,4.2,40.6,10.4,36,413.159
-ar20_dit80,P2: AR20:DiT80,static_6und_2gen,Static 6U:2G,,4.2,68.8,10.4,20,861.313
-ar50_dit50,P3: AR50:DiT50,morphserve,Crossfade (Elastic),,6.2,60.4,26.0,0,305.671
-ar50_dit50,P3: AR50:DiT50,static_2und_6gen,Static 2U:6G,,0.0,16.7,24.0,41,527.078
-ar50_dit50,P3: AR50:DiT50,static_nccl_fission,Static 4U:4G,,1.0,22.9,21.9,30,433.053
-ar50_dit50,P3: AR50:DiT50,static_6und_2gen,Static 6U:2G,,10.4,46.9,25.0,26,1204.77
+ar80_dit20,P1: AR80:DiT20,morphserve,Crossfade (Elastic),64.3,41.7,65.6,67.7,0,253.437
+ar80_dit20,P1: AR80:DiT20,static_2und_6gen,Static 2U:6G,7.2,0.0,5.2,55.2,20,449.266
+ar80_dit20,P1: AR80:DiT20,static_nccl_fission,Static 4U:4G,30.3,8.3,16.7,60.4,9,347.544
+ar80_dit20,P1: AR80:DiT20,static_6und_2gen,Static 6U:2G,52.3,32.3,51.0,61.5,6,891.639
+ar20_dit80,P2: AR20:DiT80,morphserve,Crossfade (Elastic),23.0,14.6,75.0,25.0,0,296.563
+ar20_dit80,P2: AR20:DiT80,static_2und_6gen,Static 2U:6G,3.5,0.0,28.1,9.4,36,402.984
+ar20_dit80,P2: AR20:DiT80,static_nccl_fission,Static 4U:4G,13.8,4.2,42.7,14.6,30,358.136
+ar20_dit80,P2: AR20:DiT80,static_6und_2gen,Static 6U:2G,18.4,6.2,70.8,10.4,18,991.35
+ar50_dit50,P3: AR50:DiT50,morphserve,Crossfade (Elastic),30.6,10.4,70.8,25.0,0,357.492
+ar50_dit50,P3: AR50:DiT50,static_2und_6gen,Static 2U:6G,5.8,0.0,17.7,19.8,38,429.158
+ar50_dit50,P3: AR50:DiT50,static_nccl_fission,Static 4U:4G,14.4,0.0,21.9,21.9,28,366.5
+ar50_dit50,P3: AR50:DiT50,static_6und_2gen,Static 6U:2G,28.9,9.4,52.1,25.0,19,1380.208

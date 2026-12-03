@@ -5,43 +5,40 @@
 \label{sec:eval-setup}
 
 \paragraph{Hardware, Models, and Baselines.}
-Live runs use $N \in \{1, 8, 16\}$ \texttt{A100-\allowbreak PCIE-\allowbreak 40GB} GPUs ($M = 40\,\mathrm{GB}$; 80 vCPUs, 645\,GiB DRAM/node) on CUDA~13.0, PyTorch~2.13.0, \texttt{vLLM-Omni}~0.30.0~\cite{vllmomni2026}, and NCCL~2.29.7.
-Calibrated 1\,GiB end-to-end state ships run at 8.06\,GB/s intra-half PCIe (10.58\,GB/s raw single-pair P2P), 7.76\,GB/s cross-socket, and 1.12\,GB/s Ethernet across \texttt{BAGEL-7B-MoT} ($L = 28$) and \texttt{InternVL-U} ($L = 20$).
-
-To separate architectural mechanisms from harness engineering, \texttt{Monolithic-DP} serves as our same-harness control sharing identical weights, kernels, ViT fixes, OOM retries, and \texttt{GpuWait\allowbreak Queue\allowbreak Scheduler} (isolated in \texttt{-Queue}), whereas standalone zero-hook upstream \texttt{vLLM-Omni}~0.30.0 represents out-of-the-box serving.
-Other same-harness baselines include \texttt{Monolithic-\allowbreak KVSwap} (think-time KV swap), \texttt{Prism+\allowbreak TetriServe} (2\,MiB KV-only VMM on BAGEL plus symmetric TetriServe~\cite{lu2026tetriserve} step preemption), and \texttt{Static-Fission} (4U:4G NCCL disaggregation with pruned generation dead weights); \texttt{TwoStage-SHM} and \texttt{Naive-Offload} provide two-stage and quota references.
+Live runs use $N \in \{1, 8, 16\}$ \texttt{A100-\allowbreak PCIE-\allowbreak 40GB} GPUs ($M = 40\,\mathrm{GB}$; 80 vCPUs, 645\,GiB DRAM/node) on CUDA~13.0, PyTorch~2.13.0, \texttt{vLLM-Omni}~0.30.0~\cite{vllmomni2026}, and NCCL~2.29.7 across \texttt{BAGEL-7B-MoT} ($L = 28$) and \texttt{InternVL-U} ($L = 20$).
+To separate mechanisms from harness engineering, \texttt{Monolithic-DP} serves as our same-harness control sharing identical weights, kernels, OOM retries, and \texttt{GpuWait\allowbreak Queue\allowbreak Scheduler} (isolated in \texttt{-Queue}), while zero-hook upstream \texttt{vLLM-Omni}~0.30.0 runs in-process over zero-HTTP multi-worker pipes.
+Additional same-harness baselines include \texttt{Monolithic-\allowbreak KVSwap} (think-time swap), \texttt{Prism+\allowbreak TetriServe} (2\,MiB KV-only VMM plus symmetric TetriServe~\cite{lu2026tetriserve} step preemption), \texttt{Graceful-Adm} (memory admission control rejecting over-budget sessions to isolate crash vs.\ rejection trade-offs), and \texttt{Static-Fission} (4U:4G NCCL split with pruned dead weights, plus \texttt{+KVSwap}); \texttt{TwoStage-SHM} and \texttt{Naive-Offload} provide two-stage and quota references.
 
 \paragraph{Workloads and Metrics (\texttt{Interleaved-Bench v2}).}
 Following~\cite{sun2024llumnix,jeong2025flashgen,li2026resonator,lu2026tetriserve}, \texttt{Interleaved-Bench v2} mixes four real-dataset quadrants (Table~\ref{tab:workload_mot}) under BurstGPT~\cite{wang2025burstgpt} + GenTD26~\cite{alibaba2026gentd26} arrivals and log-normal think times (median $6.0\,\mathrm{s}$, $\sigma = 0.75$, $[2, 25]\,\mathrm{s}$).
-Cluster sweeps run deterministic fixed-seed traces over the six-point stationary load grid $q \in \{0.15, 0.20, 0.25, 0.40, 0.80, 1.10\}\,\mathrm{RPS}$ ($240\,\mathrm{s}$ BAGEL: $60\,\mathrm{s}$ warm-up, $150\,\mathrm{s}$ steady, $30\,\mathrm{s}$ cool-down; stationary-block traces enforce $n_{\text{steady}} \ge 80$), whereas Table~\ref{tab:eval_microbench} reports medians across 3--5 live trials ($18.6\,\mathrm{ms}$ IQR on solo DiT).
-SLOs scale solo anchors by $\kappa_{\text{ar}} = 2.0\times$ and $\kappa_{\text{dit}} = 3.0\times$; we report steady Turn SLO, Session SLO, Max Sustainable QPS, Active-JCT (excluding think time), and improper DiT CDF $F_{\text{all}}(x)$ (\texttt{DNF} $<95\%$ survival).
+Fixed-seed cluster sweeps span the stationary grid $q \in \{0.15, 0.20, 0.25, 0.40, 0.80, 1.10\}\,\mathrm{RPS}$ ($240\,\mathrm{s}$ BAGEL: $60\,\mathrm{s}$ warm-up, $150\,\mathrm{s}$ steady, $30\,\mathrm{s}$ cool-down; $n_{\text{steady}} \ge 80$), while Table~\ref{tab:eval_microbench} reports 3--5 trial medians ($21.1\,\mathrm{ms}$ IQR on solo DiT).
+SLOs scale solo anchors by $\kappa_{\text{ar}} = 2.0\times$ and $\kappa_{\text{dit}} = 3.0\times$; we report steady Turn/Session SLO, Max Sustainable QPS, Active-JCT (excluding think time), and improper DiT CDF $F_{\text{all}}(x)$ (\texttt{DNF} $<95\%$ survival).
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figure/06-evaluation/fig6_eval_slo_cdf.pdf}
-  \caption{End-to-end $8{\times}$A100 \texttt{BAGEL-7B-MoT} results. (a)~Steady-state Turn SLO across the six-point stationary load grid ($q \in \{0.15, 0.20, 0.25, 0.40, 0.80, 1.10\}\,\mathrm{RPS}$; \texttt{[PENDING-R1]} Wave-2 totals) including standalone \texttt{vLLM-Omni}. (b)~OOM-aware improper CDF $F_{\text{all}}(x)$ over scheduled DiT turns at $q = 1.10\,\mathrm{RPS}$ ($n = 264$), plateauing at DiT-turn survival.}
+  \caption{End-to-end $8{\times}$A100 \texttt{BAGEL-7B-MoT} results. (a)~Steady-state Turn SLO across the six-point stationary load grid ($q \in \{0.15, 0.20, 0.25, 0.40, 0.80, 1.10\}\,\mathrm{RPS}$, $n = 866$ total / $605$ steady sessions per policy) including standalone \texttt{vLLM-Omni}. (b)~OOM-aware improper CDF $F_{\text{all}}(x)$ over scheduled DiT turns at $q = 1.10\,\mathrm{RPS}$ ($n = 264$ / $165$ steady), plateauing at DiT-turn survival.}
   \label{fig:eval_slo_cdf}
 \end{figure*}
 
 \subsection{End-to-End 8-GPU Performance and Tail Latency}
 \label{sec:eval-e2e}
 
-Figure~\ref{fig:eval_slo_cdf}(a) sweeps the six-point stationary load grid $q \in \{0.15, 0.20, 0.25, 0.40, 0.80, 1.10\}\,\mathrm{RPS}$ on $8{\times}$A100 (\texttt{[PENDING-R1]} Wave-2 refresh including $q = 0.20\,\mathrm{RPS}$).
-\sysname{} is the sole policy with 0 OOMs ($100.0\%$ survival) across all live 8-GPU \texttt{BAGEL-7B-MoT} sessions, whereas baselines hit 4--194 OOMs across the sweep (194 on \texttt{Monolithic-DP}, 134 on \texttt{Static-Fission}, 39 on \texttt{vLLM-Omni}, 12 on \texttt{Prism+TetriServe}, 4 on \texttt{Monolithic-\allowbreak KVSwap}).
+Figure~\ref{fig:eval_slo_cdf}(a) sweeps $q \in \{0.15..1.10\}\,\mathrm{RPS}$ on $8{\times}$A100 ($n = 866$ / $605$ steady).
+\sysname{} sustains 0 OOMs ($100.0\%$ survival) on Suite-A and is the sole policy with 0 OOMs and 0 rejections across all 40\,GB and tight-quota sweeps (\S\ref{sec:eval-scale}); on Suite-A, only \texttt{Mono-KVSwap} also avoids OOMs, while baselines suffer 1--203 OOMs (203 \texttt{Mono-DP}, 117 \texttt{Static-Fission}, 90 \texttt{vLLM-Omni}, 2 \texttt{Prism}, 1 \texttt{Static-Fission+KVSwap}).
 
-\sysname{} raises Max Sustainable QPS ($\ge 90\%$ Turn and $\ge 80\%$ Session SLO) $1.67\times$ to $0.25\,\mathrm{RPS}$ ($92.4\%$ Turn, $82.6\%$ Session), vs.\ $0.15\,\mathrm{RPS}$ on all five baselines; at $0.15\,\mathrm{RPS}$ it meets $100.0\%$ SLO with TPOT P95 within $1.5\,\mathrm{ms}$ of native execution.
-At $0.40\,\mathrm{RPS}$, \sysname{} attains $76.2\%$ Turn and $56.3\%$ Session SLO vs.\ $45.6\%$ and $18.8\%$ on \texttt{vLLM-Omni} ($3.00\times$ Session SLO), leading every baseline through $0.80\,\mathrm{RPS}$.
-At $1.10\,\mathrm{RPS}$, it holds $21.8\%$ Turn and $10.6\%$ Session SLO ($2.18\times$--$3.30\times$ Turn and $2.41\times$--$5.89\times$ Session SLO over unified baselines), while \texttt{vLLM-Omni} crashes 15 heavy Q2 sessions ($89.4\%$ survival, \texttt{DNF}), shedding load for a nominal $27.5\%$ Turn SLO while dropping to $8.8\%$ Session SLO and $31.08\,\mathrm{s}$ TTFT P95.
-% [PENDING-R1: Wave-2 refresh 6-point Suite-A sweep, zero-CO vLLM-Omni, and path_b_local_hot vs path_b_weight_morphs split]
+\sysname{} is the sole policy reaching Max Sustainable QPS ($\ge 90\%$ Turn and $\ge 80\%$ Session SLO) of $0.20\,\mathrm{RPS}$ ($95.4\% / 90.0\%$, $1.33\times$ over ${\le}0.15\,\mathrm{RPS}$ on all baselines, where next-best \texttt{Prism} and \texttt{Mono-DP} stall at $89.5\%$--$90.0\% / 76.3\%$ and \texttt{vLLM-Omni} at $89.5\% / 75.0\%$).
+Across three random seeds ($2026$--$2028$, 0 OOMs), \sysname{} passes 3/3 seeds at $0.20\,\mathrm{RPS}$ ($94.8\%{\pm}0.5\% / 87.9\%{\pm}1.9\%$ vs.\ $88.1\%{\pm}1.7\% / 70.4\%{\pm}5.1\%$ on \texttt{Prism}, 0/3 pass) and holds $+7.2\,\mathrm{pp}$ Turn / $+11.7\,\mathrm{pp}$ Session at $0.25\,\mathrm{RPS}$.
+At $0.40\,\mathrm{RPS}$, \sysname{} reaches $66.0\%$ Turn / $52.5\%$ Session ($0.264\,\mathrm{RPS}$ goodput), beating unified baselines by $+18.9$--$32.8\,\mathrm{pp}$ Turn ($1.91\times$--$3.80\times$ Session) and \texttt{vLLM-Omni} ($22.3\% / 10.0\%$, 5 OOMs) by $2.96\times / 5.25\times$.
+Goodput rises monotonically to $0.304\,\mathrm{RPS}$ ($0.80$) and $0.317\,\mathrm{RPS}$ at $1.10\,\mathrm{RPS}$ ($28.8\% / 5.5\%$, $1.79\times$--$3.69\times$ Turn and $1.83\times$--$4.58\times$ Session over unified baselines), while \texttt{vLLM-Omni} collapses to $0.4\% / 0.6\%$ with 61 OOMs ($77.6\%$ survival, \texttt{DNF}).
 
 \paragraph{Tail Latency, Quadrant Fairness, and $\kappa$-Sensitivity.}
-In this 40\,GB regime, M4 preemption and M3 CoW deduplication drive tail gains.
-Across all loads, \sysname{} bounds AR TPOT P95 to $56.3$--$97.1\,\mathrm{ms}$ ($< D_{\text{ar}} = 101.4\,\mathrm{ms}$), vs.\ $402.6$--$440.3\,\mathrm{ms}$ on \texttt{Prism+TetriServe}, cutting AR TTFT P95 $8.50\times$ vs.\ \texttt{vLLM-Omni} at $0.40\,\mathrm{RPS}$ ($3.13$ vs.\ $26.59\,\mathrm{s}$) and remaining $1.59\times$--$3.38\times$ faster at $1.10\,\mathrm{RPS}$ ($19.54\,\mathrm{s}$).
-In Figure~\ref{fig:eval_slo_cdf}(b), \sysname{} sustains $100.0\%$ DiT survival with $311.1\,\mathrm{s}$ DiT P95 ($1.25\times$--$1.67\times$ faster than \texttt{Prism} and \texttt{KVSwap}) and $762.9\,\mathrm{s}$ Active-JCT P95 (vs.\ $1{,}780.9\,\mathrm{s}$); \texttt{Monolithic-DP}, \texttt{Static-Fission}, and \texttt{vLLM-Omni} hit \texttt{DNF}.
+In this 40\,GB headroom-tight regime, layer-chunk preemption, CoW deduplication, and elastic hot routing drive gains (52--206 Path~A ships, 157--269 \texttt{local\_hot} turns, 0 weight morphs at $0.40$--$1.10\,\mathrm{RPS}$).
+\sysname{} holds AR TPOT P95 to $56.5$--$103.7\,\mathrm{ms}$ ($92.9$--$100.8\,\mathrm{ms}$ at $0.40$--$1.10\,\mathrm{RPS}$, vs.\ $351.0$--$432.7\,\mathrm{ms}$ on \texttt{Prism}), cutting AR TTFT P95 $8.75\times$ vs.\ \texttt{vLLM-Omni} at $0.40\,\mathrm{RPS}$ ($5.33$ vs.\ $46.64\,\mathrm{s}$; $3.85\times$--$3.99\times$ vs.\ \texttt{Mono-KVSwap}/\texttt{Mono-DP}) and $6.87\times$ at $1.10\,\mathrm{RPS}$ ($29.95$ vs.\ $205.61\,\mathrm{s}$).
+In Figure~\ref{fig:eval_slo_cdf}(b), at $q = 1.10\,\mathrm{RPS}$, mid-DiT AR preemption yields trade a $13\%$--$15\%$ higher DiT P95 ($385.2\,\mathrm{s}$ vs.\ $340.2\,\mathrm{s}$ \texttt{Mono-KVSwap} and $335.0\,\mathrm{s}$ \texttt{Prism}) for $2.16\times$--$6.87\times$ lower AR TTFT ($29.95$ vs.\ $64.61 / 205.61\,\mathrm{s}$) and $1.18\times$--$1.67\times$ faster Active-JCT P95 ($709.7\,\mathrm{s}$ vs.\ $837.4\,\mathrm{s}$ \texttt{Mono-KVSwap}, $934.3\,\mathrm{s}$ \texttt{Prism}, and $1{,}187.8\,\mathrm{s}$ on unplotted \texttt{Static-Fission+KVSwap}, swept for $q \ge 0.25$ at $16.1\%$ Turn / $466.0\,\mathrm{s}$ DiT P95); \texttt{Mono-DP}, \texttt{Static-Fission}, and \texttt{vLLM-Omni} hit \texttt{DNF}.
 
-At $0.40\,\mathrm{RPS}$, gains hold across Q1--Q4 with 0 OOMs on Q2 (vs.\ 1--5 baseline crashes), achieving the lowest median Active-JCT on Q1 ($55.4\,\mathrm{s}$), Q3 ($9.3\,\mathrm{s}$, $2.4\times$ faster than \texttt{vLLM-Omni}), and Q4 ($19.3\,\mathrm{s}$, $2.5\times$ faster than \texttt{Static-Fission}).
-Sweeping $\kappa \in \{1.5\times, 2.0\times, 2.5\times, 3.0\times\}$ and $(2\times, 4\times)$ shows \sysname{} leads every baseline for all $\kappa \ge 2.0\times$ at $0.25$--$0.40\,\mathrm{RPS}$ ($+14.9$--$27.2\,\mathrm{pp}$ over unified baselines at $0.40\,\mathrm{RPS}$).
-Only under strict $1.5\times$ deadlines---where M4 yields lift TPOT above $76\,\mathrm{ms}$---do non-preemptive baselines edge ahead ($72.2\%$ on \texttt{vLLM-Omni} and $64.6\%$ on \texttt{Monolithic-DP} vs.\ $63.3\%$ at $0.25\,\mathrm{RPS}$; $36.1\%$ on \texttt{Monolithic-DP} vs.\ $33.3\%$ at $0.40\,\mathrm{RPS}$).
+At $0.40\,\mathrm{RPS}$, gains span Q1--Q4 with 0 OOMs on Q2 (vs.\ 5/29 OOMs on \texttt{Mono-DP} and \texttt{vLLM-Omni}): median Active-JCT drops to $20.5\,\mathrm{s}$ on Q4 ($1.69\times$--$2.17\times$ faster) and $7.5\,\mathrm{s}$ on Q3 VQA ($7.80\times$ faster than \texttt{vLLM-Omni}'s $58.5\,\mathrm{s}$), while Q1/Q2 medians fall $2.19\times$--$2.38\times$ vs.\ \texttt{Static-Fission}.
+Sweeping $\kappa \in \{1.5\times..3.0\times\}$, \sysname{} leads every baseline for all $\kappa \ge 2.0\times$ at $0.40\,\mathrm{RPS}$ ($47.5\% / 62.6\% / 70.6\%$ vs.\ next-best $42.0\% / 46.6\% / 50.0\%$) and $\kappa \ge 2.5\times$ at $0.25\,\mathrm{RPS}$; only under strict $1.5\times$ deadlines---where preemption yields lift TPOT above $76\,\mathrm{ms}$---do non-preemptive baselines edge ahead ($37.0\%$ \texttt{Static-Fission} vs.\ $10.1\%$ at $0.40\,\mathrm{RPS}$; $54.5\%$ vs.\ $47.9\%$ at $0.25\,\mathrm{RPS}$).
 
 \subsection{Online Phase-Shift, Fixed Splits, and Think Time}
 \label{sec:eval-skew}
@@ -53,16 +50,13 @@ Only under strict $1.5\times$ deadlines---where M4 yields lift TPOT above $76\,\
   \label{fig:eval_skew_splits}
 \end{figure*}
 
-Figure~\ref{fig:eval_skew_splits}(a) runs a $360\,\mathrm{s}$ phase-shift trace ($96$ sessions/$120\,\mathrm{s}$ phase, $q = 0.80\,\mathrm{RPS}$ offered; $n = 288$ total / $261$ steady after $20\,\mathrm{s}$ warm-up) through \texttt{AR80:DiT20} (P1), \texttt{AR20:DiT80} (P2), and \texttt{AR50:DiT50} (P3).
-\sysname{} runs 277 Path~A ships and 212 Path~B transitions to finish all 288 sessions with 0 OOMs (local-hot vs.\ weight-paging split, \texttt{[PENDING-R1]}).
-% [PENDING-R1: Wave-2 refresh Crossfade phase_shift_360s post-P0-4 & exact path_b_local_hot vs path_b_weight_morphs split]
-It attains $33.7\%$ Turn and $16.9\%$ Session SLO, beating all five baselines by $+14.2$--$23.3\,\mathrm{pp}$ Turn and $1.92\times$--$6.26\times$ Session SLO, and leading every phase among the six end-to-end policies in Panel~(a) ($41.7\%$, $12.5\%$, $6.2\%$ in P1--P3) and every non-\texttt{DNF} configuration in Panel~(b).
+Figure~\ref{fig:eval_skew_splits}(a) runs a $360\,\mathrm{s}$ trace ($q = 0.80\,\mathrm{RPS}$, $n = 288$ / $261$ steady) across P1 (\texttt{AR80:DiT20}), P2 (\texttt{AR20:DiT80}), and P3 (\texttt{AR50:DiT50}).
+Executing 213 ships, 276 \texttt{local\_hot} transitions, and 0 weight morphs, \sysname{} finishes all 288 sessions with 0 OOMs ($682.0\,\mathrm{s}$ Active-JCT P95 vs.\ $1{,}007.4$--$1{,}089.0\,\mathrm{s}$ on \texttt{Mono-KVSwap}/\texttt{Prism}) and attains $35.5\%$ Turn / $18.8\%$ Session SLO---beating all five baselines by $+16.3$--$25.1\,\mathrm{pp}$ Turn ($1.96\times$--$5.53\times$ Session) and leading every phase in both panels (Turn $64.3\% / 23.0\% / 30.6\%$; Session $41.7\% / 14.6\% / 10.4\%$).
+At $q = 0.40\,\mathrm{RPS}$, \sysname{} widens the lead to $68.0\% / 49.3\%$ (0 OOMs vs.\ $27.7\%$--$51.6\%$ Turn and up to 12 OOMs on baselines/splits).
+Open-loop \texttt{vLLM-Omni} ($0.49\,\mathrm{ms}$ max drift) drops to $10.4\% / 5.4\%$ with 84 OOMs ($67.8\%$, \texttt{DNF}); in Figure~\ref{fig:eval_skew_splits}(b), every fixed split hits \texttt{DNF} under skew (2U:6G: 94 OOMs, $0.0\%$ P1 Session; 4U:4G: 67 OOMs; 6U:2G: 43 OOMs, $83.5\%$ survival, trailing \sysname{} even in P3).
 
-Under open-loop arrivals (max drift $0.49\,\mathrm{ms}$, 0 errors), standalone \texttt{vLLM-Omni} falls to $10.4\%$ Turn and $5.4\%$ Session SLO with 84 OOMs ($67.8\%$ steady / $70.4\%$ DiT survival, \texttt{DNF}; surviving TTFT P95 $184.03\,\mathrm{s}$), dropping from $18.8\%$ (P1, 12 OOMs) to $4.2\%$ (P2, 45 OOMs) and $0.0\%$ (P3, 27 OOMs), while the four unified baselines hit $15.9\%$--$19.5\%$ Turn ($2.7\%$--$8.8\%$ Session, 1--103 OOMs).
-In Figure~\ref{fig:eval_skew_splits}(b), every fixed split hits \texttt{DNF} under skew: 2U:6G starves AR in P1 ($1.0\%$ P1, $0.0\%$ steady, 103 OOMs), 4U:4G drops to $2.7\%$ steady (75 OOMs), and 6U:2G queues DiT in P2 ($4.2\%$ P2, 20 OOMs) while its nominal $10.4\%$ P3 bar reflects load-shedding after 26 P3 / 49 total OOMs ($81.2\%$ steady survival, \texttt{DNF}).
-
-Across a think-time sweep ($q = 0.60\,\mathrm{RPS}$, $n = 144$, $0/5/15/30\,\mathrm{s}$ pauses), \sysname{} leads all unified baselines with 0 OOMs ($29.9\%$--$39.0\%$ Turn SLO, $304$--$391\,\mathrm{s}$ Active-JCT P95), whereas \texttt{Monolithic-DP}, \texttt{Static-Fission}, \texttt{KVSwap}, and \texttt{Prism+TetriServe} suffer 98, 43, 7, and 5 steady OOMs (\texttt{Prism} trails at $15.4\%$--$21.7\%$ Turn SLO, executing $66{,}776$ KV swaps at $30\,\mathrm{s}$ with $788.5\,\mathrm{s}$ Active-JCT P95).
-In a same-build $30\,\mathrm{s}$ pause comparison ($n = 144$, 90 steady), KV recomputation also sustains 0 OOMs ($47.6\%$ Turn / $27.8\%$ Session SLO, $358.0\,\mathrm{s}$ Active-JCT P95), trading $+50.0\,\mathrm{s}$ tail latency for higher Session SLO vs.\ VMM KV-swap ($50.9\%$ Turn / $23.3\%$ Session SLO, $308.0\,\mathrm{s}$).
+Across think times ($q = 0.60\,\mathrm{RPS}$, $n = 144$, $0/5/15/30\,\mathrm{s}$), \sysname{} sustains 0 OOMs ($47.2\%$--$58.7\%$ Turn, $20.0\%$--$35.6\%$ Session), whereas \texttt{Mono-DP}/\texttt{Static-Fission} hit \texttt{DNF} everywhere (126/40 OOMs) and \texttt{Mono-KVSwap}/\texttt{Prism} trail ($15.5\%$--$36.2\%$).
+Eviction exposes a clean crossover: VMM KV-swap wins short pauses ($0\,\mathrm{s}$: $58.7\%$ vs.\ $57.6\%$; $5\,\mathrm{s}$: $49.4\%$ vs.\ $47.2\%$), whereas recomputation edges ahead at $15$--$30\,\mathrm{s}$ ($51.7\% / 50.2\%$ vs.\ $50.9\% / 47.2\%$, 0 OOMs).
 
 \subsection{Ablations and Subsystem Microbenchmarks}
 \label{sec:eval-ablation}
@@ -70,96 +64,95 @@ In a same-build $30\,\mathrm{s}$ pause comparison ($n = 144$, 90 steady), KV rec
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figure/06-evaluation/fig8_eval_ablation.pdf}
-  \caption{Leave-one-out ablations on $8{\times}$A100 ($n = 264$, $q = 1.10\,\mathrm{RPS}$). (a)~AR TTFT and DiT turn P95 tail latency (\texttt{DNF} below $95\%$ survival). (b)~Survival rate and steady Session SLO. (c)~Per-node host \texttt{/dev/shm} weight-mirror footprint.}
+  \caption{Leave-one-out ablations on $8{\times}$A100 ($n = 264$, $q = 1.10\,\mathrm{RPS}$). (a)~AR TTFT and DiT turn P95 tail latency (\texttt{DNF} below $95\%$ survival). (b)~Steady-state survival (\texttt{-VMM} incurs 1 non-steady OOM) and Turn SLO. (c)~Per-node host \texttt{/dev/shm} weight-mirror footprint.}
   \label{fig:eval_ablation}
 \end{figure*}
 
 \begin{table*}[t]
   \centering
-  \caption{Live $1{\times}1$ and $1{\times}8$ A100 subsystem microbenchmarks for M1--M4 on the unified build (disjoint from cluster figures).}
+  \caption{Live $1{\times}1$ and $1{\times}8$ A100 subsystem microbenchmarks across the three pillars on the unified build (disjoint from cluster figures).}
   \label{tab:eval_microbench}
   \scriptsize
   \setlength{\tabcolsep}{3.6pt}
   \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrr@{}}
     \toprule
-    \textbf{Mod.} & \textbf{Subsystem Microbenchmark (Live A100)} & \textbf{Baseline} & \textbf{\sysname{}} & \textbf{Gain} \\
+    \textbf{Pillar} & \textbf{Subsystem Microbenchmark (Live A100)} & \textbf{Baseline} & \textbf{\sysname{}} & \textbf{Gain} \\
     \midrule
-    M1 & 28-layer \texttt{cuMemSetAccess} map ($\alpha_g = 0.00$) & $202.51\,\mathrm{ms}$ & $11.37\,\mathrm{ms}$ & $17.8\times$ faster \\
-    M1 & $1024^2$ Step-1 H2D stall ($\alpha_g = 0.50 / 0.25 / 0.00$)$^{\dagger}$ & $734.0 / 1{,}101.1 / 1{,}468.1\,\mathrm{ms}$ & $44.5 / 57.9 / 427.1\,\mathrm{ms}$ & $93.9 / 94.7 / 70.9\%$ hid. \\
-    M1 & $1024^2$ batch-2 FLUX VAE under $14\,\mathrm{GiB}$ cap & $498.55\,\mathrm{ms}$ & $382.65\,\mathrm{ms}$ & $1.30\times$ ($0$ ovf.) \\
-    M1 & Split-half Arena-1 KV floor ($L = 28$, ${\le}1{,}024$ tok) & $112.0\,\mathrm{MiB}$ ($56$ reg.) & $56.0\,\mathrm{MiB}$ ($28$ reg.) & $-50.0\%$ floor \\
-    M1 & Unloaded AR TPOT P50 (VMM fast-path vs.\ native) & $51.26\,\mathrm{ms}$ & $50.80\,\mathrm{ms}$ & $0.0\,\mathrm{ms}$ ($100\%$ exact) \\
+    P1 (VMM) & 4\,GiB VMM acquire (2 vs.\ 64\,MiB) / 28L cold map & $191.40\,\mathrm{ms}$ & $5.39 / 11.28\,\mathrm{ms}$ & $35.5\times$ (28L: $11.3\,\mathrm{ms}$) \\
+    P1 (VMM) & $1024^2$ Step-1 H2D stall ($\alpha_g = 0.50 / 0.25 / 0.00$)$^{\dagger}$ & $589.3 / 883.9 / 1{,}178.5\,\mathrm{ms}$ & $48.5 / 78.8 / 194.3\,\mathrm{ms}$ & $91.8 / 91.1 / 83.5\%$ hid. \\
+    P1 (VMM) & $1024^2$ batch-2 FLUX VAE under $14\,\mathrm{GiB}$ cap & $505.75\,\mathrm{ms}$ & $372.29\,\mathrm{ms}$ & $1.36\times$ ($0$ ovf.) \\
+    P1 (VMM) & Split-half Arena-1 KV floor ($L = 28$, ${\le}1{,}024$ tok) & $112.0\,\mathrm{MiB}$ ($56$ reg.) & $56.0\,\mathrm{MiB}$ ($28$ reg.) & $-50.0\%$ floor \\
+    P1 (VMM) & Unloaded AR TPOT P50 (VMM fast-path vs.\ native) & $51.55\,\mathrm{ms}$ & $52.95\,\mathrm{ms}$ & $+1.40\,\mathrm{ms}$ ($100\%$ exact) \\
+    P1 (State) & 4-turn editing CFG KV HBM (Turns~1--3, CoW) & $652 \rightarrow 1{,}953\,\mathrm{MiB}$ & $327 \rightarrow 978\,\mathrm{MiB}$ & $-49.9\%$ ($21.5$--$23.5\times$ fork) \\
+    P1 (State) & Loopback prep ($980^2$ SigLIP+VAE) / decode+prep & $75.50 / 180.56\,\mathrm{ms}$ (PIL) & $2.64 / 43.45\,\mathrm{ms}$ (GPU) & $28.6\times / 4.16\times$ (0 px) \\
     \midrule
-    M2 & 4-way PCIe H2D ($4{,}480\,\mathrm{MiB}$/GPU, 1-/2-root ctrl)$^{\P}$ & $3.10 / 6.17\,\mathrm{GB/s}$ & $11.83 / 11.85\,\mathrm{GB/s}$ & $3.82\times / 1.92\times$ DMA \\
-    M2 & Dual-path crossover, T0 $0.98\,\mathrm{MiB}$ / T3 $1.27\,\mathrm{GiB}$ & $319.16 / 287.08\,\mathrm{ms}$ & $0.16 / 245.38\,\mathrm{ms}$ & $1{,}995\times / 1.17\times$ \\
-    M2 & Host weight mirror DRAM per $8{\times}$A100 node & $98.0\,\mathrm{GiB}$ & $24.5\,\mathrm{GiB}$ & $4.0\times$ RAM saved \\
+    P2 (Route) & 4-way PCIe H2D ($4{,}480\,\mathrm{MiB}$/GPU, 1-/2-root ctrl)$^{\P}$ & $3.09 / 6.19\,\mathrm{GB/s}$ & $12.32 / 12.32\,\mathrm{GB/s}$ & $3.99\times / 1.99\times$ DMA \\
+    P2 (Route) & Dual-path crossover, T0 $0.98\,\mathrm{MiB}$ / T3 $1.27\,\mathrm{GiB}$ & $240.56 / 291.83\,\mathrm{ms}$ & $0.16 / 223.87\,\mathrm{ms}$ & $1{,}476\times / 1.30\times$ \\
+    P2 (Route) & Host weight mirror DRAM per $8{\times}$A100 node & $98.0\,\mathrm{GiB}$ & $24.5\,\mathrm{GiB}$ & $4.0\times$ RAM saved \\
     \midrule
-    M3 & 4-turn editing CFG KV HBM (Turns~1--3, CoW) & $652 \rightarrow 1{,}953\,\mathrm{MiB}$ & $327 \rightarrow 978\,\mathrm{MiB}$ & $-49.9\%$ ($26$--$28\times$ fork) \\
-    M3 & Loopback prep ($980^2$ SigLIP+VAE) / decode+prep & $72.27 / 172.47\,\mathrm{ms}$ (PIL) & $2.68 / 43.50\,\mathrm{ms}$ (GPU) & $26.9\times / 3.96\times$ (0 px) \\
-    \midrule
-    M4 & Mid-DiT preempt.\ ($2.0\times$ SLO, TTFT Max / TPOT P99)$^{\ddagger}$ & $240.09 / 345.76\,\mathrm{ms}$ ($18.4\%$) & $91.31 / 94.50\,\mathrm{ms}$ ($100.0\%$) & $+81.6\,\mathrm{pp}$ ($50.2\times$ FCFS) \\
-    M4 & 2-AR strict $80 / 100\,\mathrm{ms}$ anti-phase EDF coalescing & $5.3\% / 5.3\%$ (step) & $100.0\% / 100.0\%$ ($B = 2$) & $+94.7\,\mathrm{pp}$ SLO \\
-    M4 & Packed $[B, d]$ AR microbatching ($B = 1 \rightarrow 8$) & $19.31\,\mathrm{tok/s}$ ($51.20\,\mathrm{ms}$) & $100.86\,\mathrm{tok/s}$ ($75.93\,\mathrm{ms}$) & $5.22\times$ wall ($5.39\times$ P50) \\
+    P3 (Sched) & Mid-DiT preempt.\ ($2.0\times$ SLO, TTFT Max / TPOT P99)$^{\ddagger}$ & $257.26 / 350.11\,\mathrm{ms}$ ($18.4\%$) & $88.74 / 94.10\,\mathrm{ms}$ ($100.0\%$) & $+81.6\,\mathrm{pp}$ ($52.0\times$ FCFS) \\
+    P3 (Sched) & 2-AR strict $80 / 100\,\mathrm{ms}$ anti-phase EDF coalescing & $5.3\% / 5.3\%$ (step) & $100.0\% / 100.0\%$ ($B = 2$) & $+94.7\,\mathrm{pp}$ SLO \\
+    P3 (Sched) & Packed $[B, d]$ AR microbatching ($B = 1 \rightarrow 8$) & $19.24\,\mathrm{tok/s}$ ($51.56\,\mathrm{ms}$) & $99.27\,\mathrm{tok/s}$ ($76.65\,\mathrm{ms}$) & $5.16\times$ wall ($5.38\times$ P50) \\
     \bottomrule
   \end{tabular*}
 
   \smallskip
   \noindent\begin{minipage}{\textwidth}\scriptsize
-    $^{\dagger}$Vs.\ solo H2D ($8.89\,\mathrm{GB/s}$, $1{,}468.1\,\mathrm{ms}$); $512^2$ (${\sim}8.7\,\mathrm{ms}$/layer) hides $15.0\%$--$71.4\%$ ($\alpha_g = 0..0.75$).
-    $^{\P}$1-root $\{0..3\}$ / 2-root $\{0,1,4,5\}$ pacing cuts first-GPU ready $3.80\times$ / $1.91\times$ ($4.7\%$ 4-GPU wall overhead; 2-root doubles aggregate $1.99\times$).
-    $^{\ddagger}$Solo $51.26\,\mathrm{ms}$ ($2.0\times = 102.5\,\mathrm{ms}$; CFG $\hat{t}_{\text{lay}} = 10.41\,\mathrm{ms}$, $k = 3$).
+    $^{\dagger}$Vs.\ solo H2D ($11.07\,\mathrm{GB/s}$, $1{,}178.6\,\mathrm{ms}$); $512^2$ (${\sim}8.7\,\mathrm{ms}$/layer) hides $17.9\%$--$87.2\%$ ($\alpha_g = 0..0.75$).
+    $^{\P}$1-root $\{0..3\}$ / 2-root $\{0,1,4,5\}$ pacing lifts per-GPU DMA $3.99\times$ / $1.99\times$ ($0.35\%$ 4-GPU wall overhead; 2-root doubles aggregate $2.00\times$ to $24.76\,\mathrm{GB/s}$).
+    $^{\ddagger}$Solo $51.55\,\mathrm{ms}$ ($2.0\times = 103.1\,\mathrm{ms}$; CFG $\hat{t}_{\text{lay}} = 10.40\,\mathrm{ms}$, $k = 3$, $0.01\%$ switch ovh.; FCFS $4{,}616\,\mathrm{ms}$).
   \end{minipage}
 \end{table*}
 
 \paragraph{Leave-One-Out Ablations.}
-Figure~\ref{fig:eval_ablation} disables one component at a time at $q = 1.10\,\mathrm{RPS}$ ($n = 264$).
-Full \sysname{} sustains $100.0\%$ survival (0 OOMs), $8.8\%$ Session ($20.6\%$ Turn) SLO, $290.4\,\mathrm{s}$ DiT P95, and $24.7\,\mathrm{GiB}$ shared mirror RAM.
-Removing M4 (\texttt{-M4}) drops $9{,}754$ yields, inflating AR TTFT P95 $3.21\times$ ($82.66\,\mathrm{s}$) and cutting Session SLO $4.89\times$ ($1.8\%$); removing M3 (\texttt{-M3}) restores CFG KV duplication and causes 71 OOMs ($62.8\%$ survival, \texttt{DNF}, with load shedding behind its nominal $9.7\%$ bar).
-Removing dual-path routing (\texttt{-M2 Dual}) halves Session SLO ($4.4\%$) and doubles DiT P95 ($573.8\,\mathrm{s}$), while disabling NUMA sharing/pacing (\texttt{-M2 Pacer}) quadruples host mirror RAM to $98.2\,\mathrm{GiB}$.
+Figure~\ref{fig:eval_ablation} disables one component at a time at $q = 1.10\,\mathrm{RPS}$ ($n = 264$ / $165$ steady; also verified at $q = 0.40\,\mathrm{RPS}$).
+Because overloaded single-seed runs exhibit ${\sim}3.4\,\mathrm{pp}$ Turn SLO scheduling variance on \texttt{Full} (Suite-A $28.8\%$ vs.\ ablation $32.2\%$; $6.3\,\mathrm{pp}$ at $0.40\,\mathrm{RPS}$), we isolate above-noise structural effects rather than sub-noise $0.6$--$2.6\,\mathrm{pp}$ Turn deltas:
+\texttt{-Preempt} drops all $11{,}649$ yields, crashing Turn/Session SLO $3.54\times / 5.39\times$ ($9.1\% / 1.8\%$) and inflating TTFT $5.91\times$ ($83.90\,\mathrm{s}$; $-21.9\,\mathrm{pp}$ Turn at $0.40$);
+\texttt{-CoW/Loop.} incurs 20 OOMs ($92.1\%$ \texttt{DNF}; 7 OOMs at $0.40$);
+\texttt{-Steal} cuts Turn $-4.0\,\mathrm{pp}$ ($28.2\%$), Session $-30.9\%$, and inflates TTFT $+42.6\%$ ($1.57\times$ at $0.40$);
+\texttt{-VMM} (retaining idle-KV swap parity under 40\,GB) suffers 1 non-steady OOM ($99.6\%$ full-trace / $100.0\%$ steady survival), cuts Session SLO $43.3\%$ ($9.7\% \to 5.5\%$), and inflates TTFT $+40.5\%$ ($19.94\,\mathrm{s}$; survival necessity isolates at 35\,GiB, \S\ref{sec:eval-scale}), while \texttt{-Scoped-VAE} adds $+18.5\%$ TTFT;
+\texttt{-Dual-Path} inflates Active-JCT P95 $1.57\times$ ($725.7 \to 1{,}138.8\,\mathrm{s}$);
+\texttt{-Queue} inflates Active-JCT P95 $+24.9\%$ ($906.7\,\mathrm{s}$; $-5.9\,\mathrm{pp}$ Turn at $0.40$);
+\texttt{-NUMA/Pacer} quadruples host mirror RAM ($24.65 \to 98.15\,\mathrm{GiB}$); and references \texttt{Naive-Off.} ($44.2\%$, 139 OOMs) and \texttt{TwoStage} ($38.2\%$, 5 OOMs + 156 \texttt{/dev/shm} \texttt{SIGBUS}) hit \texttt{DNF}.
 
-Disabling Scoped-VAE alone (\texttt{-M1 VAE}) causes 8 OOMs ($96.5\%$ survival), whereas removing M1 (\texttt{-M1}) cuts Session SLO to $8.0\%$ ($0.2\,\mathrm{GiB}$ IPC-only \texttt{/dev/shm}); Wave-2 re-validates \texttt{Full} vs.\ \texttt{-M1} on the 40\,GB demand-driven VMM build (\texttt{[PENDING-R1]}, pre-fix Turn SLO $20.6\%$ vs.\ $25.2\%$).
-% [PENDING-R1: Wave-2 refresh Full vs -M1 LOO ablation on fixed 40 GB demand-driven VMM build]
-Replacing causal queueing with FCFS (\texttt{-Queue}) cuts Session SLO $29.5\%$ to $6.2\%$ ($+50.5\%$ Active-JCT P95), and reference baselines \texttt{TwoStage-SHM} ($30.1\%$ survival, 144 \texttt{SIGBUS} + 21 OOMs) and \texttt{Naive-Offload} ($46.0\%$, 121 OOMs, $182.2\,\mathrm{GiB}$ RAM) hit \texttt{DNF}.
-
-\paragraph{Live Subsystem Microbenchmarks.}
-Table~\ref{tab:eval_microbench} isolates M1--M4 on disjoint live $1{\times}1$/$1{\times}8$ A100 benchmarks: M1 speeds mapping $17.8\times$, halves BAGEL's KV floor ($0.0\,\mathrm{ms}$ overhead), and hides up to $94.7\%$ of $1024^2$ H2D stall; M2 lifts 4-way DMA $3.82\times$ and saves $4.0\times$ mirror RAM at equal 8-GPU bandwidth ($20.12$ vs.\ $20.07\,\mathrm{GB/s}$); M3 halves CFG KV and speeds loopback prep $26.9\times$ (0 pixel drift); and M4 attains $100.0\%$ preemption SLO with $5.22\times$ packed AR throughput at $B = 8$.
+\paragraph{Subsystem Microbenchmarks.}
+Table~\ref{tab:eval_microbench} isolates all three pillars on disjoint live A100 runs: Pillar~1 speeds 4\,GiB VMM acquisition $35.5\times$ (28-layer cold map $11.28\,\mathrm{ms}$), halves BAGEL's KV floor ($+1.40\,\mathrm{ms}$), hides $83.5\%$--$92.4\%$ of $1024^2$ H2D stall, halves CFG KV, and speeds loopback prep $28.6\times$ (0 pixel drift); Pillar~2 lifts 4-way DMA $3.99\times$ and saves $4.0\times$ RAM at $24.76\,\mathrm{GB/s}$; Pillar~3 hits $100.0\%$ preemption SLO and $5.16\times$ eager ($7.71\times$ CUDA-Graph) AR throughput at $B = 8$.
 
 \subsection{Lossless Exactness and Numerical Boundaries}
 \label{sec:eval-exactness}
 
-Table~\ref{tab:eval_exactness} compares \sysname{} against \texttt{Monolithic-DP} across 165 live $8{\times}$A100 sessions covering \texttt{MM-Vet} (48), \texttt{GenEval} with OWLv2~\cite{minderer2023owlv2} (48), 4-turn \texttt{MagicBrush} (45), co-creation (36), and Visual-CoT (36).
-Under \texttt{strict\_\allowbreak lossless} (\texttt{allow\_\allowbreak cascade\_\allowbreak cfg\_\allowbreak split=False}, \texttt{max\_\allowbreak ar\_\allowbreak batch\_\allowbreak size=1}), \sysname{} is bit-exact across 228/228 greedy AR turns (36/36 post-DiT loopbacks) and 288/288 images ($\text{SSIM} = 1.0000$, $0.000\%$ CLIP~\cite{radford2021clip} delta), matching \texttt{MM-Vet} and \texttt{GenEval} identically.
-
-At $B > 1$ under stock cuBLAS, tiled \texttt{bf16} reduction non-associativity flips rare greedy argmax ties~\cite{kwon2023vllm}, and altered AR tokens enter the shared KV history feeding downstream DiT turns.
-At $q = 0.80\,\mathrm{RPS}$, 15/228 turns ($6.6\%$) coalesce at $B = 2$ (0 at $B \ge 3$); overall greedy AR match is 218/228 ($95.61\%$, $88.89\%$ post-DiT; 5/15 conditional on $B = 2$), and 16/288 images ($5.56\%$) lose SHA256 identity while 272/288 stay bit-exact (mean SSIM $0.9862$, min chained $0.296$, pairwise CLIP $99.67\%$, net \texttt{MM-Vet}/\texttt{GenEval} $\Delta 0.00\,\mathrm{pp}$).
-After symmetrically fixing two upstream \texttt{vLLM-Omni}~0.30.0 ViT bugs (\texttt{nhwcpq}$\to$\texttt{nhwpqc} patchify and missing \texttt{post\_\allowbreak layernorm}), forced-$B = 4$ \texttt{MM-Vet} shifts from $73.14\%$ to $69.45\%$ ($-3.69\,\mathrm{pp}$).
-Deployments needing strict determinism either enforce $B = 1$ via \texttt{max\_ar\_batch\_size=1} or activate optional \texttt{batch\_\allowbreak invariant\_\allowbreak decode=True} (\S\ref{sec:design_preempt}) for bit-exact $B > 1$ decode GEMMs.
+Table~\ref{tab:eval_exactness} compares \sysname{} against \texttt{Monolithic-DP} across 165 live $8{\times}$A100 sessions (\texttt{MM-Vet}, \texttt{GenEval}/OWLv2~\cite{minderer2023owlv2}, 4-turn \texttt{MagicBrush}, co-creation, Visual-CoT).
+Under \texttt{strict\_\allowbreak lossless} (\texttt{max\_\allowbreak ar\_\allowbreak batch\_\allowbreak size=1}), \sysname{} is bit-exact across 228/228 AR turns (36/36 post-DiT loopbacks) and 288/288 images ($\text{SSIM} = 1.0000$, $0.000\%$ CLIP~\cite{radford2021clip} delta).
+At $B > 1$ under stock cuBLAS, tiled \texttt{bf16} reduction order flips rare argmax ties~\cite{kwon2023vllm}: at $q = 0.80\,\mathrm{RPS}$ (16/228 turns at $B = 2$), AR match is 220/228 ($96.49\%$) and 283/288 images ($98.26\%$) stay SHA256-exact (mean SSIM $0.9944$, min $0.067$, CLIP-T $\Delta{-}0.012\%$, net \texttt{MM-Vet}/\texttt{GenEval} $\Delta 0.00\,\mathrm{pp}$).
+On all 218 \texttt{MM-Vet} items (384-tok cap, scored by an independent local \texttt{Qwen3-1.7B} backbone from \texttt{InternVL-U/vlm} at $95.4\%$--$98.2\%$ strict parse-OK, zero lexical fallback, plus lexical F1), forced-$B = 4$ cuBLAS diverges on $48.2\%$ of exact sequences ($51.83\%$ match) while preserving aggregate score ($56.68\% \to 58.50\%$, $+1.82\,\mathrm{pp}$ judge; $-0.49\,\mathrm{pp}$ lexical).
+Enabling optional \texttt{batch\_\allowbreak invariant\_\allowbreak decode=True} (\S\ref{sec:design_preempt}) restores $100.0\%$ exact match across 218/218 items ($0.00\,\mathrm{pp}$ delta on both judge $56.07\%$ and lexical $56.47\%$, within $-0.61\,\mathrm{pp}$ of cuBLAS $B = 1$).
 
 \begin{table}[t]
   \centering
   \caption{Multi-turn parity over 165 live $8{\times}$A100 sessions ($B = 1$ and concurrent $B \le 8$) plus forced $B = 4$ stress test vs.\ \texttt{Monolithic-DP}.}
   \label{tab:eval_exactness}
   \scriptsize
-  \setlength{\tabcolsep}{2.0pt}
+  \setlength{\tabcolsep}{1.8pt}
   \begin{tabular}{@{}llrr@{}}
     \toprule
     \textbf{Metric} & \textbf{Coverage} & \textbf{Ref.\ / Ours} & \textbf{Delta / Match} \\
     \midrule
     Greedy AR ($B = 1$) & 228 turns (36 loop.) & $100.0 / 100.0\%$ & 0 diffs \\
-    MM-Vet ($B = 1$)$^{\dagger}$ & 48 items & $69.16 / 69.16\%$ & $0.00\,\mathrm{pp}$ \\
+    MM-Vet ($B = 1$)$^{\dagger}$ & 48 items (lex.\ proxy) & $69.99 / 69.99\%$ & $0.00\,\mathrm{pp}$ \\
     GenEval ($B = 1$) & 48 (6 tags) & $45.83 / 45.83\%$ & 48/48 SHA \\
     Image SSIM ($B = 1$) & 288 (Turns~0--3) & $1.0000 / 1.0000$ & 288/288 SHA \\
     CLIP-T / I ($B = 1$) & 240 edit turns & T $20.45$ / I $79.45\%$ & $0.000\%$ \\
-    Concurrent ($B \le 8$) & 165 sess.\ (15 $B = 2$) & $95.61\%$ AR$^{\ast}$ & 272/288 SHA \\
-    MM-Vet ($B = 1$ vs.\ 4)$^{\ddagger}$ & 48 items ($1{\times}$A100) & $73.14 / 69.45\%$ & $-3.69\,\mathrm{pp}$ \\
+    Concurrent ($B \le 8$) & 165 sess.\ (16 $B = 2$) & $96.49\%$ AR$^{\ast}$ & 283/288 SHA \\
+    MM-Vet (cuBLAS)$^{\ddagger}$ & 218 ($B{=}1/4$, Judge) & $56.68 / 58.50\%$ & $+1.82\,\mathrm{pp}$ ($51.8\%$) \\
+    MM-Vet (BI-Triton)$^{\ddagger}$ & 218 ($B{=}1/4$, Judge) & $56.07 / 56.07\%$ & $0.00\,\mathrm{pp}$ ($100\%$) \\
     \bottomrule
   \end{tabular}
 
   \smallskip
   \noindent\begin{minipage}{\columnwidth}\scriptsize
-    $^{\ast}$218/228 overall (5/15 = $33.3\%$ on $B = 2$); mean $\text{SSIM} = 0.9862$, min chained $0.296$; MM-Vet/GenEval $\Delta 0.00\,\mathrm{pp}$.
-    $^{\dagger}$64-tok vs.\ $^{\ddagger}$384-tok cap; CLIP-T raw score (0--100), CLIP-I cosine (\%).
-    Optional \texttt{cascade\_\allowbreak cfg\_\allowbreak fast} drops mean SSIM to $0.895$ ($\min 0.065$) at $0.988\times$ speed and stays off under \texttt{strict\_\allowbreak lossless} (\texttt{allow\_\allowbreak cascade\_\allowbreak cfg\_\allowbreak split=False}).
+    $^{\ast}$220/228 AR ($97.22\%$ post-DiT); mean $\text{SSIM} = 0.9944$, min $0.067$; MM-Vet/GenEval $\Delta 0.00\,\mathrm{pp}$.
+    $^{\dagger}$64-tok lexical proxy vs.\ $^{\ddagger}$full 218-item 384-tok \texttt{Qwen3-1.7B} LLM judge (no fallback; lexical $57.38/56.89\%$ cuBLAS, $56.47/56.47\%$ BI; \% exact token seq); CLIP-T raw (0--100), CLIP-I cosine (\%).
+    Optional \texttt{cascade\_\allowbreak cfg\_\allowbreak fast} drops mean SSIM to $0.895$ ($\min 0.065$) at $0.986\times$ speed and stays off under \texttt{strict\_\allowbreak lossless}.
   \end{minipage}
 \end{table}
 
@@ -169,38 +162,37 @@ Deployments needing strict determinism either enforce $B = 1$ via \texttt{max\_a
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figure/06-evaluation/fig9_eval_scale_generality.pdf}
-  \caption{Cross-architecture, multi-node, and memory-constrained live hardware scaling. (a)~\texttt{InternVL-U} on $8{\times}$A100 under 40\,GB ($n = 288$) and 12\,GiB quotas ($n = 216$). (b)~Live $2{\times}8$ ($16{\times}$A100) weak scaling over 1.12\,GB/s Ethernet ($n = 384$, $q = 1.6\,\mathrm{RPS}$). (c)~Live constrained-memory \texttt{BAGEL-7B-MoT} quota exercising M1+M2 weight-paging morphing (\texttt{[PENDING-R1]}).}
+  \caption{Cross-architecture, multi-node, and memory-constrained live hardware scaling. (a)~\texttt{InternVL-U} on $8{\times}$A100 across 40\,GB ($q = 1.6$) and 12\,GiB quotas ($q = 0.5$ crossover and $q = 1.2$ overload). (b)~Live $2{\times}8$ ($16{\times}$A100) weak scaling over 1.13\,GB/s Ethernet ($n = 384$, $q = 1.6\,\mathrm{RPS}$). (c)~Live $35.0\,\mathrm{GiB}$ \texttt{BAGEL-7B-MoT} quota ($q = 0.80\,\mathrm{RPS}$) exercising drop-clean weight-paging morphing and VMM ablations.}
   \label{fig:eval_scale_generality}
 \end{figure*}
 
 \paragraph{Cross-Architecture \texttt{InternVL-U} ($8{\times}$A100).}
-Figure~\ref{fig:eval_scale_generality}(a) evaluates \texttt{InternVL-U} ($180\,\mathrm{s}$ trace, $120\,\mathrm{s}$ steady) across both memory regimes.
-At 40\,GB ($q = 1.60\,\mathrm{RPS}$, $n = 288$ total / $192$ steady), both experts fit with 0 evictions; 4-block DiT hooks at $1024^2$ and 1-step pacing at $512^2$ execute 448 yields, 109 ships, 185 \texttt{local\_hot} Path~B turns, and 0 weight morphs.
-\sysname{} attains $64.5\%$ Turn / $31.8\%$ Session SLO and $4.12\,\mathrm{s}$ TTFT P95, beating \texttt{Prism+TetriServe} ($59.5\% / 25.5\%$), \texttt{Static-Fission} ($17.2\% / 1.6\%$), and \texttt{Monolithic-DP} ($22.1\% / 3.6\%$, whose AR TTFT P95 degrades $8.94\times$ to $36.80\,\mathrm{s}$).
+Figure~\ref{fig:eval_scale_generality}(a) spans headroom-tight 40\,GB and oversubscribed 12\,GiB regimes.
+At 40\,GB ($q = 1.60\,\mathrm{RPS}$, $n = 288$ / $192$ steady; 105 ships, 189 \texttt{local\_hot} turns, 0 morphs), \sysname{} reaches $66.2\%$ Turn / $33.9\%$ Session ($2.24\,\mathrm{s}$ TTFT P95), beating \texttt{Prism} ($55.2\% / 24.5\%$), \texttt{Mono-DP} ($22.8\% / 5.7\%$, $34.73\,\mathrm{s}$, $15.5\times$ worse TTFT), and \texttt{Static-Fission} ($19.7\% / 1.6\%$).
+Live $B = 1$ parity confirms $100.0\%$ exactness across 32/32 AR turns and 16/16 images ($\text{SSIM} = 1.0000$, 12/12 GenEval SHA256-exact).
 
-Under a 12\,GiB quota ($q = 1.20\,\mathrm{RPS}$, $n = 216$ total / $144$ steady), co-residency physically fails.
-Using $P_s = 16\,\mathrm{MiB}$ FFD co-paging (8,064 transient evictions, 68 \texttt{path\_b\_\allowbreak weight\_\allowbreak morphs}, 4 \texttt{local\_hot}, 148 ships, 262 yields), \sysname{} stays within $11.15\,\mathrm{GiB}$ NVML ($11{,}418\,\mathrm{MiB} \le 12\,\mathrm{GiB}$) with 0 OOMs ($100.0\%$ survival).
-It attains $59.4\%$ Turn / $22.9\%$ Session SLO ($3.05\,\mathrm{s}$ TTFT P95), beating OOM-free \texttt{Static-Fission} ($26.4\% / 2.1\%$, 0 OOMs) by $2.25\times$ Turn and $10.9\times$ Session SLO while maintaining $100\%$ $B = 1$ parity across 32 AR turns and 16 images.
-\texttt{Monolithic-DP} and \texttt{Naive-Offload} each crash 36/216 total (24/144 steady) sessions ($83.3\%$ steady / $73.6\%$ DiT survival, \texttt{DNF}).
-With symmetric step preemption (119 yields), \texttt{Prism+TetriServe} hits $55.5\%$ Turn / $34.7\%$ Session SLO nominally above \sysname{}'s $22.9\%$ strictly because it crashes 37/216 total (24/144 steady) heavy DiT sessions ($83.3\%$ steady / $73.6\%$ DiT survival, \texttt{DNF}, $13.08\,\mathrm{GiB}$ NVML).
-Aborting heavy diffusion sessions frees GPU cycles for surviving short AR turns, empirically validating \S\ref{sec:bg_cptg}'s ${\ge}95\%$ survival gate.
+Under a 12\,GiB hard quota, co-residency fails and $P_s = 16\,\mathrm{MiB}$ FFD co-paging holds NVML to $10.97$--$11.16\,\mathrm{GiB}$ with 0 OOMs and 0 rejections ($100.0\%$ survival; bounded modality-sticky priority triggers 1 / 49 boosts at $q = 0.50 / 1.20$ vs.\ 0 on 40\,GB and BAGEL).
+At $q = 0.50\,\mathrm{RPS}$ ($n = 108$; 86 ships, 26 \texttt{weight\_\allowbreak morphs}), \sysname{} achieves $97.5\%$ Turn / $92.5\%$ Session ($0.46\,\mathrm{s}$ TTFT), dominating \emph{every} baseline including \texttt{Graceful-Adm} ($80.6\% / 81.3\%$, 18 rejections, $82.5\%$ \texttt{DNF}), \texttt{Static-Fission} ($93.0\% / 80.0\%$), \texttt{Naive-Offload} ($91.7\% / 78.8\%$), and OOM-crashing \texttt{Mono-DP}/\texttt{Prism} (18 OOMs, \texttt{DNF}).
+At overload ($q = 1.20\,\mathrm{RPS}$, $n = 216$; 164 ships, 54 \texttt{weight\_\allowbreak morphs}), \sysname{} holds $42.2\% / 13.9\%$ ($5.67\,\mathrm{s}$ TTFT), beating all $100\%$-survival baselines (\texttt{Static-Fission} $32.6\% / 6.3\%$, \texttt{Naive-Offload} $15.8\% / 2.1\%$) by $+9.6$--$26.4\,\mathrm{pp}$ Turn ($2.21\times$--$6.62\times$ Session); \texttt{Mono-DP}/\texttt{Prism} crash 36 heavy sessions ($83.3\%$ \texttt{DNF}), while \texttt{Graceful-Adm} rejects those 36 sessions (0 OOM, \texttt{DNF}) to hit $71.3\% / 58.3\%$ on light turns---exposing an explicit coverage-vs.-SLO Pareto frontier at overload.
 
 \paragraph{Live $2{\times}8$ Multi-Node Ethernet Scaling.}
-Figure~\ref{fig:eval_scale_generality}(b) scales across two 8-GPU A100 nodes over 1.12\,GB/s Ethernet at $q = 0.60$ ($n = 144$) and $1.60\,\mathrm{RPS}$ ($n = 384$).
-% [PENDING-R1: Wave-2 refresh 2x8 multi-node numbers on fixed stationary-block workload]
-At $0.60\,\mathrm{RPS}$, \sysname{} attains $67.7\%$ Turn / $41.7\%$ Session SLO with 0 OOMs ($155.7\,\mathrm{s}$ Active-JCT P95) vs.\ $45.3\%$--$51.2\%$ Turn and 1--7 OOMs on baselines.
-At $1.60\,\mathrm{RPS}$, \sysname{} holds $42.0\%$ Turn / $15.1\%$ Session SLO with 0 OOMs, $217.7\,\mathrm{s}$ DiT P95, and $14{,}677$ yields; its 128\,MiB Ethernet guard caps cross-node ships to 36 payloads $\le 13.18\,\mathrm{MiB}$ (keeping 332 heavy transitions local), beating all four baselines (0--111 OOMs; \texttt{Static-Fission} and \texttt{Monolithic-DP} \texttt{DNF}) by $1.22\times$--$3.09\times$ Turn and $1.86\times$--$4.31\times$ Session SLO.
+Figure~\ref{fig:eval_scale_generality}(b) scales to 16 A100 GPUs over 1.13\,GB/s live-calibrated Ethernet at $q = 0.60$ ($n = 144$) and $1.60\,\mathrm{RPS}$ ($n = 384$, exact $2\times$ weak scaling of $8{\times}$A100 at $q = 0.80$).
+At $0.60\,\mathrm{RPS}$, \sysname{} reaches $77.9\% / 54.4\%$ (0 OOMs, $108.2\,\mathrm{s}$ JCT P95, 2 x-node ships $\le 8.15\,\mathrm{MiB}$) vs.\ $60.9\%$--$74.2\%$ Turn on baselines.
+At $1.60\,\mathrm{RPS}$, it delivers $37.6\% / 17.1\%$ and $0.602\,\mathrm{RPS}$ goodput---$1.98\times$ the 8-GPU $0.304\,\mathrm{RPS}$ ($99\%$ weak-scaling efficiency)---with 0 OOMs, $231.9\,\mathrm{s}$ DiT P95, $482.5\,\mathrm{s}$ JCT P95, and $17{,}507$ yields; the 128\,MiB Ethernet guard caps cross-node ships to 33 payloads $\le 13.18\,\mathrm{MiB}$ (372 \texttt{local\_hot}), beating \texttt{Static-Fission} ($28.5\%$, 57 OOMs \texttt{DNF}), \texttt{Mono-DP} ($16.3\%$, 128 OOMs \texttt{DNF}), and \texttt{Prism} ($15.4\%$, 2 OOMs, $402.7\,\mathrm{ms}$ TPOT) by $1.32\times$--$2.44\times$ Turn and $1.64\times$--$3.42\times$ Session SLO.
 
-\paragraph{Live Constrained-Memory \texttt{BAGEL-7B-MoT} Morphing.}
-To exercise M1 drop-clean eviction and M2 weight-loading morphs (\texttt{loaded\_\allowbreak layers} $> 0$) on \texttt{tight\_\allowbreak mot} hardware, Figure~\ref{fig:eval_scale_generality}(c) caps per-GPU HBM below static co-residency (\texttt{allow\_\allowbreak overflow=False}) so VAE spikes borrow unpinned Arena~3 handles and DiT turns overlap layer H2D reloads behind Step-1 compute; live Round-1 SLO, OOM, NVML, and \texttt{loaded\_\allowbreak layers} counts populate panel~(c) (\texttt{[PENDING-R1]}).
-% [PENDING-R1: Wave-2 insert live NVML-clean constrained-memory BAGEL quota results, M1 ablation, and path_b_weight_morphs vs path_b_local_hot]
+\paragraph{Constrained-Memory \texttt{BAGEL} Morphing ($35.0\,\mathrm{GiB}$).}
+Figure~\ref{fig:eval_scale_generality}(c) enforces a $35.0\,\mathrm{GiB}$ HBM quota (\texttt{allow\_\allowbreak overflow=False}) at $q \in \{0.40, 0.80\}\,\mathrm{RPS}$ ($n = 116, 192$).
+\sysname{} is the sole configuration achieving 0 OOMs, 0 rejections, and $100.0\%$ survival within quota ($33.94$--$33.98\,\mathrm{GiB}$ NVML), executing 87 / 86 live \texttt{weight\_\allowbreak morphs} (\texttt{loaded\_\allowbreak layers} $> 0$) alongside 105 / 243 ships.
+It reaches $32.0\% / 7.5\%$ ($263.3\,\mathrm{s}$ DiT P95) at $0.80\,\mathrm{RPS}$ and $54.6\% / 32.5\%$ ($127.2\,\mathrm{s}$ DiT P95) at $0.40\,\mathrm{RPS}$, while all four baselines hit \texttt{DNF} at both loads ($35.0\%$--$69.2\%$ survival at $0.80$, $53.8\%$--$90.0\%$ at $0.40$, 10--113 OOMs; \texttt{Graceful-Adm} 12--15 OOM + 39--90 rejected).
+VMM ablations confirm survival necessity: \texttt{-VMM} executes 0 morphs and crashes 9 / 19 heavy sessions ($92.5\% / 91.7\%$ \texttt{DNF}), while \texttt{-Scoped-VAE} suffers 3 / 5 OOMs ($96.3\% / 97.5\%$ steady survival) and inflates DiT P95 $1.64\times / 1.48\times$ ($209.0 / 390.9\,\mathrm{s}$).
+At $q = 0.80$, \texttt{-Scoped-VAE}'s higher nominal Turn bar ($40.2\%$ vs.\ $32.0\%$) reflects avoiding transient expert evictions ($138$ vs.\ $17$ \texttt{local\_hot} turns), whereas \texttt{Full} executes $1{,}917$ transient evictions and $86$ reloads to eliminate all 5 OOMs and cut DiT P95 $1.48\times$---a zero-OOM vs.\ reload-tax trade-off complementary to overload admission control.
 
 \subsection{Limitations and Scope}
 \label{sec:eval-limitations}
 
 Five boundaries scope \sysname{}:
-(1)~the runtime targets $\text{TP} = 1$ unified \texttt{tight\_\allowbreak mot} and \texttt{bridge\_\allowbreak mllm\_\allowbreak dit} replicas (M3 targets CFG graphs; $\text{TP} > 1$ requires synchronized eviction);
-(2)~pipelined H2D hides $70.9\%$--$94.7\%$ at $1024^2$ BAGEL, whereas shorter $512^2$ layers (${\sim}8.7\,\mathrm{ms}$) cap hiding at $15.0\%$--$71.4\%$;
-(3)~packed $B > 1$ AR uses per-request paged-KV SDPA and inherits stock cuBLAS \texttt{bf16} ties unless optional \texttt{batch\_\allowbreak invariant\_\allowbreak decode} is enabled (Table~\ref{tab:eval_exactness});
-(4)~live cluster evaluations span up to 16 A100 GPUs (all reported numbers are live-hardware measurements), and 80\,GB NVLink GPUs shift short-context 7B gains toward M4 preemption until larger models or contexts saturate HBM; and
-(5)~\texttt{TriPool-VMM} requires NVIDIA CUDA VMM ($\ge \text{SM}~7.0$), so non-CUDA accelerators need equivalent driver VA/PA decoupling.
+(1)~replicas run at $\text{TP} = 1$ (CoW CFG sharing targets CFG graphs; $\text{TP} > 1$ needs synchronized eviction);
+(2)~pipelined H2D hides $83.5\%$--$92.4\%$ at $1024^2$ BAGEL, whereas shorter $512^2$ layers (${\sim}8.7\,\mathrm{ms}$) cap hiding at $17.9\%$--$87.2\%$;
+(3)~packed $B > 1$ AR inherits stock cuBLAS \texttt{bf16} ties unless optional \texttt{batch\_\allowbreak invariant\_\allowbreak decode} is enabled (Table~\ref{tab:eval_exactness});
+(4)~live hardware runs span up to 16 A100 GPUs, where 7B/8B models remain headroom-tight on 40\,GB (0 weight morphs) and oversubscribed morphing is evaluated via 35/12\,GiB quotas (80\,GB NVLink similarly shifts 7B gains toward preemption until larger models saturate HBM); and
+(5)~\texttt{TriPool-VMM} requires NVIDIA CUDA VMM ($\ge \text{SM}~7.0$), so other accelerators need equivalent driver VA/PA decoupling.

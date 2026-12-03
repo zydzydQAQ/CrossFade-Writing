@@ -191,7 +191,7 @@ Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin, Rohan Sanda, Steven
 \newblock {M*}: A modular, extensible, serving system for multimodal models.
 \newblock In {\em Proceedings of the Advances in Neural Information Processing
   Systems (NeurIPS)}, 2026.
-\newblock arXiv:2606.12688, to appear.
+\newblock arXiv:2606.12688.
 
 \bibitem{jiang2026flashps}
 Xiaoxiao Jiang, Suyi Li, Lingyun Yang, Tianyu Feng, Zhipeng Di, Weiyi Lu,
@@ -496,7 +496,7 @@ Lingyun Yang, Suyi Li, Tianyu Feng, Xiaoxiao Jiang, Zhipeng Di, Weiyi Lu, Kan
 \newblock In {\em Proceedings of the ACM Symposium on Operating Systems
   Principles (SOSP)}, pages 533--549, 2026.
 
-\bibitem{yang2026hadis}
+\bibitem{yang2025hadis}
 Qizheng Yang, Tung-I Chen, Siyu Zhao, Ramesh~K. Sitaraman, and Hui Guan.
 \newblock {HADIS}: A hybrid architecture for query-aware diffusion model
   serving.
@@ -540,7 +540,6 @@ Jinxin Yu, Xueqing Chen, Yudong Pan, Lian Liu, Shengwen Liang, Huawei Li,
 \newblock In {\em Proceedings of the International Conference on Machine
   Learning (ICML)}, volume 306 of {\em Proceedings of Machine Learning Research
   (PMLR)}, 2026.
-\newblock OpenReview, to appear.
 
 \bibitem{yu2026prism}
 Shan Yu, Yifan Qiao, Mingyuan Ma, Yangmin Li, Shuo Yang, Xinyuan Tong, Yang

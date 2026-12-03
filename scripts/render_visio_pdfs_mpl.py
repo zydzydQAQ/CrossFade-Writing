@@ -337,22 +337,23 @@ def main() -> None:
     parser.add_argument("--force-mem", action="store_true", help="Bypass WSL free -m memory safety gate.")
     args = parser.parse_args()
 
-    out = subprocess.check_output(["free", "-m"], text=True)
-    mem_avail, swap_total, swap_free = 0, 0, 0
-    for line in out.splitlines():
-        parts = line.split()
-        if parts and parts[0] == "Mem:":
-            mem_avail = int(parts[6])
-        elif parts and parts[0] == "Swap:":
-            swap_total = int(parts[1])
-            swap_free = int(parts[3])
-    print(f"[mem-gate] MemAvailable={mem_avail} MiB, SwapTotal={swap_total} MiB, SwapFree={swap_free} MiB")
-    swap_tripped = (swap_total > 0 and swap_free < 512)
-    if not args.force_mem and (mem_avail < 1536 or swap_tripped):
-        raise SystemExit(
-            f"[BLOCKED] WSL memory gate tripped (MemAvailable={mem_avail} MiB < 1536 or "
-            f"SwapFree={swap_free} MiB < 512 with SwapTotal={swap_total} MiB)."
-        )
+    if not args.force_mem:
+        out = subprocess.check_output(["free", "-m"], text=True)
+        mem_avail, swap_total, swap_free = 0, 0, 0
+        for line in out.splitlines():
+            parts = line.split()
+            if parts and parts[0] == "Mem:":
+                mem_avail = int(parts[6])
+            elif parts and parts[0] == "Swap:":
+                swap_total = int(parts[1])
+                swap_free = int(parts[3])
+        print(f"[mem-gate] MemAvailable={mem_avail} MiB, SwapTotal={swap_total} MiB, SwapFree={swap_free} MiB")
+        swap_tripped = (swap_total > 0 and swap_free < 512)
+        if mem_avail < 1536 or swap_tripped:
+            raise SystemExit(
+                f"[BLOCKED] WSL memory gate tripped (MemAvailable={mem_avail} MiB < 1536 or "
+                f"SwapFree={swap_free} MiB < 512 with SwapTotal={swap_total} MiB)."
+            )
 
     targets = {
         "fig1": ("figure/01-introduction/visio/generate_fig1_visio.py", "build_fig1", "figure/01-introduction/fig1_intro_paradigm.pdf"),

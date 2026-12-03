@@ -4,11 +4,10 @@
 \subsection{Unified Multimodal Architectures}
 \label{sec:bg_arch}
 
-Open-weight unified multimodal models~\cite{deng2025bagel,internvlu2026,zhou2025transfusion,xie2025showo,chen2025januspro} fall into two architectural archetypes that dictate cross-paradigm state transfer (Figure~\ref{fig:cptg_models}).
-\emph{Tightly coupled MoT} (\texttt{tight\_mot}), exemplified by \texttt{BAGEL-7B-MoT}~\cite{deng2025bagel} ($L = 28$, SigLIP ViT, FLUX VAE~\cite{rombach2022ldm}), pairs dedicated AR and DiT experts per layer over one shared multi-turn KV cache.
-Each generation turn executes 20 rectified-flow~\cite{esser2024sd3} denoising steps with 3-way CFG~\cite{ho2021cfg} across \texttt{main}, \texttt{cfg\_text}, and \texttt{cfg\_img} branches.
-\emph{Semantic-bridge MLLM+DiT} (\texttt{bridge\_mllm\_dit}), exemplified by \texttt{InternVL-U}~\cite{internvlu2026} ($L = 20$ DiT decoder), links an autoregressive MLLM to a separate diffusion decoder through compact conditioning tensors rather than raw KV caches.
-Both families execute bidirectional co-creation ($\text{AR}\to\text{DiT}\to\text{AR}\to\text{DiT}$), multi-turn editing, multi-image VQA, and Visual-CoT synthesis at $512^2$ and $1024^2$ resolutions.
+Open-weight unified models~\cite{deng2025bagel,internvlu2026,zhou2025transfusion,xie2025showo,chen2025januspro} follow two archetypes governing cross-paradigm state transfer (Figure~\ref{fig:cptg_models}).
+\emph{Tightly coupled MoT} (\texttt{tight\_mot}), exemplified by \texttt{BAGEL-7B-MoT}~\cite{deng2025bagel} ($L = 28$, SigLIP ViT, FLUX VAE~\cite{rombach2022ldm}), pairs AR and DiT experts per layer over one shared multi-turn KV cache, running 20 rectified-flow~\cite{esser2024sd3} steps with 3-way CFG~\cite{ho2021cfg} (\texttt{main}, \texttt{cfg\_text}, \texttt{cfg\_img}).
+\emph{Semantic-bridge MLLM+DiT} (\texttt{bridge\_mllm\_dit}), exemplified by \texttt{InternVL-U}~\cite{internvlu2026} ($L = 20$ DiT decoder), connects an MLLM to a separate diffusion decoder via compact conditioning tensors.
+Both families execute bidirectional co-creation ($\text{AR}\to\text{DiT}\to\text{AR}\to\text{DiT}$), chained editing, multi-image VQA, and Visual-CoT at $512^2$ and $1024^2$.
 
 \begin{figure}[t]
   \centering
@@ -20,11 +19,8 @@ Both families execute bidirectional co-creation ($\text{AR}\to\text{DiT}\to\text
 \subsection{CPTGs, Serving SLOs, and OOM-Aware Metrics}
 \label{sec:bg_cptg}
 
-We represent each interactive session $r \in \mathcal{R}$ arriving at time $a_r$ as a \emph{Cross-Paradigm Transition Graph (CPTG)}.
-Graph nodes correspond to AR or DiT/VAE turns separated by user think time, and cross-paradigm edges carry transition state $S_{\text{st}} \in \{S_{\text{kv}}, S_{\text{br}}\}$.
-Morphing a GPU between paradigms requires paging up to $S_{\text{exp}}$ bytes of secondary expert weights.
+We model each session $r \in \mathcal{R}$ arriving at $a_r$ as a \emph{Cross-Paradigm Transition Graph (CPTG)} whose nodes are AR or DiT/VAE turns separated by user think time and whose cross-paradigm edges carry state $S_{\text{st}} \in \{S_{\text{kv}}, S_{\text{br}}\}$; local morphing pages up to $S_{\text{exp}}$ bytes of secondary expert weights.
 
-Following prior serving studies~\cite{zhong2024distserve,lu2026tetriserve}, per-class SLOs scale solo unloaded A100 latency $T_0$ by $\kappa_{\text{ar}} = 2.0\times$ for AR and $\kappa_{\text{dit}} = 3.0\times$ for DiT completion.
-Interactive AR turns require both modality-normalized TTFT and turn-P95 TPOT within deadline $D_{\text{ar}}$ ($101.4\,\mathrm{ms}$ on BAGEL, $88.0\,\mathrm{ms}$ on InternVL-U); Visual-CoT scores AR and DiT phases independently.
-Because survivor-only percentiles hide crashes by discarding aborted sessions, we report the OOM-aware improper empirical CDF $F_{\text{all}}(x)$ over all scheduled DiT turns.
-OOM-aborted turns map to $+\infty$, and any policy below $95\%$ DiT survival reports undefined P95 (\texttt{DNF}).
+Following prior work~\cite{zhong2024distserve,lu2026tetriserve}, SLOs scale solo A100 latency $T_0$ by $\kappa_{\text{ar}} = 2.0\times$ (AR) and $\kappa_{\text{dit}} = 3.0\times$ (DiT).
+AR turns must meet both modality-normalized TTFT and turn-P95 TPOT within $D_{\text{ar}}$ ($101.4\,\mathrm{ms}$ BAGEL, $88.0\,\mathrm{ms}$ InternVL-U); Visual-CoT scores AR and DiT phases separately.
+Because survivor-only percentiles mask crashes, we report the OOM-aware improper empirical CDF $F_{\text{all}}(x)$ over all scheduled DiT turns, mapping OOMs to $+\infty$ and reporting P95 as \texttt{DNF} below $95\%$ survival.

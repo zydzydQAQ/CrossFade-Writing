@@ -5,39 +5,34 @@ Unified multimodal models place autoregressive (AR) vision-language understandin
 Open-weight designs span tightly coupled Mixture-of-Transformers (MoT) models (\texttt{BAGEL-7B-MoT}~\cite{deng2025bagel}, Transfusion~\cite{zhou2025transfusion}, Show-o~\cite{xie2025showo}) and semantic-bridge MLLM+DiT pipelines (\texttt{InternVL-U}~\cite{internvlu2026}, Janus-Pro~\cite{chen2025januspro}).
 Within one session, users interleave visual question answering (VQA), Visual Chain-of-Thought (Visual-CoT) planning, and high-resolution DiT/VAE~\cite{rombach2022ldm} generation whose frames feed back into later editing turns.
 
-Serving interleaved sessions exposes an OS-level resource conflict unresolved by existing paradigms (Figure~\ref{fig:intro_paradigm}).
-\emph{Static colocation}~\cite{kwon2023vllm,zheng2024sglang,prabhu2025vattention,yu2026prism,lu2026tetriserve} pins both experts in GPU HBM: on a 40\,GB A100 (39.49\,GiB usable), \texttt{BAGEL-7B-MoT} weights occupy 27.49\,GiB, and multi-turn KV growth plus a $1024^2$ batch-2 FLUX VAE decode spike ($+7.00\,\mathrm{GiB}$) push reserved HBM to 38.72\,GiB ($<0.8\,\mathrm{GiB}$ headroom).
-Meanwhile, ${\sim}289\,\mathrm{ms}$ 3-way classifier-free guidance (CFG)~\cite{ho2021cfg} DiT steps head-of-line (HoL) block interactive AR decoding.
-\emph{Static disaggregation}~\cite{zhong2024distserve,patel2024splitwise,chung2026cornserve,vllmomni2026} splits AR and DiT onto fixed pools, adding multi-GiB KV serialization stalls (654\,MiB and 2.61--2.87\,s/turn on stock \texttt{vLLM-Omni}~\cite{vllmomni2026}) and stranding GPUs under modality skew.
+Serving interleaved sessions exposes a \emph{static paradigm-binding dilemma} (Figure~\ref{fig:intro_paradigm}).
+\emph{Static colocation}~\cite{kwon2023vllm,zheng2024sglang,prabhu2025vattention,yu2026prism,lu2026tetriserve} pins both experts in GPU HBM: on a 40\,GB A100 ($M = 40\,\mathrm{GB}$, 39.49\,GiB usable), \texttt{BAGEL-7B-MoT} weights occupy $M_w = 27.49\,\mathrm{GiB}$, so multi-turn KV plus a $1024^2$ batch-2 FLUX VAE spike ($M_{\text{vae}} = +7.00\,\mathrm{GiB}$) reach 38.72\,GiB ($<0.8\,\mathrm{GiB}$ headroom), while ${\sim}289\,\mathrm{ms}$ 3-way classifier-free guidance (CFG)~\cite{ho2021cfg} DiT steps head-of-line (HoL) block interactive AR decoding.
+\emph{Static disaggregation}~\cite{zhong2024distserve,patel2024splitwise,chung2026cornserve,vllmomni2026} splits AR and DiT onto fixed pools, incurring multi-GiB KV stalls (654\,MiB and 2.61--2.87\,s/turn on stock \texttt{vLLM-Omni}~\cite{vllmomni2026}) and stranding GPUs under modality skew.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figure/01-introduction/fig1_intro_paradigm.pdf}
-  \caption{Serving paradigms on unified multimodal models. Static colocation hits HBM/VAE exhaustion and DiT HoL blocking; static disaggregation hits KV transfer stalls and skew imbalance. \sysname{} co-schedules GPU virtual memory, dual-path routing, state deduplication, and sub-step preemption.}
+  \caption{The static paradigm-binding dilemma on unified multimodal models. Static colocation hits HBM/VAE exhaustion and DiT HoL blocking; static disaggregation hits KV stalls and skew imbalance. \sysname{} co-schedules an elastic memory/state plane, topology-aware routing, and sub-step preemption.}
   \label{fig:intro_paradigm}
 \end{figure}
 
-Profiling an $8{\times}$A100 server (\S\ref{sec:motivation}) isolates four bottlenecks:
+Profiling an $8{\times}$A100 server (\S\ref{sec:motivation}) distills three orthogonal OS bottlenecks:
 \begin{enumerate}[leftmargin=1.2em,itemsep=1pt,topsep=2pt,parsep=0pt]
-  \item \textbf{Rigid HBM and VMM ioctls:} Managing GiB workspaces at 2\,MiB granularity amplifies CUDA VMM ioctl latency up to $68.4\times$.
-  \item \textbf{Asymmetric state and fabrics:} Transition states $S_{\text{st}}$ span $0.44\,\mathrm{MiB}$ semantic bridges to multi-GiB MoT KV caches across asymmetric PCIe and 1.12\,GB/s Ethernet.
-  \item \textbf{CFG duplication and loopback drift:} 3-way CFG duplicates 99.7\%--99.9\% of history KV ($2\times$ HBM), while CPU PIL/PNG loopbacks add 68.7--140.7\,ms/turn.
-  \item \textbf{Granularity mismatch and anti-phase yields:} ${\sim}289\,\mathrm{ms}$ DiT steps exceed ${\sim}101\,\mathrm{ms}$ AR deadlines, and independent yields trigger anti-phase ping-pong.
+  \item \textbf{Memory and State Impedance:} Weights, $C$ concurrent KV caches, and VAE spikes breach HBM ($M_w + C \cdot S_{\text{kv}}(T) + M_{\text{vae}} > M$). Three-way CFG duplicates 99.7\%--99.9\% of history KV ($2\times$), CPU PIL loopbacks add 68.7--140.7\,ms/turn, and 2\,MiB VMM amplifies ioctls up to $68.3\times$.
+  \item \textbf{Spatial Placement and Fabric Asymmetry:} Transition states $S_{\text{st}}$ span $0.44\,\mathrm{MiB}$ bridges to multi-GiB MoT KV across contended PCIe and 1.12\,GB/s Ethernet, inverting optimal placement across turns and skew.
+  \item \textbf{Temporal Granularity and Anti-Phase Blocking:} DiT steps ($289\,\mathrm{ms}$ at $512^2$, $1{,}149\,\mathrm{ms}$ at $1024^2$) exceed $101.4\,\mathrm{ms}$ eager ($28.6\,\mathrm{ms}$ CUDA-Graph) AR deadlines, and independent yields cause anti-phase ping-pong.
 \end{enumerate}
 
-Modeling sessions as \emph{Cross-Paradigm Transition Graphs (CPTGs)}, we design \sysname{} (\S\ref{sec:design}) around four modules.
-\textbf{M1 (\texttt{TriPool-VMM}, \S\ref{sec:design_vmm})} unifies fine $P_f = 2\,\mathrm{MiB}$ KV pages and coarse $P_s \in \{16, 64\}\,\mathrm{MiB}$ super-handles across three virtual arenas over one bounded physical pool.
-\textbf{M2 (Dual-Path Routing \& Transport, \S\ref{sec:design_router})} chooses online between Path~A state shipping and Path~B in-place execution, paging missing layers from a NUMA-shared \texttt{memfd} host mirror under half-node PCIe pacing.
-\textbf{M3 (Lossless Deduplication \& Loopback, \S\ref{sec:design_m3})} eliminates $2\times$ CFG KV duplication via copy-on-write prefix sharing and replaces CPU PIL round-trips with a bit-exact \texttt{float64} GPU loopback.
-\textbf{M4 (Layer-Chunk EDF Preemption, \S\ref{sec:design_preempt})} interrupts DiT at analytical $k$-layer boundaries ($k \in \{1,\dots,L\}$) and coalesces near-deadline AR tokens into $[B, d]$ microbatches.
+Modeling sessions as \emph{Cross-Paradigm Transition Graphs (CPTGs)}, we design \sysname{} (\S\ref{sec:design}) around three elastic pillars.
+\textbf{Elastic Memory and Lossless State Plane (\S\ref{sec:design_vmm})} eliminates $2\times$ CFG KV duplication via copy-on-write (CoW) prefix sharing, replaces CPU PIL round-trips with bit-exact \texttt{float64} GPU loopback, and unifies fine $P_f = 2\,\mathrm{MiB}$ KV pages with coarse $P_s \in \{16, 64\}\,\mathrm{MiB}$ super-handles in \texttt{TriPool-VMM} across KV, scoped VAE, and drop-clean expert arenas.
+\textbf{Topology-Aware Elastic Routing and Transport (\S\ref{sec:design_router})} chooses peer shipping or local execution online, paging missing layers from a NUMA-shared \texttt{memfd} host mirror under half-node PCIe pacing and late-binding work stealing.
+\textbf{Sub-Step Layer-Chunk Preemption and Coalesced Execution (\S\ref{sec:design_preempt})} interrupts DiT at analytical $k$-layer boundaries ($k \in \{1,\dots,L\}$) and coalesces near-deadline AR tokens into $[B, d]$ microbatches.
 
-These mechanisms operate across two regimes: on 40\,GB A100s where both experts co-reside, gains stem from M4 preemption, M3 deduplication/loopback, M2 elastic balancing, and M1 Scoped-VAE spikes; under tight HBM budgets (12\,GiB \texttt{InternVL-U} and constrained \texttt{BAGEL} quotas), co-residency fails physically and M1 drop-clean paging plus M2 weight-loading morphs (\texttt{loaded\_\allowbreak layers} $> 0$) eliminate OOMs.
+One substrate spans the \emph{capacity-headroom continuum}: in the \emph{headroom-tight regime} (40\,GB A100 or high-concurrency 80\,GB GPUs), experts co-reside without weight paging while CoW deduplication, Scoped-VAE, hot routing, and preemption absorb bursts; in the \emph{capacity-oversubscribed regime} (35\,GiB \texttt{BAGEL}, 12\,GiB \texttt{InternVL-U}), co-residency fails and the same runtime engages drop-clean eviction plus paced weight morphing (\texttt{loaded\_\allowbreak layers} $> 0$).
 
-% [PENDING-R1: re-verify exact LOC on final frozen Wave-2 commit]
-Implemented in 13,303 LOC of zero-\texttt{nvcc} C++17 and 20,640 LOC of Python runtime (\S\ref{sec:impl}), \sysname{} achieves the following on live $1{\times}8$ and $2{\times}8$ A100 clusters (\S\ref{sec:eval}):
+Implemented in 13,366 LOC of zero-\texttt{nvcc} C++17 and 21,900 LOC of Python (\S\ref{sec:impl}), \sysname{} delivers on live $1{\times}8$ and $2{\times}8$ A100 clusters (\S\ref{sec:eval}):
 \begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt,parsep=0pt]
-  \item \textbf{Zero OOM and Tail Speedups:} \sysname{} records 0 OOMs across all live 8-GPU \texttt{BAGEL-7B-MoT} sweeps (vs.\ 4--194 across five baselines including standalone \texttt{vLLM-Omni}), raising Max Sustainable QPS $1.67\times$, lowering AR TTFT P95 up to $8.50\times$ vs.\ \texttt{vLLM-Omni}, and cutting host mirror RAM $4.0\times$.
-  \item \textbf{Cross-Architecture and Multi-Node Elasticity:} On \texttt{InternVL-U}, \sysname{} cuts 40\,GB AR TTFT P95 $8.94\times$ and achieves 0 OOMs with $2.25\times$ Turn ($10.9\times$ Session) SLO over \texttt{Static-Fission} at 12\,GiB. Across $2{\times}8$ GPUs over 1.12\,GB/s Ethernet, it lifts Turn SLO $1.22\times$--$3.09\times$ with 0 OOMs; constrained \texttt{BAGEL} quotas appear in \S\ref{sec:eval-scale} (\texttt{[PENDING-R1]}).
-  % [PENDING-R1: Wave-2 add live constrained-memory BAGEL quota gain & refresh Suite-A/2x8 numbers]
-  \item \textbf{Lossless Parity with Quantified $B{>}1$ Trade-Off:} At $B{=}1$, \sysname{} stays 100.0\% bit-exact across 288/288 images ($\text{SSIM}=1.0000$) and 228/228 greedy AR turns, while quantifying $B{>}1$ cuBLAS \texttt{bf16} ties and providing an optional fixed-split-K Triton decode path (\S\ref{sec:design_preempt}, \S\ref{sec:eval-exactness}).
+  \item \textbf{Zero OOM and Tail Speedups:} 0 OOMs and 0 rejections across all 40\,GB and tight-quota sweeps (vs.\ up to 203 OOMs on baselines), $1.33\times$ Max Sustainable QPS (3/3 seeds vs.\ 0/3), $1.79\times$--$3.69\times$ overloaded Turn SLO, $8.75\times$ lower AR TTFT P95 vs.\ \texttt{vLLM-Omni}, and $4.0\times$ lower host mirror RAM.
+  \item \textbf{Cross-Architecture, Tight-Quota, and Multi-Node Scaling:} On \texttt{InternVL-U}, $15.5\times$ lower 40\,GB TTFT P95 and 12\,GiB dominance ($97.5\% / 92.5\%$ Turn/Session, 0 OOM/rejected); under 35.0\,GiB \texttt{BAGEL}, sole 100\% survival ($86$--$87$ morphs; all baselines \texttt{DNF}); on $2{\times}8$ GPUs over 1.13\,GB/s Ethernet, $99\%$ weak-scaling efficiency ($0.602\,\mathrm{RPS}$, $1.32\times$--$2.44\times$ Turn SLO, 0 OOMs).
+  \item \textbf{Lossless Parity with Quantified $B{>}1$ Trade-Off:} 100.0\% bit-exact $B{=}1$ outputs (288/288 images, $\text{SSIM}{=}1.0000$; 228/228 AR turns), quantified $B{>}1$ cuBLAS \texttt{bf16} ties, and an optional 28-layer batch-invariant Triton decode path with $0.0$ max diff across $B = 1..8$ (\S\ref{sec:eval-exactness}).
 \end{itemize}

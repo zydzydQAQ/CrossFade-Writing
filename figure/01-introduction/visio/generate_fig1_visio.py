@@ -202,7 +202,7 @@ def build_fig1() -> VisioCanvas:
     c.box_pt(
         "Lane3_ChunkEDF", 83.5, 5.8, 59.0, 21.0,
         fc="#FFFFFF", ec=COL_TEAL, lw=0.55, r_pt=1.0,
-        text="Chunk-EDF (k=3)\n94.5 ms TPOT", fs=7.0, bold=False, col=COL_TEXT,
+        text="Chunk-EDF (k=3)\n94.1 ms TPOT", fs=7.0, bold=False, col=COL_TEXT,
         sp_line=-1.04, margin_lr_pt=0.4,
     )
 
@@ -212,7 +212,7 @@ def build_fig1() -> VisioCanvas:
         fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.78, r_pt=1.2,
         spans=[
             ("0 OOM | 100% Surv.\n", True, 0),
-            ("8.9× TTFT | 4.0× RAM\n2.25× 12 GiB | B=1 Exact", False, 0),
+            ("15.5× TTFT | 4.0× RAM\n35/12 GiB | B=1 Exact", False, 0),
         ],
         fs=6.8, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.4,
     )

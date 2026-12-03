@@ -1,9 +1,9 @@
 \begin{abstract}
-Unified multimodal models combine autoregressive (AR) understanding and Diffusion Transformer (DiT) generation in multi-turn sessions, but meeting strict Service Level Objectives (SLOs) is challenging due to their conflicting memory and latency demands.
-Existing systems rely on static colocation or disaggregation: colocation triggers out-of-memory (OOM) crashes and diffusion head-of-line blocking, while disaggregation incurs heavy state-transfer stalls and strands GPUs under modality skew.
-In this paper, we propose elastic cross-paradigm serving to dynamically coordinate GPU memory, state movement, and execution granularity across interleaved AR and DiT turns.
-We present \sysname{}, a unified multimodal serving system that implements this approach for efficient, SLO-aware multi-turn inference.
-Specifically, \sysname{} improves SLOs by (1) unifying KV, VAE, and weight memory in one deduplicated GPU virtual memory pool, (2) balancing topology-aware state shipping and paced weight loading, and (3) preempting diffusion at layer-chunk boundaries with coalesced AR batching.
-Extensive evaluation across two unified architectures on 8- and 16-GPU A100 clusters shows that \sysname{} achieves zero OOMs, $1.67\times$ higher sustainable throughput, up to $3.09\times$ higher turn SLO, and up to $8.94\times$ lower P95 AR first-token latency over existing solutions without model approximation.
-% [PENDING-R1: Wave-2 refresh BAGEL Suite-A / 16-GPU headline counts & BAGEL constrained-memory quota result]
+Unified multimodal models interleave interactive autoregressive (AR) understanding with iterative Diffusion Transformer (DiT) generation inside one stateful session, exposing a static paradigm-binding dilemma.
+Static colocation triggers out-of-memory (OOM) crashes under multi-turn KV growth and VAE spikes while diffusion steps head-of-line block AR decoding; static disaggregation incurs multi-GiB transfer stalls and strands GPUs under modality skew.
+In this paper, we propose elastic cross-paradigm serving to coordinate GPU memory, state placement, and execution granularity across interleaved AR and DiT turns.
+We present \sysname{}, a unified multimodal serving system addressing these three OS dimensions through three elastic pillars.
+Specifically, \sysname{} combines (1)~an elastic memory and lossless state plane in one dual-tier virtual memory pool, (2)~topology-aware routing balancing peer shipping against NUMA-shared paced weight morphing, and (3)~layer-chunk preemption with coalesced AR batching.
+Across two unified architectures on live 8- and 16-GPU A100 clusters, \sysname{} sustains zero OOMs across all 40\,GB and constrained-memory sweeps without model approximation.
+It raises sustainable throughput $1.33\times$, improves turn SLO up to $3.69\times$ over unified baselines ($5.25\times$ session SLO over \texttt{vLLM-Omni}) with $99\%$ weak-scaling efficiency to 16 GPUs, and cuts P95 AR first-token latency up to $15.5\times$.
 \end{abstract}

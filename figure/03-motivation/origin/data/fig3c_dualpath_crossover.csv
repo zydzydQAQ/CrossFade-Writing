@@ -1,0 +1,3 @@
+case_key,state_size_mib,state_size_gib,router_decision,path_a_ship_ms,path_b_morph_ms
+t0_short_kv,0.98,0.001,state_ship,0.163,240.56
+t3_long_interleaved_kv,1302.77,1.272,in_place_morph,291.83,223.87

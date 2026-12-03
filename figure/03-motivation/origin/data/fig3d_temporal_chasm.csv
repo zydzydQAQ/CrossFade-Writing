@@ -1,0 +1,5 @@
+granularity_label,granularity_key,duration_ms,ratio_vs_eager_2x_slo,ratio_vs_cg_2x_slo,eager_ar_2x_slo_ms,cg_ar_2x_slo_ms
+512² DiT Step,dit_512_step,287.81,2.84,10.06,101.4,28.62
+1024² DiT Step,dit_1024_step,1148.97,11.33,40.15,101.4,28.62
+512² Layer,dit_512_layer,10.28,0.1,0.36,101.4,28.62
+1024² Layer,dit_1024_layer,41.03,0.4,1.43,101.4,28.62
