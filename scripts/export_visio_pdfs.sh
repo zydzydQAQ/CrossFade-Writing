@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Export all 4 MorphServe native OpenXML Visio (.vsdx) diagrams to vector PDFs
+# Export all 4 Crossfade native OpenXML Visio (.vsdx) diagrams to vector PDFs
 # with embedded ArialMT / Arial-BoldMT via LibreOffice headless + isolated fontconfig.
 # Strictly enforces the WSL memory safety gate before launching LibreOffice.
 
@@ -30,7 +30,7 @@ TARGETS=(
     "figure/04-design/visio/fig5_tripool_preempt.vsdx:figure/04-design/fig5_tripool_preempt.pdf"
 )
 
-TMP_BASE="$(mktemp -d -t morphserve_visio_fc_XXXXXX)"
+TMP_BASE="$(mktemp -d -t crossfade_visio_fc_XXXXXX)"
 trap 'rm -rf "${TMP_BASE}"' EXIT
 
 FONT_CACHE="${TMP_BASE}/fontcache"

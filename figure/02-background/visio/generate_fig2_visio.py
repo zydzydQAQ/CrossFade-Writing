@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate native editable OpenXML Visio (.vsdx) for Figure 2 of MorphServe (OSDI '27).
+"""Generate native editable OpenXML Visio (.vsdx) for Figure 2 of Crossfade (OSDI '27).
 
 Canvas: 3.335 in x 2.25 in (240.12 pt x 162.00 pt) — exact USENIX single-column width.
 Two clean panels with bottom sub-captions strictly below each panel:
@@ -67,7 +67,7 @@ def build_fig2() -> VisioCanvas:
     c.box_pt(
         "PanelA_KV", 61.0, 129.0, 72.0, 27.0,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.82, r_pt=1.0,
-        spans=[("Shared Multi-GiB KV\n", True, 0), ("4.9-976 MiB (4-Turn)\n3-Way CFG Prefix", False, 0)],
+        spans=[("Shared Multi-GiB KV\n", True, 0), ("4.9–976 MiB (4-Turn)\n3-Way CFG Prefix", False, 0)],
         fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.5,
     )
     c.arrow_pt("PanelA_A2", 133.2, 142.5, 140.8, 142.5, col=COL_OURS, lw=0.90, head_l_pt=2.8, head_w_pt=2.3)
@@ -83,7 +83,7 @@ def build_fig2() -> VisioCanvas:
     c.box_pt(
         "PanelA_VAE", 196.0, 129.0, 38.3, 27.0,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.60, r_pt=1.0,
-        spans=[("VAE\n", True, 0), ("0.9-7.0 GiB\nSpike", False, 0)],
+        spans=[("VAE\n", True, 0), ("0.9–7.0 GiB\nSpike", False, 0)],
         fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
 
@@ -105,7 +105,7 @@ def build_fig2() -> VisioCanvas:
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.60, r_pt=1.0, lp=LP_SHDASH,
         spans=[
             ("Heavy S", True, 0), ("kv", True, 2),
-            (" >> Morph -> In-Place Morph + CoW + Loopback", True, 0),
+            (" (≤1 GiB) → Path B + CoW + Loopback", True, 0),
         ],
         fs=7.0, col="#991B1B", margin_lr_pt=0.6,
     )
@@ -113,8 +113,8 @@ def build_fig2() -> VisioCanvas:
     # Sub-caption (a) strictly BELOW Panel (a)
     c.txt_pt(
         "Subcap_A", 120.06, 87.8,
-        "(a) Tightly Coupled MoT (BAGEL-7B-MoT, L=28)",
-        fs=7.2, bold=True, col=COL_TEXT, box_w_pt=225.0, box_h_pt=9.5,
+        "(a) Tightly Coupled MoT (BAGEL-7B-MoT, L=28, 27.5 GiB)",
+        fs=7.2, bold=True, col=COL_TEXT, box_w_pt=235.0, box_h_pt=9.5,
     )
 
     # =========================================================================
@@ -127,7 +127,7 @@ def build_fig2() -> VisioCanvas:
     c.box_pt(
         "PanelB_MLLM", 6.0, 49.0, 51.0, 27.0,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.60, r_pt=1.0,
-        spans=[("MLLM Und\n", True, 0), ("3.91 GiB VLM\n(8.16 GiB tot.)", False, 0)],
+        spans=[("MLLM Und\n", True, 0), ("3.91 GiB\nAR / Prefill", False, 0)],
         fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
     c.arrow_pt("PanelB_A1", 57.2, 62.5, 64.3, 62.5, col=COL_TEAL, lw=0.90, head_l_pt=2.8, head_w_pt=2.3)
@@ -160,8 +160,8 @@ def build_fig2() -> VisioCanvas:
 
     c.txt_pt(
         "PanelB_DecoupledNote", 120.06, 40.4,
-        "Decoupled Stages: Zero Multi-GiB KV Coupling (Und -> Gen)",
-        fs=7.0, bold=False, col=COL_MUTED, box_w_pt=224.0, box_h_pt=9.0,
+        "Decoupled Stages (8.16 GiB tot.): Zero Multi-GiB KV Coupling",
+        fs=7.0, bold=False, col=COL_MUTED, box_w_pt=228.0, box_h_pt=9.0,
     )
 
     c.box_pt(
@@ -169,17 +169,17 @@ def build_fig2() -> VisioCanvas:
         fc=BG_TEAL_SOFT, ec=COL_TEAL, lw=0.60, r_pt=1.0, lp=LP_SHDASH,
         spans=[
             ("Tiny S", True, 0), ("br", True, 2),
-            (" << S", True, 0), ("exp", True, 2),
-            (" -> Path A Ship (Quota) / Path B Morph (Burst)", True, 0),
+            (" < S", True, 0), ("exp", True, 2),
+            (" → Ship / Local-Hot (40 GB) or Morph (12 GiB)", True, 0),
         ],
-        fs=7.0, col=COL_TEAL, margin_lr_pt=0.6,
+        fs=6.6, col=COL_TEAL, margin_lr_pt=0.5,
     )
 
     # Sub-caption (b) strictly BELOW Panel (b)
     c.txt_pt(
         "Subcap_B", 120.06, 7.6,
-        "(b) Semantic-Bridge MLLM-DiT (InternVL-U, L=20)",
-        fs=7.2, bold=True, col=COL_TEXT, box_w_pt=225.0, box_h_pt=9.5,
+        "(b) Semantic-Bridge MLLM-DiT (InternVL-U, L=20, 8.16 GiB)",
+        fs=7.2, bold=True, col=COL_TEXT, box_w_pt=235.0, box_h_pt=9.5,
     )
     return c
 

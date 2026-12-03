@@ -1,9 +1,9 @@
 \begin{abstract}
-Unified multimodal models merge autoregressive (AR) understanding and Diffusion Transformer (DiT) synthesis inside multi-turn sessions, spanning Mixture-of-Transformers (\texttt{BAGEL-7B-MoT}) and semantic-bridge pipelines (\texttt{InternVL-U}).
-Static colocation pins both experts in GPU HBM, triggering out-of-memory (OOM) crashes under multi-turn KV growth and VAE decode spikes while ${\sim}289\,\mathrm{ms}$ DiT steps block interactive AR tokens.
-Static disaggregation isolates stages onto fixed GPUs, incurring multi-GiB KV transfer stalls and stranding capacity under shifting modality skews.
-
-We present \sysname{}, an elastic serving system unified over Cross-Paradigm Transition Graphs (CPTGs).
-\sysname{} combines \texttt{TriPool-VMM} (unifying fine KV pages, bulk-unmap transient workspaces, and drop-clean expert layers) with dual-path elastic routing between peer state shipping and paced, NUMA-shared in-place morphing, alongside copy-on-write CFG prefix sharing, bit-exact GPU loopback, and layer-chunk EDF preemption with packed AR batching.
-Across 3,249 live 8- and 16-GPU A100 sessions (2,217 8-GPU and 528 16-GPU \texttt{BAGEL-7B-MoT}, plus 504 \texttt{InternVL-U}), \sysname{} achieves 0 OOMs (vs.\ 4--194 OOMs across five baselines including standalone \texttt{vLLM-Omni} on the 924-session sweep), raises Max Sustainable QPS $1.67\times$, cuts AR TTFT P95 up to $8.50\times$ vs.\ \texttt{vLLM-Omni} ($12.2\times$ on \texttt{InternVL-U}), reduces host RAM $4.0\times$, delivers $1.67\times$ higher Turn SLO under 12\,GiB \texttt{InternVL-U} quotas and $1.22\times$--$3.09\times$ over 1.07\,GB/s Ethernet ($16{\times}$A100), and preserves $\text{SSIM}=1.0000$ across 288/288 images and 100.0\% $B=1$ greedy AR match.
+Unified multimodal models combine autoregressive (AR) understanding and Diffusion Transformer (DiT) generation in multi-turn sessions, but meeting strict Service Level Objectives (SLOs) is challenging due to their conflicting memory and latency demands.
+Existing systems rely on static colocation or disaggregation: colocation triggers out-of-memory (OOM) crashes and diffusion head-of-line blocking, while disaggregation incurs heavy state-transfer stalls and strands GPUs under modality skew.
+In this paper, we propose elastic cross-paradigm serving to dynamically coordinate GPU memory, state movement, and execution granularity across interleaved AR and DiT turns.
+We present \sysname{}, a unified multimodal serving system that implements this approach for efficient, SLO-aware multi-turn inference.
+Specifically, \sysname{} improves SLOs by (1) unifying KV, VAE, and weight memory in one deduplicated GPU virtual memory pool, (2) balancing topology-aware state shipping and paced weight loading, and (3) preempting diffusion at layer-chunk boundaries with coalesced AR batching.
+Extensive evaluation across two unified architectures on 8- and 16-GPU A100 clusters shows that \sysname{} achieves zero OOMs, $1.67\times$ higher sustainable throughput, up to $3.09\times$ higher turn SLO, and up to $8.94\times$ lower P95 AR first-token latency over existing solutions without model approximation.
+% [PENDING-R1: Wave-2 refresh BAGEL Suite-A / 16-GPU headline counts & BAGEL constrained-memory quota result]
 \end{abstract}

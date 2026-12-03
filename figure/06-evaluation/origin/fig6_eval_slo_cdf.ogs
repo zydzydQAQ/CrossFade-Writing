@@ -1,4 +1,4 @@
-// OriginPro 2022 LabTalk Script for fig6_eval_slo_cdf (MorphServe OSDI '27)
+// OriginPro 2022 LabTalk Script for fig6_eval_slo_cdf (Crossfade OSDI '27)
 // Execute from this origin/ directory using anonymous relative %Y project paths.
 [Main]
 doc -n;

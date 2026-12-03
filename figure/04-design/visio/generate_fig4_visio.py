@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate native editable OpenXML Visio (.vsdx) for Figure 4 of MorphServe (OSDI '27).
+"""Generate native editable OpenXML Visio (.vsdx) for Figure 4 of Crossfade (OSDI '27).
 
 Canvas: 7.000 in x 2.85 in (504.00 pt x 205.20 pt) — exact USENIX double-column width.
-MorphServe Two-Plane C++17 Control/VMM/Runtime + Python CPTG/Kernels Architecture
+Crossfade Two-Plane C++17 Control/VMM/Runtime + Python CPTG/Kernels Architecture
 via Pure C ABI (`c_api.h` + `dlopen(libcuda.so.1)`), illustrating M1-M4 control & data flows.
 """
 
@@ -51,7 +51,7 @@ def build_fig4() -> VisioCanvas:
     c = VisioCanvas(
         width_in=7.000,
         height_in=2.85,
-        title="Figure 4 - MorphServe Two-Plane System Architecture",
+        title="Figure 4 - Crossfade Two-Plane System Architecture",
         page_name="Figure 4",
     )
     # 504.00 pt x 205.20 pt
@@ -72,8 +72,8 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "ControlPlane_Frame", 3.0, 125.0, 498.0, 56.6,
         fc=BG_REGION, ec=COL_BLUE, lw=0.72, r_pt=1.8,
-        text="C++17 Control Plane (Zero-GIL Global Scheduler, Causal Queue & Cost Model; 20,459-LOC C++17 Core)",
-        fs=7.2, bold=True, col="#1E3A8A", horz_align=0, vert_align=0,
+        text="C++17 Control Plane (ControlEngine, Router, BudgetPlanner, Aggregator; 6.0k of 13.3k-LOC C++ Core)",
+        fs=7.1, bold=True, col="#1E3A8A", horz_align=0, vert_align=0,
         margin_lr_pt=4.5, margin_top_pt=1.8,
     )
 
@@ -146,7 +146,7 @@ def build_fig4() -> VisioCanvas:
         "Ctrl_M4_Coal", 439.5, 132.0, 53.0, 25.0,
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.50, r_pt=1.0,
         spans=[
-            ("EDF Batch\n(w", False, 0), ("coal", False, 2), (", [B,d])", False, 0),
+            ("EDF Batch\n(w", False, 0), ("coal", False, 2), (", [B, d])", False, 0),
         ],
         fs=7.0, col=COL_TEXT, margin_lr_pt=0.4,
     )
@@ -161,7 +161,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "C_ABI_Bar", 3.0, 105.6, 498.0, 12.0,
         fc=BG_AMBER_SOFT, ec=COL_AMBER, lw=0.72, r_pt=1.2, lp=LP_SHDASH,
-        text="Pure C ABI (c_api.h, 478 LOC)  +  dlopen(libcuda.so.1)   |   Zero-nvcc, Zero-GIL Dispatch & Telemetry Bridge",
+        text="Pure C ABI (c_api.h 292 LOC, 109 sym.; Bridge 1.7k LOC) + dlopen(libcuda.so.1) | Zero-nvcc, Zero-GIL Bridge",
         fs=7.0, bold=True, col="#92400E",
     )
 
@@ -171,8 +171,8 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "ExecPlane_Frame", 3.0, 38.2, 498.0, 60.0,
         fc=BG_REGION, ec=COL_BORDER, lw=0.72, r_pt=1.8,
-        text="Per-Worker Execution & Memory Plane (C++17 VMM/Transport + Python Runtime/Adapters/Kernels, 25,324 LOC)",
-        fs=7.2, bold=True, col=COL_TEXT, horz_align=0, vert_align=0,
+        text="Per-Worker Data & Execution Plane (C++17 VMM/Transport 5.5k LOC + Python WorkerRuntime/Adapters 20.6k LOC)",
+        fs=7.1, bold=True, col=COL_TEXT, horz_align=0, vert_align=0,
         margin_lr_pt=4.5, margin_top_pt=1.8,
     )
 
@@ -204,19 +204,19 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Exec_M2_Peer", 139.0, 59.2, 106.5, 14.2,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.48, r_pt=0.9,
-        text="NCCL / P2P State Shipper", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
+        text="ClusterStateShipper / NCCL", fs=6.8, col=COL_TEXT, margin_lr_pt=0.5,
     )
     c.box_pt(
         "Exec_M2_Mirror", 139.0, 44.0, 106.5, 13.4,
         fc="#FFFFFF", ec=COL_BLUE, lw=0.48, r_pt=0.9,
-        text="NUMA memfd (24.5 GiB, 4x)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
+        text="NUMA memfd (24.5 GiB, 4×)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
     )
 
-    # Col 3: M3 CPTG & CoW Kernels (Python/Triton)
+    # Col 3: M3 CPTG & CoW Kernels (Python)
     c.box_pt(
         "Exec_M3_Box", 255.5, 41.8, 126.5, 43.8,
         fc=BG_PURPLE_SOFT, ec=COL_PURPLE, lw=0.62, r_pt=1.3,
-        text="M3: CPTG & Kernels (Py/Triton)", fs=7.0, bold=True, col="#5B21B6",
+        text="M3: CPTG & Kernels (Py)", fs=7.0, bold=True, col="#5B21B6",
         horz_align=1, vert_align=0, margin_top_pt=1.5,
     )
     c.box_pt(
@@ -259,7 +259,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "HW_GPU_Strip", 3.0, 16.4, 330.0, 15.2,
         fc=BG_HEADER, ec=COL_BORDER, lw=0.60, r_pt=1.2,
-        text="Multi-Node GPU Fleet (8-64x A100/H100)  |  1 GiB Ship 8.4 GB/s (10.6 P2P), Eth 1.1 GB/s",
+        text="Multi-Node GPU Fleet (8–16× A100-40GB)  |  1 GiB Ship 8.06 GB/s (10.58 P2P), Eth 1.12 GB/s",
         fs=7.0, bold=True, col=COL_TEXT,
     )
     c.box_pt(
@@ -323,7 +323,7 @@ def build_fig4() -> VisioCanvas:
     c.txt_pt("Leg_Tel_Txt", 276.0, ly, "EMA & HBM Telemetry", fs=7.0, ha="left", box_w_pt=86.0, box_h_pt=8.4)
 
     c.badge_pt("Leg_Badge", "1", 374.0, ly, COL_OURS, r_pt=3.7, fs=7.0)
-    c.txt_pt("Leg_Badge_Txt", 381.0, ly, "End-to-End Request Lifecycle (1-6)", fs=7.0, ha="left", box_w_pt=116.0, box_h_pt=8.4)
+    c.txt_pt("Leg_Badge_Txt", 381.0, ly, "End-to-End Request Lifecycle (1–6)", fs=7.0, ha="left", box_w_pt=116.0, box_h_pt=8.4)
     return c
 
 

@@ -1,11 +1,11 @@
 variant_key,variant_label,total_sessions,oom_sessions,steady_survival_pct,steady_turn_slo_pct,steady_session_slo_pct,ar_ttft_p95_s,ar_tpot_p95_ms,survivor_dit_p95_s,all_session_dit_p95_s,host_shmem_gib
 full_morphserve,Full,264,0,100.0,20.6,8.8,25.778,98.2,290.353,290.353,24.71
 no_m1_tripool_vmm,-M1,264,0,100.0,25.2,8.0,17.318,96.46,275.155,275.155,0.21
+no_m1_scoped_vae,-M1 VAE,264,8,96.5,21.2,8.8,31.409,98.15,277.231,324.181,24.71
 no_m2_dual_path,-M2 Dual,264,0,100.0,19.2,4.4,22.131,96.19,573.822,573.822,24.71
 no_m2_pacer_numa,-M2 Pacer,264,0,100.0,24.4,8.0,14.632,95.38,324.25,324.25,98.21
 no_m3_cow_loopback,-M3,264,71,62.8,21.5,9.7,20.847,95.83,342.935,,24.71
 no_m4_layer_chunk,-M4,264,0,100.0,6.3,1.8,82.66,54.61,291.329,291.329,24.71
-no_queue_sched,-Queue,264,0,100.0,24.9,6.2,14.842,96.32,357.646,357.646,24.71
-no_m1_scoped_vae,-M1 ScopedVAE,264,8,96.5,21.2,8.8,31.409,98.15,277.231,324.181,24.71
+no_queue_sched,-Q,264,0,100.0,24.9,6.2,14.842,96.32,357.646,357.646,24.71
 twostage_shm,TwoStage-SHM,264,21,30.1,7.2,5.3,45.408,53.93,269.8,,0.21
 naive_host_offload,Naive-Offload,264,121,46.0,8.0,1.8,51.29,54.19,193.849,,182.23

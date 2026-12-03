@@ -1,6 +1,6 @@
 # OSDI '27 Paper Writing, Typography, Figures & Citation Specification (`morphserve-writing/AGENTS.md`)
 
-This document is the authoritative writing, formatting, figure, equation, and citation specification for the **OSDI '27** submission of **MorphServe** (adapted from `ditserve-writing/AGENTS.md`'s 17-checkpoint discipline to the official USENIX OSDI '27 Call for Papers & Requirements for Authors).
+This document is the authoritative writing, formatting, figure, equation, and citation specification for the **OSDI '27** submission of **Crossfade** (adapted from `ditserve-writing/AGENTS.md`'s 17-checkpoint discipline to the official USENIX OSDI '27 Call for Papers & Requirements for Authors).
 
 ---
 
@@ -21,14 +21,14 @@ This document is the authoritative writing, formatting, figure, equation, and ci
 
 | File | Section | Target Budget | Key Visual Anchors |
 | --- | --- | :---: | --- |
-| `body/00-abstract.tex` | Abstract | 0.25 p | 2 concise paragraphs ($\sim$180–210 words) |
-| `body/01-introduction.tex` | 1. Introduction | 1.50 p | `Fig 1` (single-column paradigm contrast) |
-| `body/02-background.tex` | 2. Background | 0.70 p | `Fig 2` (single-column CPTG: BAGEL vs. InternVL-U) |
-| `body/03-motivation.tex` | 3. Motivation | 1.55 p | `Fig 3` (double-column 3-panel Phase-0 memory/ioctl/fabric) + `Table 1` + 4 Insight Boxes |
-| `body/04-design.tex` | 4. Design | 3.25 p | `Fig 4` (2-plane arch) + `Fig 5` (TriPool-VMM + layer-chunk timeline) + 4 concise single-line equations |
-| `body/05-implementation.tex` | 5. Implementation | 0.65 p | C++17 (`16,285` LOC) + Python (`18,867` LOC) + pure C ABI + `dlopen` zero-`nvcc` + CPTG adapters |
-| `body/06-evaluation.tex` | 6. Evaluation | 3.35 p | `Fig 6`–`Fig 9` + `Table 2` (M1–M4 microbenchmarks) + `Table 3` (141-session lossless parity) |
-| `body/07-relatedwork.tex` | 7. Related Work | 0.50 p | LLM/VLM, Diffusion, GPU VMM, Disaggregated Serving (must cite OSDI/SOSP/NSDI works) |
+| `body/00-abstract.tex` | Abstract | 0.25 p | 1 concise paragraph ($\sim$180–210 words, TetriServe style) |
+| `body/01-introduction.tex` | 1. Introduction | 1.40 p | `Fig 1` (single-column paradigm contrast) |
+| `body/02-background.tex` | 2. Background | 0.65 p | `Fig 2` (single-column CPTG: BAGEL vs. InternVL-U) |
+| `body/03-motivation.tex` | 3. Motivation | 1.35 p | `Fig 3` (double-column 3-panel Phase-0 memory/ioctl/fabric) + `Table 1` + 4 Insight Boxes |
+| `body/04-design.tex` | 4. Design | 3.10 p | `Fig 4` (2-plane arch) + `Fig 5` (TriPool-VMM + layer-chunk timeline) + 4 concise single-line equations |
+| `body/05-implementation.tex` | 5. Implementation | 0.60 p | C++17 (`16,096` LOC control+data/VMM+ABI) + Python (`25,453` LOC) + pure C ABI + `dlopen` zero-`nvcc` + CPTG adapters |
+| `body/06-evaluation.tex` | 6. Evaluation | 3.75 p | `Fig 6`–`Fig 9` + `Table 2` (M1–M4 microbenchmarks) + `Table 3` (165-session exactness) |
+| `body/07-relatedwork.tex` | 7. Related Work | 0.75 p | LLM/VLM, Diffusion, GPU VMM, Disaggregated Serving (must cite OSDI/SOSP/NSDI works) |
 | `body/08-conclusion.tex` | 8. Conclusion | 0.25 p | Single tight synthesis paragraph |
 | **Total Body (Excl. Refs)** | **Title + Abstract + §§1–8** | **$\le 12.00$ p** | References start cleanly after Conclusion (unlimited pages) |
 
@@ -38,19 +38,21 @@ This document is the authoritative writing, formatting, figure, equation, and ci
 
 Every symbol MUST be defined before first use (Checkpoint 3.2) and keep ONE unique meaning across the entire manuscript:
 
-- $N$: cluster GPU count ($N \in \{1, 8, 16, 64\}$); $g \in \{1,\dots,N\}$: GPU worker index ($g_s$ source, $g_d$ destination)
-- $M$: per-GPU physical HBM budget ($40\,\mathrm{GB}$ A100, $80\,\mathrm{GB}$ H100, or $12\,\mathrm{GiB}$ quota)
+- $N$: cluster GPU count ($N \in \{1, 8, 16\}$); $g \in \{1,\dots,N\}$: GPU worker index ($g_s$ source, $g_d$ destination)
+- $M$: per-GPU physical HBM budget ($40\,\mathrm{GB}$ A100, $12\,\mathrm{GiB}$ `InternVL-U` quota, or constrained-memory `BAGEL` quota)
 - $P_f, P_s$: dual-tier physical VMM page sizes ($P_f = 2\,\mathrm{MiB}$; $P_s \in \{16, 64\}\,\mathrm{MiB}$)
 - $\alpha_g \in [0, 1]$: fraction of secondary expert layers currently mapped in HBM on GPU $g$
-- $r \in \mathcal{R}$: multi-turn session with arrival time $a_r$, solo unloaded latency $T_0$, and SLO multiplier $\kappa$ (primary $\kappa = 2.0\times$)
+- $r \in \mathcal{R}$: multi-turn session with arrival time $a_r$, solo unloaded latency $T_0$, and SLO multipliers $\kappa_{\text{ar}} = 2.0\times$, $\kappa_{\text{dit}} = 3.0\times$
 - $S_{\text{kv}}, S_{\text{br}}, S_{\text{exp}}$: KV cache size (`tight_mot`), compact semantic bridge size (`bridge_mllm_dit`), and full secondary expert weight size; $S_{\text{st}}$: effective transition state size ($S_{\text{kv}}$ or $S_{\text{br}}$)
-- $\tau \in \{\text{intra}, \text{xsock}, \text{xnode}\}$: 3-tier fabric (intra-half PCIe, cross-socket PCIe, inter-node Ethernet/RDMA)
-- $B_{\text{p2p}}(\tau), B_{\text{h2d}}$: effective peer bandwidth on tier $\tau$ and paced H2D DMA bandwidth
+- $\tau \in \{\text{intra}, \text{xsock}, \text{xnode}\}$: 3-tier fabric (intra-half PCIe, cross-socket PCIe, inter-node Ethernet)
+- $R_{\text{p2p}}(\tau), R_{\text{h2d}}$: effective peer transfer rate on tier $\tau$ and paced H2D DMA rate (GB/s)
 - $Q_g$: queued compute wait on GPU $g$; $W_{\text{h2d}}$: half-node PCIe pacer wait
-- $T_{\text{map}}, T_{\text{step1}}, \eta$: full batched map latency, DiT Step-1 compute time, and H2D-compute overlap factor ($\eta = 0.90$)
-- $\gamma, T_{\text{ho}}(\tau)$: peer congestion multiplier and fixed handoff overhead on tier $\tau$
+- $H$: causal sliding-window history length ($H = 64$ sessions) for continuation probability $\hat{p}_{\text{edit}}$
+- $T_{\text{map}}(g), T_{\text{step1}}, \eta$: batched map latency on GPU $g$, DiT Step-1 compute time, and H2D-compute overlap factor ($\eta = 0.90$)
+- $t_{\text{cmp}}, t_{\text{dma}}, \rho$: per-layer effective compute time, per-layer DMA time, and overlap ratio
+- $\gamma, T_{\text{ho}}(\tau)$: continuation multiplier ($\gamma = 1 + \hat{p}_{\text{edit}} \in [1, 2]$) and fixed handoff overhead on tier $\tau$
 - $T_{\text{ship}}, T_{\text{morph}}$: Path A (`state_ship`) and Path B (`in_place_morph`) cost estimates
-- $L$: DiT/MoT layer count ($L=28$ for BAGEL, $L=20$ for InternVL-U decoder); $L_{\text{sh}}$: LECP shared prefix length
+- $L$: DiT/MoT layer count ($L=28$ for BAGEL, $L=20$ for InternVL-U decoder); $L_{\text{sh}}$: CoW shared CFG prefix length
 - $k \in \{1,\dots,L\}$: layer-chunk preemption quantum
 - $\hat{t}_{\text{lay}}, \hat{t}_{\text{ar}}, t_{\text{grd}}$: EMA per-layer DiT time, EMA AR step time, and guard band
 - $D_{\text{ar}}, w_{\text{coal}}$: AR TPOT deadline and anti-phase EDF coalescing window
@@ -65,7 +67,7 @@ Every symbol MUST be defined before first use (Checkpoint 3.2) and keep ONE uniq
 1. **Vector PDF Only + 1:1 Column Width**: Single-column figures `3.335 in`, double-column figures `7.000 in`. Import with `width=\columnwidth` or `width=\textwidth` (never `height=...` distortion).
 2. **Arial Typography & Optical Matching**: Embed ONLY `ArialMT` / `Arial-BoldMT` (Type 42) at `7.0–8.0 pt` (matching `10pt` Times optical x-height; never exceed `10pt` body font). All sub-figure labels `(a)`, `(b)`, `(c)` strictly **below** each panel's X-axis label (never above!). Table captions strictly **above** tables (`booktabs` three-line tables, zero vertical rules, right-aligned numeric columns).
 3. **Unified B&W-Friendly Palette** (same color + hatch + marker + linestyle across ALL evaluation figures):
-   - `MorphServe` (Ours): `#B91C1C` (deep crimson), solid `-`, marker `o`, hatch `""` (solid)
+   - `Crossfade` (Ours): `#B91C1C` (deep crimson), solid `-`, marker `o`, hatch `""` (solid)
    - `Monolithic-DP`: `#1D4ED8` (royal blue), dashed `--`, marker `s`, hatch `//`
    - `Prism+TetriServe`: `#7E22CE` (deep purple), dash-dot `-.`, marker `^`, hatch `\\`
    - `Static-Fission`: `#0F766E` (dark teal), dotted `:`, marker `D`, hatch `xx`

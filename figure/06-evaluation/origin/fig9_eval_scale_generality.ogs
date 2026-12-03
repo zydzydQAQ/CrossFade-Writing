@@ -1,4 +1,4 @@
-// OriginPro 2022 LabTalk Script for fig9_eval_scale_generality (MorphServe OSDI '27)
+// OriginPro 2022 LabTalk Script for fig9_eval_scale_generality (Crossfade OSDI '27)
 // Execute from this origin/ directory using anonymous relative %Y project paths.
 [Main]
 doc -n;
@@ -7,7 +7,7 @@ impASC fname:="%Ydata\fig9a_internvlu_regimes.csv" options.ImpMode:=0 options.Na
 newbook name:="fig9_eval_scale_generality_W2" option:=lsname;
 impASC fname:="%Ydata\fig9b_multinode_16gpu.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
 newbook name:="fig9_eval_scale_generality_W3" option:=lsname;
-impASC fname:="%Ydata\fig9c_sim_scale_h100.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+impASC fname:="%Ydata\fig9c_bagel_quota_pending.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
 win -t plot column "fig9_eval_scale_generality_G";
 page.unit = 0;
 page.width = 7.0000;

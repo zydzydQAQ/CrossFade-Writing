@@ -577,7 +577,8 @@ Kai Zhang, Lingbo Mo, Wenhu Chen, Huan Sun, and Yu~Su.
 Yuning Zhang and Dong Yuan.
 \newblock {HorizonServe}: Coordinating request scheduling with {GPU} sharing
   for omni-model serving.
-\newblock arXiv preprint arXiv:2608.01785, 2026.
+\newblock In {\em Proceedings of the European Conference on Computer Systems
+  (EuroSys)}, pages 36--54, 2026.
 
 \bibitem{zheng2024sglang}
 Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody~Hao

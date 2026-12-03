@@ -1,4 +1,4 @@
-// OriginPro 2022 LabTalk Script for fig3_mot_memory_fabric (MorphServe OSDI '27)
+// OriginPro 2022 LabTalk Script for fig3_mot_memory_fabric (Crossfade OSDI '27)
 // Execute from this origin/ directory using anonymous relative %Y project paths.
 [Main]
 doc -n;

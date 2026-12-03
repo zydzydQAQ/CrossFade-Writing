@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate native editable OpenXML Visio (.vsdx) for Figure 5 of MorphServe (OSDI '27).
+"""Generate native editable OpenXML Visio (.vsdx) for Figure 5 of Crossfade (OSDI '27).
 
 Canvas: 7.000 in x 2.55 in (504.00 pt x 183.60 pt) — exact USENIX double-column width.
 Two side-by-side panels with bold sub-captions strictly below each panel:
@@ -69,71 +69,88 @@ def build_fig5() -> VisioCanvas:
 
     # Left column: 3 Virtual Address Arenas (matching Section 4.1 numbering: A1 KV, A2 VAE, A3 Expert)
     c.box_pt(
-        "PanelA_Arena1", 6.5, 147.8, 84.0, 21.8,
+        "PanelA_Arena1", 6.0, 147.8, 78.5, 21.8,
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.62, r_pt=1.0,
         spans=[
             ("Arena 1: KV Cache\n", True, 0),
             ("P", False, 0), ("f", False, 2), ("=2 MiB Split K/V", False, 0),
         ],
-        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.5,
+        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
     c.box_pt(
-        "PanelA_Arena2", 6.5, 122.4, 84.0, 21.8,
+        "PanelA_Arena2", 6.0, 122.4, 78.5, 21.8,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.62, r_pt=1.0,
         spans=[
             ("Arena 2: Scoped VAE\n", True, 0),
             ("P", False, 0), ("s", False, 2), ("=16/64 MiB Scratch", False, 0),
         ],
-        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.5,
+        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
     c.box_pt(
-        "PanelA_Arena3", 6.5, 97.0, 84.0, 21.8,
+        "PanelA_Arena3", 6.0, 97.0, 78.5, 21.8,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.62, r_pt=1.0,
-        spans=[("Arena 3: Expert Cache\n", True, 0), ("28L x 448 MiB (Drop)", False, 0)],
-        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.5,
+        spans=[("Arena 3: Expert Cache\n", True, 0), ("28L × 448 MiB (0-D2H)", False, 0)],
+        fs=6.9, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
 
-    # Center column: Dual-Tier Physical Pool (x: 104.5 .. 175.5, w = 71.0, y: 97.0 .. 169.6)
+    # Center column: Dual-Tier Physical Pool (x: 95.0 .. 161.5, w = 66.5, y: 97.0 .. 169.6)
     c.box_pt(
-        "PanelA_PhysPool", 104.5, 97.0, 71.0, 72.6,
+        "PanelA_PhysPool", 95.0, 97.0, 66.5, 72.6,
         fc="#FFFFFF", ec=COL_BORDER, lw=0.65, r_pt=1.2,
         text="Physical HBM Pool", fs=7.0, bold=True, col=COL_TEXT,
         horz_align=1, vert_align=0, margin_top_pt=1.5,
     )
     c.box_pt(
-        "PanelA_Fine", 108.0, 138.0, 64.0, 21.0,
+        "PanelA_Fine", 98.0, 138.0, 60.5, 21.0,
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.55, r_pt=0.9,
-        spans=[("2 MiB Fine\n", True, 0), ("84 us / page", False, 0)],
+        spans=[("2 MiB Fine\n", True, 0), ("84 μs / page", False, 0)],
         fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
-    c.arrow_pt("PanelA_CarveArr", 140.0, 137.8, 140.0, 122.8, col=COL_TEAL, lw=0.80, head_l_pt=2.4, head_w_pt=2.0, bidir=True)
-    c.txt_pt("PanelA_CarveLbl", 140.0, 130.3, "Carve / Bundle", fs=7.0, bold=True, col=COL_TEAL, box_w_pt=58.0, box_h_pt=8.2)
+    # Offset bidirectional arrow to left of label so shaft never cuts through text
+    c.arrow_pt("PanelA_CarveArr", 103.5, 137.8, 103.5, 122.2, col=COL_TEAL, lw=0.80, head_l_pt=2.4, head_w_pt=2.0, bidir=True)
+    c.txt_pt("PanelA_CarveLbl", 134.5, 130.0, "Carve / Bundle", fs=6.6, bold=True, col=COL_TEAL, box_w_pt=48.0, box_h_pt=8.2)
     c.box_pt(
-        "PanelA_Super", 108.0, 100.5, 64.0, 21.5,
+        "PanelA_Super", 98.0, 100.5, 60.5, 21.5,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.55, r_pt=0.9,
         spans=[("64 MiB Super\n", True, 0), ("0.66 ms / 512 MiB", False, 0)],
-        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
+        fs=6.8, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
 
-    # Right column: NUMA Host Mirror (x: 186.5 .. 244.5, w = 58.0, y: 97.0 .. 169.6)
+    # Right column: Two stacked Host DRAM pools (x: 185.5 .. 245.0, w = 59.5)
+    # Top right: Host Pinned RAM for bidirectional 2 MiB KV swap
     c.box_pt(
-        "PanelA_Mirror", 186.5, 97.0, 58.0, 72.6,
+        "PanelA_HostKV", 185.5, 135.5, 59.5, 34.1,
+        fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.60, r_pt=1.2,
+        spans=[
+            ("Host Pinned KV\n", True, 0),
+            ("40G: 1.0/0.99\nQuota: 0.85/0.65\nWM Swap", False, 0),
+        ],
+        fs=6.4, col=COL_TEXT, sp_line=-1.02, margin_lr_pt=0.3,
+    )
+    # Bottom right: Read-only NUMA memfd Host Mirror (one-way H2D reload into 64 MiB Super; Drop-Clean has 0 D2H!)
+    c.box_pt(
+        "PanelA_Mirror", 185.5, 97.0, 59.5, 35.5,
         fc=BG_PURPLE_SOFT, ec=COL_PURPLE, lw=0.62, r_pt=1.2,
         spans=[
             ("NUMA memfd\nHost Mirror\n", True, 0),
-            ("12.21 GiB\nClean Copy\n\nPaced H2D\n11.9 GB/s", False, 0),
+            ("12.21 GiB Clean\n11.9 GB/s H2D", False, 0),
         ],
-        fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.5,
+        fs=6.8, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
 
     # Remap arrows: Arenas -> Physical Pool (zero crossings!)
-    c.arrow_pt("PanelA_Map1", 90.7, 158.0, 104.3, 150.0, col=COL_TEAL, lw=0.82, head_l_pt=2.6, head_w_pt=2.1)
-    c.arrow_pt("PanelA_Map2", 90.7, 133.0, 104.3, 115.0, col=COL_AMBER, lw=0.82, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
-    c.arrow_pt("PanelA_Map3", 90.7, 108.0, 104.3, 108.0, col=COL_OURS, lw=0.82, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("PanelA_Map1", 84.7, 158.0, 94.8, 150.0, col=COL_TEAL, lw=0.82, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("PanelA_Map2", 84.7, 133.0, 94.8, 115.0, col=COL_AMBER, lw=0.82, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("PanelA_Map3", 84.7, 108.0, 94.8, 108.0, col=COL_OURS, lw=0.82, head_l_pt=2.6, head_w_pt=2.1)
 
-    # Mirror <-> Physical Pool arrows
-    c.arrow_pt("PanelA_H2D", 186.3, 148.0, 175.7, 148.0, col=COL_PURPLE, lw=0.85, head_l_pt=2.6, head_w_pt=2.1)
-    c.arrow_pt("PanelA_Drop", 175.7, 112.0, 186.3, 112.0, col=COL_OURS, lw=0.80, lp=LP_SHDASH, head_l_pt=2.5, head_w_pt=2.0)
+    # Physical Pool <-> Host DRAM arrows (factually accurate directions, 24 pt clear channel!)
+    # 1. Bidirectional KV swap between 2 MiB Fine and Host Pinned RAM
+    c.arrow_pt("PanelA_KVSwap", 161.7, 148.5, 185.3, 148.5, col=COL_TEAL, lw=0.85, head_l_pt=2.5, head_w_pt=2.0, bidir=True)
+    c.txt_pt("PanelA_KVSwapLbl", 173.5, 155.2, "Swap", fs=6.4, bold=True, col=COL_TEAL, box_w_pt=22.0, box_h_pt=7.5)
+    # 2. One-way H2D reload FROM NUMA memfd Host Mirror INTO 64 MiB Super (Zero D2H writeback!)
+    c.arrow_pt("PanelA_H2D", 185.3, 111.5, 161.7, 111.5, col=COL_PURPLE, lw=0.88, head_l_pt=2.6, head_w_pt=2.1)
+    c.txt_pt("PanelA_H2DLbl", 173.5, 118.2, "H2D", fs=6.4, bold=True, col=COL_PURPLE, box_w_pt=22.0, box_h_pt=7.5)
+    c.txt_pt("PanelA_NoD2HLbl", 173.5, 104.2, "0-D2H", fs=6.0, bold=True, col=COL_OURS, box_w_pt=23.0, box_h_pt=7.2)
 
     # Bottom lifecycle strip inside Panel (a): Scoped-VAE Drop-Clean (y: 19.0 .. 90.5)
     c.box_pt(
@@ -142,7 +159,7 @@ def build_fig5() -> VisioCanvas:
         spans=[
             ("Scoped-VAE Lifecycle (1024", True, 0),
             ("2", True, 1),
-            (" Spike +3.5-7.0 GiB, 0 OOM)", True, 0),
+            (" Spike +3.5–7.0 GiB, 0 OOM)", True, 0),
         ],
         fs=7.0, col=COL_TEXT, horz_align=1, vert_align=0, margin_top_pt=1.8,
     )
@@ -151,7 +168,7 @@ def build_fig5() -> VisioCanvas:
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.58, r_pt=1.0,
         spans=[
             ("1. Drop-Clean\n", True, 0),
-            ("Unmap Gen\nα", False, 0), ("g", False, 2), (": 1.0->0.18\n~2.0 ms\n(Zero D2H)", False, 0),
+            ("Unmap Gen\nα", False, 0), ("g", False, 2), (": 1.0→0.18\n~2.0 ms\n(Zero D2H)", False, 0),
         ],
         fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
     )
@@ -162,7 +179,7 @@ def build_fig5() -> VisioCanvas:
         fc=BG_AMBER_SOFT, ec=COL_AMBER, lw=0.58, r_pt=1.0,
         spans=[
             ("2. VAE Spike\n", True, 0),
-            ("Map 64 MiB Super\n5.39 ms / 4 GiB\n35.5x vs 2 MiB\nZero Overflow", False, 0),
+            ("Map 64 MiB Super\n5.39 ms / 4 GiB\n35.5× vs 2 MiB\nZero Overflow", False, 0),
         ],
         fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
     )
@@ -173,7 +190,7 @@ def build_fig5() -> VisioCanvas:
         fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.58, r_pt=1.0,
         spans=[
             ("3. Restore H2D\n", True, 0),
-            ("Async Stream\n1,043 ms Hid.\n(95% at α=0.25)\nBit-Exact", False, 0),
+            ("Async Stream\n1,043 ms Hid.\n(94.7% at α", False, 0), ("g", False, 2), ("=0.25)\nBit-Exact", False, 0),
         ],
         fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
     )
@@ -240,9 +257,9 @@ def build_fig5() -> VisioCanvas:
         fs=7.0, bold=True, col=COL_OURS, margin_lr_pt=0.6,
     )
 
-    # --- Track 3: MorphServe Deterministic Layer-Chunk EDF (y: 34.5 .. 82.0) ---
+    # --- Track 3: Crossfade Deterministic Layer-Chunk EDF (y: 34.5 .. 82.0) ---
     c.box_pt("Track3_HiBg", 258.5, 34.0, 240.0, 48.0, fc=BG_RED_MIST, ec=COL_OURS, lw=0.82, r_pt=1.2)
-    c.txt_pt("Track3_Lbl", 285.0, 58.0, "MorphServe\nChunk-EDF\n(k=3, [B, d])", fs=7.0, bold=True, col="#991B1B", box_w_pt=52.0, box_h_pt=28.0)
+    c.txt_pt("Track3_Lbl", 285.0, 58.0, "Crossfade\nChunk-EDF\n(k=3, [B, d])", fs=7.0, bold=True, col="#991B1B", box_w_pt=52.0, box_h_pt=28.0)
 
     # 5 alternating chunks of kL + coalesced AR microbatch across 182 pt
     cur_x = tx0
@@ -269,7 +286,7 @@ def build_fig5() -> VisioCanvas:
         "Track3_CoalLbl", tx0 + 91.0, 77.5,
         spans=[
             ("w", True, 0), ("coal", True, 2),
-            (" Packs AR Tokens into 1 [B, d] Step (5.22x wall)", True, 0),
+            (" Packs AR Tokens into 1 [B, d] Step (5.22× wall)", True, 0),
         ],
         fs=7.0, col="#1E3A8A", box_w_pt=182.0, box_h_pt=8.2,
     )
@@ -286,7 +303,7 @@ def build_fig5() -> VisioCanvas:
     c.txt_pt(
         "PanelB_AxisLbl", tx0 + 91.0, 19.8,
         spans=[
-            ("Timeline (ms) — 2.0x TPOT Deadline D", False, 0),
+            ("Timeline (ms) — 2.0× TPOT Deadline D", False, 0),
             ("ar", False, 2),
             (" = 102.5 ms", False, 0),
         ],

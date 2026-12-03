@@ -20,8 +20,8 @@ LP_SOLID = 1
 LP_SHDASH = 9    # Crisp short dashes when paired with LineCap=1
 LP_DOT = 10      # visLPFineDot: crisp dense dots when paired with LineCap=1
 
-# Unified OSDI '27 MorphServe B&W-Friendly Palette (AGENTS.md Section 3)
-COL_OURS = "#B91C1C"        # MorphServe (deep crimson)
+# Unified OSDI '27 Crossfade B&W-Friendly Palette (AGENTS.md Section 3)
+COL_OURS = "#B91C1C"        # Crossfade (deep crimson)
 COL_BLUE = "#1D4ED8"        # Monolithic-DP / Understanding / Control
 COL_PURPLE = "#7E22CE"      # Prism+TetriServe / Generation DiT
 COL_TEAL = "#0F766E"        # Static-Fission / KV / Success
@@ -1077,7 +1077,7 @@ def _build_vsdx_parts(
     core_xml = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <dc:title>{xml_esc(title)}</dc:title>
-  <dc:creator>MorphServe Visio OpenXML Generator</dc:creator>
+  <dc:creator>Crossfade Visio OpenXML Generator</dc:creator>
   <dcterms:created xsi:type="dcterms:W3CDTF">2026-11-26T08:00:00Z</dcterms:created>
   <dcterms:modified xsi:type="dcterms:W3CDTF">2026-11-26T08:00:00Z</dcterms:modified>
 </cp:coreProperties>"""

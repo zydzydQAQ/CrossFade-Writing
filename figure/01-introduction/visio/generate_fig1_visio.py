@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate native editable OpenXML Visio (.vsdx) for Figure 1 of MorphServe (OSDI '27).
+"""Generate native editable OpenXML Visio (.vsdx) for Figure 1 of Crossfade (OSDI '27).
 
 Canvas: 3.335 in x 2.55 in (240.12 pt x 183.60 pt) — exact USENIX single-column width.
 Compares 3 stacked horizontal lanes:
   1. Static Colocation (Monolithic-DP / Prism+TetriServe)
   2. Static Disaggregation (Static-Fission / TwoStage-SHM)
-  3. MorphServe (Ours — Elastic TriPool-VMM + Dual-Path + Layer-Chunk EDF)
+  3. Crossfade (Ours — Elastic TriPool-VMM + Dual-Path + Layer-Chunk EDF)
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def build_fig1() -> VisioCanvas:
     c = VisioCanvas(
         width_in=3.335,
         height_in=2.55,
-        title="Figure 1 - MorphServe Paradigm Comparison",
+        title="Figure 1 - Crossfade Paradigm Comparison",
         page_name="Figure 1",
     )
     # 240.12 pt x 183.60 pt
@@ -105,7 +105,7 @@ def build_fig1() -> VisioCanvas:
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.68, r_pt=1.2, lp=LP_SHDASH,
         spans=[
             ("OOM + Severe HoL\n", True, 0),
-            ("38.7 GiB Peak -> OOM\n26-66 s TTFT | 442 ms TPOT", False, 0),
+            ("38.7 GiB Peak → OOM\n289 ms Step > 101 ms SLO", False, 0),
         ],
         fs=6.8, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.6,
     )
@@ -124,7 +124,7 @@ def build_fig1() -> VisioCanvas:
     c.box_pt(
         "Lane2_UndPool", 6.0, 81.0, 46.5, 24.5,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=1.0,
-        text="Und Pool\n(4U:4G)", fs=7.0, bold=True, col="#1E3A8A",
+        text="Und Pool\n(Fixed AR)", fs=7.0, bold=True, col="#1E3A8A",
     )
     c.arrow_pt("Lane2_ShipArrow", 53.0, 93.2, 90.0, 93.2, col=COL_AMBER, lw=0.95, lp=LP_SHDASH)
     c.txt_pt(
@@ -133,19 +133,19 @@ def build_fig1() -> VisioCanvas:
     )
     c.txt_pt(
         "Lane2_ShipBot", 71.5, 85.4,
-        "1.07 GB/s", fs=7.0, bold=False, col=COL_MUTED, box_w_pt=38.0, box_h_pt=8.4,
+        "PCIe / Eth", fs=6.8, bold=False, col=COL_MUTED, box_w_pt=38.0, box_h_pt=8.4,
     )
     c.box_pt(
         "Lane2_GenPool", 90.5, 81.0, 47.6, 24.5,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.58, r_pt=1.0,
-        text="Gen Pool\n(4U:4G)", fs=7.0, bold=True, col="#92400E",
+        text="Gen Pool\n(Fixed DiT)", fs=7.0, bold=True, col="#92400E",
     )
 
     c.box_pt(
         "Lane2_Note", 6.0, 66.5, 132.1, 11.6,
         fc="#FFFFFF", ec=COL_BORDER_MUTED, lw=0.45, r_pt=0.8,
-        text="4U:4G Skew | 1.20 GiB Cross-Node KV",
-        fs=7.0, bold=False, col=COL_MUTED, margin_lr_pt=0.6,
+        text="4U:4G Skew (Intra) | 1.12 GB/s (X-Node)",
+        fs=6.6, bold=False, col=COL_MUTED, margin_lr_pt=0.5,
     )
 
     c.box_pt(
@@ -153,19 +153,19 @@ def build_fig1() -> VisioCanvas:
         fc=BG_AMBER_SOFT, ec=COL_AMBER, lw=0.68, r_pt=1.2, lp=LP_SHDASH,
         spans=[
             ("Rigid Split Bottleneck\n", True, 0),
-            ("OOM DNF Under Skew;\n2.0x Lower Max QPS", False, 0),
+            ("OOM DNF Under Skew;\n2.6–2.9 s SHM Stall", False, 0),
         ],
         fs=7.0, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.8,
     )
 
     # =========================================================================
-    # LANE 3 (BOTTOM): MORPHSERVE (OURS) (y: 2.0 .. 59.6, h = 57.6 pt)
+    # LANE 3 (BOTTOM): CROSSFADE (OURS) (y: 2.0 .. 59.6, h = 57.6 pt)
     # =========================================================================
     c.box_pt("Lane3_Frame", x_l, 2.0, w_all, 57.6, fc=BG_RED_MIST, ec=COL_OURS, lw=0.90, r_pt=1.6)
     c.box_pt(
         "Lane3_Header", x_l, 48.2, w_all, 11.4,
         fc=COL_OURS, ec=COL_OURS, lw=0.60, r_pt=1.0,
-        text="3. MorphServe (Ours): Elastic VMM + Dual-Path + Chunk-EDF",
+        text="3. Crossfade (Ours): Elastic VMM + Dual-Path + Chunk-EDF",
         fs=7.0, bold=True, col="#FFFFFF", horz_align=0, margin_lr_pt=3.2,
     )
 
@@ -187,32 +187,32 @@ def build_fig1() -> VisioCanvas:
         text="KV 2 MiB", fs=7.0, bold=True, col=COL_TEAL, margin_lr_pt=0.4,
     )
     c.box_pt(
-        "Lane3_VAE", 102.0, 29.8, 43.0, 15.2,
+        "Lane3_VAE", 102.0, 29.8, 40.5, 15.2,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.55, r_pt=0.8,
         text="VAE 64 MiB", fs=7.0, bold=True, col="#92400E", margin_lr_pt=0.4,
     )
 
     # Bottom: Dual-Path + Layer-Chunk EDF pills
     c.box_pt(
-        "Lane3_DualPath", 6.0, 5.8, 80.5, 21.0,
+        "Lane3_DualPath", 6.0, 5.8, 76.5, 21.0,
         fc="#FFFFFF", ec=COL_BLUE, lw=0.55, r_pt=1.0,
-        text="Dual-Path Router\nShip <=13.2 MiB / Morph", fs=7.0, bold=False, col=COL_TEXT,
-        sp_line=-1.04, margin_lr_pt=0.5,
+        text="Dual-Path Router\n≤128 MiB Eth / Morph", fs=7.0, bold=False, col=COL_TEXT,
+        sp_line=-1.04, margin_lr_pt=0.4,
     )
     c.box_pt(
-        "Lane3_ChunkEDF", 87.5, 5.8, 60.5, 21.0,
+        "Lane3_ChunkEDF", 83.5, 5.8, 59.0, 21.0,
         fc="#FFFFFF", ec=COL_TEAL, lw=0.55, r_pt=1.0,
-        text="Layer-Chunk EDF\nk=3, 94.5 ms TPOT", fs=7.0, bold=False, col=COL_TEXT,
+        text="Chunk-EDF (k=3)\n94.5 ms TPOT", fs=7.0, bold=False, col=COL_TEXT,
         sp_line=-1.04, margin_lr_pt=0.4,
     )
 
     # Right outcome callout
     c.box_pt(
-        "Lane3_Gain", 149.8, 5.8, 85.0, 39.2,
+        "Lane3_Gain", 144.3, 5.8, 90.5, 39.2,
         fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.78, r_pt=1.2,
         spans=[
             ("0 OOM | 100% Surv.\n", True, 0),
-            ("1.67x Max QPS (8.5x TTFT)\n3.1x 16-GPU Turn SLO", False, 0),
+            ("8.9× TTFT | 4.0× RAM\n2.25× 12 GiB | B=1 Exact", False, 0),
         ],
         fs=6.8, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.4,
     )
