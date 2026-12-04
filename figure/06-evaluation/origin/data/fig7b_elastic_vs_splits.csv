@@ -1,13 +1,13 @@
-phase_key,phase_label,split_key,split_label,turn_slo_attainment_pct,joint_slo_attainment_pct,ar_slo_attainment_pct,dit_slo_attainment_pct,oom_sessions,dit_turn_p95_s
-ar80_dit20,P1: AR80:DiT20,morphserve,Crossfade (Elastic),64.3,41.7,65.6,67.7,0,253.437
-ar80_dit20,P1: AR80:DiT20,static_2und_6gen,Static 2U:6G,7.2,0.0,5.2,55.2,20,449.266
-ar80_dit20,P1: AR80:DiT20,static_nccl_fission,Static 4U:4G,30.3,8.3,16.7,60.4,9,347.544
-ar80_dit20,P1: AR80:DiT20,static_6und_2gen,Static 6U:2G,52.3,32.3,51.0,61.5,6,891.639
-ar20_dit80,P2: AR20:DiT80,morphserve,Crossfade (Elastic),23.0,14.6,75.0,25.0,0,296.563
-ar20_dit80,P2: AR20:DiT80,static_2und_6gen,Static 2U:6G,3.5,0.0,28.1,9.4,36,402.984
-ar20_dit80,P2: AR20:DiT80,static_nccl_fission,Static 4U:4G,13.8,4.2,42.7,14.6,30,358.136
-ar20_dit80,P2: AR20:DiT80,static_6und_2gen,Static 6U:2G,18.4,6.2,70.8,10.4,18,991.35
-ar50_dit50,P3: AR50:DiT50,morphserve,Crossfade (Elastic),30.6,10.4,70.8,25.0,0,357.492
-ar50_dit50,P3: AR50:DiT50,static_2und_6gen,Static 2U:6G,5.8,0.0,17.7,19.8,38,429.158
-ar50_dit50,P3: AR50:DiT50,static_nccl_fission,Static 4U:4G,14.4,0.0,21.9,21.9,28,366.5
-ar50_dit50,P3: AR50:DiT50,static_6und_2gen,Static 6U:2G,28.9,9.4,52.1,25.0,19,1380.208
+phase_key,phase_label,split_key,split_label,turn_slo_attainment_pct,steady_joint_slo_attainment_pct,raw_joint_slo_attainment_pct,steady_sessions,ar_slo_attainment_pct,dit_slo_attainment_pct,steady_oom_sessions,dit_turn_p95_s
+ar80_dit20,Ph1: AR80:DiT20,crossfade,Crossfade (Elastic),64.3,36.2,41.7,69,65.6,67.7,0,253.437
+ar80_dit20,Ph1: AR80:DiT20,static_2und_6gen,Static 2U:6G,7.2,0.0,0.0,69,5.2,55.2,16,449.266
+ar80_dit20,Ph1: AR80:DiT20,static_nccl_fission,Static 4U:4G,30.3,7.2,8.3,69,16.7,60.4,9,347.544
+ar80_dit20,Ph1: AR80:DiT20,static_6und_2gen,Static 6U:2G,52.3,31.9,32.3,69,51.0,61.5,6,891.639
+ar20_dit80,Ph2: AR20:DiT80,crossfade,Crossfade (Elastic),23.0,14.6,14.6,96,75.0,25.0,0,296.563
+ar20_dit80,Ph2: AR20:DiT80,static_2und_6gen,Static 2U:6G,3.5,0.0,0.0,96,28.1,9.4,36,402.984
+ar20_dit80,Ph2: AR20:DiT80,static_nccl_fission,Static 4U:4G,13.8,4.2,4.2,96,42.7,14.6,30,358.136
+ar20_dit80,Ph2: AR20:DiT80,static_6und_2gen,Static 6U:2G,18.4,6.2,6.2,96,70.8,10.4,18,991.35
+ar50_dit50,Ph3: AR50:DiT50,crossfade,Crossfade (Elastic),30.6,10.4,10.4,96,70.8,25.0,0,357.492
+ar50_dit50,Ph3: AR50:DiT50,static_2und_6gen,Static 2U:6G,5.8,0.0,0.0,96,17.7,19.8,38,429.158
+ar50_dit50,Ph3: AR50:DiT50,static_nccl_fission,Static 4U:4G,14.4,0.0,0.0,96,21.9,21.9,28,366.5
+ar50_dit50,Ph3: AR50:DiT50,static_6und_2gen,Static 6U:2G,28.9,9.4,9.4,96,52.1,25.0,19,1380.208

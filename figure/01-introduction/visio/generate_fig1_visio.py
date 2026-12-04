@@ -3,9 +3,9 @@
 
 Canvas: 3.335 in x 2.55 in (240.12 pt x 183.60 pt) — exact USENIX single-column width.
 Compares 3 stacked horizontal lanes:
-  1. Static Colocation (Monolithic-DP / Prism+TetriServe)
-  2. Static Disaggregation (Static-Fission / TwoStage-SHM)
-  3. Crossfade (Ours — Elastic TriPool-VMM + Dual-Path + Layer-Chunk EDF)
+  1. Static Colocation (Pin AR & DiT Experts in HBM)
+  2. Static Disaggregation (Fixed AR & DiT Pools)
+  3. Crossfade (Ours — Elastic Memory, Routing & Sub-Step Preemption)
 """
 
 from __future__ import annotations
@@ -61,42 +61,47 @@ def build_fig1() -> VisioCanvas:
     c.box_pt(
         "Lane1_Header", x_l, 170.2, w_all, 11.4,
         fc=BG_HEADER, ec=COL_BORDER, lw=0.58, r_pt=1.0,
-        text="1. Static Colocation (Monolithic-DP / Prism+TetriServe)",
+        text="1. Static Colocation (Pin AR & DiT Experts in HBM)",
         fs=7.1, bold=True, col=COL_TEXT, horz_align=0, margin_lr_pt=3.2,
     )
 
-    # Left: 40 GB HBM bar + HoL timeline
+    # Left: 40 GB HBM bar (27.5 GiB = 14.2 AR + 12.2 DiT + 1.1 ViT/VAE) + HoL timeline
     c.txt_pt(
         "Lane1_HBM_Lbl", 6.0, 164.4,
-        "40 GB A100 HBM (27.5 GiB Weights)",
-        fs=7.0, bold=False, col=COL_MUTED, ha="left", box_w_pt=132.0, box_h_pt=8.4,
+        "40 GB HBM (27.5 GiB: AR+DiT+ViT/VAE)",
+        fs=6.5, bold=False, col=COL_MUTED, ha="left", box_w_pt=134.0, box_h_pt=8.4,
     )
     c.box_pt(
-        "Lane1_Und", 6.0, 146.2, 47.5, 13.8,
+        "Lane1_Und", 6.0, 146.2, 40.0, 13.8,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.55, r_pt=0.8,
-        text="Und 14.2 GiB", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.6,
+        text="AR 14.2", fs=6.9, bold=True, col="#1E3A8A", margin_lr_pt=0.4,
     )
     c.box_pt(
-        "Lane1_Gen", 54.3, 146.2, 47.5, 13.8,
+        "Lane1_Gen", 46.8, 146.2, 34.4, 13.8,
         fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.55, r_pt=0.8,
-        text="Gen 12.2 GiB", fs=7.0, bold=True, col="#5B21B6", margin_lr_pt=0.6,
+        text="DiT 12.2", fs=6.9, bold=True, col="#5B21B6", margin_lr_pt=0.3,
     )
     c.box_pt(
-        "Lane1_KV_VAE", 102.6, 146.2, 35.5, 13.8,
+        "Lane1_ViTVAE", 82.0, 146.2, 22.0, 13.8,
+        fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.55, r_pt=0.8,
+        text="1.1", fs=6.8, bold=True, col="#92400E", margin_lr_pt=0.3,
+    )
+    c.box_pt(
+        "Lane1_KV_VAE", 104.8, 146.2, 33.3, 13.8,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.68, r_pt=0.8, lp=LP_SHDASH,
-        text="KV+VAE!", fs=7.0, bold=True, col=COL_OURS, margin_lr_pt=0.5,
+        text="KV+VAE!", fs=6.8, bold=True, col=COL_OURS, margin_lr_pt=0.3,
     )
 
     # Mini HoL timeline bar
     c.box_pt(
         "Lane1_DiT_Block", 6.0, 128.0, 85.5, 13.4,
         fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.55, r_pt=0.8,
-        text="DiT (289 ms) Blocks AR", fs=7.0, bold=False, col=COL_TEXT, margin_lr_pt=0.5,
+        text="DiT Step (289 ms)", fs=6.9, bold=False, col=COL_TEXT, margin_lr_pt=0.4,
     )
     c.box_pt(
         "Lane1_AR_Stall", 92.3, 128.0, 45.8, 13.4,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.60, r_pt=0.8,
-        text="AR HoL Stall", fs=7.0, bold=True, col=COL_OURS, margin_lr_pt=0.5,
+        text="AR HoL Stall", fs=6.9, bold=True, col=COL_OURS, margin_lr_pt=0.4,
     )
 
     # Right failure callout
@@ -105,7 +110,7 @@ def build_fig1() -> VisioCanvas:
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.68, r_pt=1.2, lp=LP_SHDASH,
         spans=[
             ("OOM + Severe HoL\n", True, 0),
-            ("38.7 GiB Peak → OOM\n289 ms Step > 101 ms SLO", False, 0),
+            ("38.7+ GiB Res. → OOM\n289 ms Step > 101 ms SLO", False, 0),
         ],
         fs=6.8, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.6,
     )
@@ -117,14 +122,14 @@ def build_fig1() -> VisioCanvas:
     c.box_pt(
         "Lane2_Header", x_l, 109.2, w_all, 11.4,
         fc=BG_HEADER, ec=COL_BORDER, lw=0.58, r_pt=1.0,
-        text="2. Static Disaggregation (Static-Fission / TwoStage-SHM)",
+        text="2. Static Disaggregation (Fixed AR & DiT Pools)",
         fs=7.1, bold=True, col=COL_TEXT, horz_align=0, margin_lr_pt=3.2,
     )
 
     c.box_pt(
         "Lane2_UndPool", 6.0, 81.0, 46.5, 24.5,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=1.0,
-        text="Und Pool\n(Fixed AR)", fs=7.0, bold=True, col="#1E3A8A",
+        text="AR Pool\n(Fixed GPUs)", fs=6.9, bold=True, col="#1E3A8A",
     )
     c.arrow_pt("Lane2_ShipArrow", 53.0, 93.2, 90.0, 93.2, col=COL_AMBER, lw=0.95, lp=LP_SHDASH)
     c.txt_pt(
@@ -138,14 +143,14 @@ def build_fig1() -> VisioCanvas:
     c.box_pt(
         "Lane2_GenPool", 90.5, 81.0, 47.6, 24.5,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.58, r_pt=1.0,
-        text="Gen Pool\n(Fixed DiT)", fs=7.0, bold=True, col="#92400E",
+        text="DiT Pool\n(Fixed GPUs)", fs=6.9, bold=True, col="#92400E",
     )
 
     c.box_pt(
         "Lane2_Note", 6.0, 66.5, 132.1, 11.6,
         fc="#FFFFFF", ec=COL_BORDER_MUTED, lw=0.45, r_pt=0.8,
-        text="4U:4G Skew (Intra) | 1.12 GB/s (X-Node)",
-        fs=6.6, bold=False, col=COL_MUTED, margin_lr_pt=0.5,
+        text="Rigid Split Strands GPUs Under Skew",
+        fs=6.7, bold=False, col=COL_MUTED, margin_lr_pt=0.5,
     )
 
     c.box_pt(
@@ -153,9 +158,9 @@ def build_fig1() -> VisioCanvas:
         fc=BG_AMBER_SOFT, ec=COL_AMBER, lw=0.68, r_pt=1.2, lp=LP_SHDASH,
         spans=[
             ("Rigid Split Bottleneck\n", True, 0),
-            ("OOM DNF Under Skew;\n2.6–2.9 s SHM Stall", False, 0),
+            ("Multi-GiB KV Stalls;\nGPU Stranding on Skew", False, 0),
         ],
-        fs=7.0, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.8,
+        fs=6.9, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.8,
     )
 
     # =========================================================================
@@ -165,54 +170,57 @@ def build_fig1() -> VisioCanvas:
     c.box_pt(
         "Lane3_Header", x_l, 48.2, w_all, 11.4,
         fc=COL_OURS, ec=COL_OURS, lw=0.60, r_pt=1.0,
-        text="3. Crossfade (Ours): Elastic VMM + Dual-Path + Chunk-EDF",
+        text="3. Crossfade (Ours): Elastic Memory, Routing & Preemption",
         fs=7.0, bold=True, col="#FFFFFF", horz_align=0, margin_lr_pt=3.2,
     )
 
-    # Top: Elastic shared physical pool bar
+    # Top: Elastic shared physical pool bar (AR 14.2 GiB vs DiT 12.2 GiB visually proportionate, aligned to x=141.0)
     c.box_pt(
-        "Lane3_Und", 6.0, 29.8, 22.5, 15.2,
+        "Lane3_Und", 6.0, 29.8, 39.0, 15.2,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.55, r_pt=0.8,
-        text="Und", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.4,
+        text="AR 14.2\n(Resident)", fs=6.4, bold=True, col="#1E3A8A",
+        sp_line=-0.96, margin_lr_pt=0.2,
     )
     c.box_pt(
-        "Lane3_Gen", 29.5, 29.8, 34.5, 15.2,
+        "Lane3_Gen", 45.9, 29.8, 33.5, 15.2,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.65, r_pt=0.8, lp=LP_SHDASH,
-        spans=[("Gen (α", True, 0), ("g", True, 2), (")", True, 0)],
-        fs=7.0, col=COL_OURS, margin_lr_pt=0.4,
+        text="DiT 12.2\n(Elastic)", fs=6.4, bold=True, col=COL_OURS,
+        sp_line=-0.96, margin_lr_pt=0.2,
     )
     c.box_pt(
-        "Lane3_KV", 65.0, 29.8, 36.0, 15.2,
+        "Lane3_KV", 80.3, 29.8, 28.5, 15.2,
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.55, r_pt=0.8,
-        text="KV 2 MiB", fs=7.0, bold=True, col=COL_TEAL, margin_lr_pt=0.4,
+        text="KV\n2 MiB", fs=6.4, bold=True, col=COL_TEAL,
+        sp_line=-0.96, margin_lr_pt=0.2,
     )
     c.box_pt(
-        "Lane3_VAE", 102.0, 29.8, 40.5, 15.2,
+        "Lane3_VAE", 109.7, 29.8, 29.5, 15.2,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.55, r_pt=0.8,
-        text="VAE 64 MiB", fs=7.0, bold=True, col="#92400E", margin_lr_pt=0.4,
+        text="VAE\n64 MiB", fs=6.4, bold=True, col="#92400E",
+        sp_line=-0.96, margin_lr_pt=0.2,
     )
 
-    # Bottom: Dual-Path + Layer-Chunk EDF pills
+    # Bottom: Elastic Router + Sub-Step Preemption pills
     c.box_pt(
-        "Lane3_DualPath", 6.0, 5.8, 76.5, 21.0,
+        "Lane3_DualPath", 6.0, 5.8, 66.5, 21.0,
         fc="#FFFFFF", ec=COL_BLUE, lw=0.55, r_pt=1.0,
-        text="Dual-Path Router\n≤128 MiB Eth / Morph", fs=7.0, bold=False, col=COL_TEXT,
+        text="Elastic Router\nShip vs. Local Exec.", fs=6.8, bold=False, col=COL_TEXT,
         sp_line=-1.04, margin_lr_pt=0.4,
     )
     c.box_pt(
-        "Lane3_ChunkEDF", 83.5, 5.8, 59.0, 21.0,
+        "Lane3_ChunkEDF", 73.5, 5.8, 65.7, 21.0,
         fc="#FFFFFF", ec=COL_TEAL, lw=0.55, r_pt=1.0,
-        text="Chunk-EDF (k=3)\n94.1 ms TPOT", fs=7.0, bold=False, col=COL_TEXT,
+        text="Sub-Step Preempt\nk-Layer + Coalesce", fs=6.8, bold=False, col=COL_TEXT,
         sp_line=-1.04, margin_lr_pt=0.4,
     )
 
-    # Right outcome callout
+    # Right outcome callout (exact x=141.0, w=93.8 alignment with Lanes 1-2)
     c.box_pt(
-        "Lane3_Gain", 144.3, 5.8, 90.5, 39.2,
+        "Lane3_Gain", 141.0, 5.8, 93.8, 39.2,
         fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.78, r_pt=1.2,
         spans=[
             ("0 OOM | 100% Surv.\n", True, 0),
-            ("15.5× TTFT | 4.0× RAM\n35/12 GiB | B=1 Exact", False, 0),
+            ("1.33× QPS (0-OOM)\nLossless (B=1 Exact)", False, 0),
         ],
         fs=6.8, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.4,
     )

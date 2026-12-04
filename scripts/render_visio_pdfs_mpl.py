@@ -71,6 +71,18 @@ def _format_spans(spans: list[tuple[str, bool, int]]) -> tuple[str, bool]:
             cmd = r"\mathbf" if is_b else r"\mathrm"
             if (
                 out_parts
+                and len(out_parts[-1]) >= 2
+                and out_parts[-1][-1] == "\u0302"
+                and out_parts[-1][-2].isascii()
+                and out_parts[-1][-2].isalpha()
+                and txt.isascii()
+                and txt.isalnum()
+            ):
+                base = out_parts[-1][-2]
+                out_parts[-1] = out_parts[-1][:-2]
+                out_parts.append(f"$\\hat{{{cmd}{{{base}}}}}_{{{cmd}{{{txt}}}}}$")
+            elif (
+                out_parts
                 and out_parts[-1]
                 and out_parts[-1][-1].isascii()
                 and out_parts[-1][-1].isalpha()

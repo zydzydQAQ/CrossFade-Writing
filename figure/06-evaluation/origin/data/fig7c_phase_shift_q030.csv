@@ -1,0 +1,10 @@
+phase_key,phase_label,policy_key,policy_label,phase_sessions,phase_ooms,phase_survival_pct,phase_is_dnf,phase_turn_slo_pct,phase_session_slo_pct,phase_survivor_dit_p95_s,phase_survivor_active_jct_p95_s,overall_steady_turn_slo_pct,overall_steady_session_slo_pct,overall_all_dit_p95_s,overall_all_active_jct_p95_s
+ar80_dit20,Ph1: AR80:DiT20,crossfade,Crossfade,36,0,100.0,False,92.4,86.1,41.93,97.26,74.1,54.5,58.36,155.86
+ar20_dit80,Ph2: AR20:DiT80,crossfade,Crossfade,36,0,100.0,False,70.1,47.2,58.83,167.37,74.1,54.5,58.36,155.86
+ar50_dit50,Ph3: AR50:DiT50,crossfade,Crossfade,36,0,100.0,False,66.7,41.7,52.27,120.71,74.1,54.5,58.36,155.86
+ar80_dit20,Ph1: AR80:DiT20,prism_tetriserve_whole_turn,Prism+Tetri (WT),36,0,100.0,False,91.4,83.3,50.53,79.66,72.0,55.6,96.66,214.57
+ar20_dit80,Ph2: AR20:DiT80,prism_tetriserve_whole_turn,Prism+Tetri (WT),36,0,100.0,False,69.2,50.0,93.41,211.09,72.0,55.6,96.66,214.57
+ar50_dit50,Ph3: AR50:DiT50,prism_tetriserve_whole_turn,Prism+Tetri (WT),36,0,100.0,False,60.2,38.9,103.95,239.91,72.0,55.6,96.66,214.57
+ar80_dit20,Ph1: AR80:DiT20,static_nccl_fission,Static-Fission,36,0,100.0,False,86.7,77.8,125.93,245.82,55.6,38.4,140.45,336.92
+ar20_dit80,Ph2: AR20:DiT80,static_nccl_fission,Static-Fission,36,0,100.0,False,43.0,25.0,133.05,340.67,55.6,38.4,140.45,336.92
+ar50_dit50,Ph3: AR50:DiT50,static_nccl_fission,Static-Fission,36,2,94.4,True,47.2,22.2,136.57,290.19,55.6,38.4,140.45,336.92

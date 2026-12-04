@@ -1,7 +1,6 @@
 tier_label,tier_key,effective_gbps_per_gpu,source_artifact
-Intra-Half 1-Pair P2P,intra_half_1p,10.58,topo-8gpu-report.json
-Solo Pinned H2D (1 GPU),solo_pinned_h2d,12.32,module2-report.json
-Intra-Half 4-Pair P2P,intra_half_4p,4.92,topo-8gpu-report.json
-4-Way H2D Contended,h2d_4way_contended,3.09,module2-report.json
-Cross-Socket 4-Pair P2P,cross_socket_4p,2.5,topo-8gpu-report.json
-Inter-Node Ethernet,inter_node_eth,1.12,m25-multinode-2x8-report.json
+Intra-Half 1-Pair P2P,intra_1p,10.64,singlehop-crossover-probe.json
+Cross-Socket 1-Pair P2P,xsock_1p,11.37,singlehop-crossover-probe.json
+Intra-Half 4-Pair P2P,intra_4p,5.54,singlehop-crossover-probe.json
+Cross-Socket 4-Pair UPI,xsock_4p,3.1,singlehop-crossover-probe.json
+Inter-Node Ethernet,inter_eth,1.12,m25-multinode-2x8-report.json

@@ -1,70 +1,85 @@
 \section{Motivation: Profiling Cross-Paradigm Bottlenecks}
 \label{sec:motivation}
 
-We profile \texttt{BAGEL-\allowbreak 7B-\allowbreak MoT}, \texttt{InternVL-\allowbreak U}, and stock \texttt{vLLM-\allowbreak Omni}~\cite{vllmomni2026} on eight \texttt{A100-\allowbreak PCIE-\allowbreak 40GB} GPUs ($M = 40\,\mathrm{GB}$, 39.49\,GiB usable, 80 vCPUs, 645\,GiB DRAM, 32.0\,GiB \texttt{/dev/shm}).
-Measurements expose a \emph{colocation--disaggregation impasse}: single-GPU colocation hits a 38.72\,GiB HBM cliff and diffusion HoL blocking, whereas stock \texttt{vLLM-Omni} disaggregation consumes 69.62\,GiB across two GPUs, ships 654\,MiB/turn (1,964\,MiB over 4 turns) with 2.61--2.87\,s/turn (8.28\,s total) stalls, and strands GPUs under skew.
-Table~\ref{tab:workload_mot} summarizes model anchors $T_0$ and \texttt{Interleaved-Bench v2} quadrants; Figure~\ref{fig:mot_memory_fabric} profiles three orthogonal OS bottlenecks.
+We profile \texttt{BAGEL-\allowbreak 7B-\allowbreak MoT}, \texttt{InternVL-\allowbreak U}, and stock \texttt{vLLM-\allowbreak Omni}~\cite{vllmomni2026} on eight \texttt{A100-\allowbreak PCIE-\allowbreak 40GB} GPUs ($M = 40\,\mathrm{GB}$ physical, 39.49\,GiB \texttt{cuMemGetInfo} usable, 80 vCPUs, 645\,GiB DRAM, 32.0\,GiB \texttt{/dev/shm}).
+Measurements separate \emph{cross-generation structural bottlenecks}---tri-lifecycle HBM contention, shifting modality-skew stranding, and sub-second-to-second temporal granularity mismatch---from the \emph{capacity-constrained / PCIe fallback regime} triggered under tight memory quotas or contended fabrics.
+Stock \texttt{vLLM-Omni}'s 2-GPU disaggregated mode consumes 69.62\,GiB across two GPUs (motivating its $8{\times}1$ setup in \S\ref{sec:eval-setup}) and stalls 2.61--2.87\,s/turn shipping 654\,MiB over \texttt{/dev/shm}.
+Table~\ref{tab:workload_mot} lists solo anchors $T_0$ and \texttt{Interleaved-Bench v2} quadrants; Figure~\ref{fig:mot_memory_fabric} quantifies three orthogonal OS tensions.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figure/03-motivation/fig3_mot_memory_fabric.pdf}
-  \caption{Hardware profiling on $8{\times}$\texttt{A100-PCIE-40GB}: (a)~concurrency/multi-turn HBM wall ($M_w + C \cdot S_{\text{kv}}(T)$ without/with CoW + $1024^2$ batch-2 VAE spike vs.\ 39.5\,GiB A100 and 79.2\,GiB A800 lines); (b)~CUDA VMM ioctl amplification (2--128\,MiB, $35.5\times$--$68.3\times$); (c)~3-tier fabric contention (P2P, solo/4-way H2D, cross-socket, 1.12\,GB/s Ethernet) and T0 vs.\ T3 crossover; (d)~granularity chasm ($512^2$ 288 / $1024^2$ 1,149\,ms step vs.\ 10.3 / 41.0\,ms layer vs.\ 101.4\,ms eager / 28.6\,ms CUDA-Graph AR SLO; Step-Preempt 18.4\%, 2-AR 5.3\%, Green Context \texttt{54:54} $1.88\times$ DiT penalty).}
+  \caption{Profiling on $8{\times}$\texttt{A100-PCIE-40GB}: (a)~live PyTorch Allocated HBM ($M_w + C \cdot S_{\text{kv}}(T) + M_{\text{vae}}$; filled = live A100 to OOM, open = post-OOM unit demand) for single-image $b{=}1$ and batch-2 $b{=}2$ $1024^2$ VAE across 35\,GiB quota and 39.49\,GiB A100 walls; (b)~8-point VMM ioctl scaling across $2$--$256\,\mathrm{MiB}$ handles ($36.3\times$ at 64\,MiB) with live \texttt{TriPool-VMM} carve ($3.95\,\mathrm{ms}$) and 500-cycle stability ($0$ post-warmup carves); (c)~single-hop ($\gamma{=}1$) per-link fabric collapse ($11.37{\to}3.10{\to}1.12\,\mathrm{GB/s}$) and placement inversion; (d)~cross-architecture step vs.\ layer/block chasm (\texttt{BAGEL} 28L, \texttt{InternVL-U} 20B, spatial $\text{CV} < 1\%$; \texttt{InternVL-U} $2\times$ AR SLO $= 81.2\,\mathrm{ms}$) and $1024^2$ 128-token 2-AR preemption failure.}
   \label{fig:mot_memory_fabric}
 \end{figure*}
 
 \begin{table*}[t]
   \centering
-  \caption{Model profiles and \texttt{Interleaved-Bench v2} quadrants on \texttt{A100-PCIE-40GB} ($T_0$ and $\kappa_{\text{ar}}=2\times$/$\kappa_{\text{dit}}=3\times$ SLOs, top; dual BurstGPT~\cite{wang2025burstgpt} + GenTD26~\cite{alibaba2026gentd26} arrivals, log-normal think time median 6\,s $[2,25]$\,s, datasets~\cite{yu2024mmvet,ghosh2023geneval,zhang2023magicbrush}, bottom). AR TTFT lists text / 1-img $512^2$ $T_0$; \texttt{InternVL-U} $S_{\text{br}}$ lists single-turn (0.44\,MiB) / cross-node bench (24\,MiB).}
+  \caption{Model profiles (top) and \texttt{Interleaved-Bench v2} quadrants (bottom) on \texttt{A100-PCIE-40GB} ($\kappa_{\text{ar}}=2\times$/$\kappa_{\text{dit}}=3\times$). Arrivals: 65\% BurstGPT~\cite{wang2025burstgpt} + 35\% GenTD26~\cite{alibaba2026gentd26}; DiT mix: 72.2\% $512^2$ / 27.8\% $1024^2$; AR outputs: $[64, 192]$ (Q1/Q3), $[96, 160]$ (Q4) tok; think time median 6\,s $[2,25]$\,s (\texttt{BAGEL}) / 3\,s $[1,8]$\,s (\texttt{InternVL-U}). AR TTFT: text / 1-img $512^2$ $T_0$.}
   \label{tab:workload_mot}
-  \scriptsize
-  \setlength{\tabcolsep}{2.4pt}
+  \footnotesize
+  \setlength{\tabcolsep}{2.2pt}
   \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
     \toprule
     \textbf{Model (CPTG)} & \textbf{$L$} & \textbf{Tot/$S_{\text{exp}}$ (GiB)} & \textbf{State $S_{\text{st}}$ (MiB)} & \textbf{TTFT $T_0$ ($2\times$, s)} & \textbf{TPOT ($2\times$, ms)} & \textbf{DiT $512^2$ ($3\times$, s)} & \textbf{DiT $1024^2$ ($3\times$, s)} \\
     \midrule
-    \texttt{BAGEL-7B} (\texttt{tight\_mot}) & 28 & 27.49 / 12.21 & 4.9--976 ($S_{\text{kv}}$) & 0.13/1.40 (0.25/2.80) & 50.7 (101.4) & 4.97 (14.92) & 19.07 (57.22) \\
-    \texttt{InternVL-U} (\texttt{bridge}) & 20 & 8.16 / 4.25 & 0.44 / 24 ($S_{\text{br}}$) & 0.13/1.02 (0.25/2.04) & 44.0 (88.0) & 2.49 (7.48) & 7.12 (21.37) \\
+    BAGEL-7B (MoT) & 28 & 27.49 / 12.21 & 4.9--976 ($S_{\text{kv}}$) & 0.13/1.40 (0.25/2.80) & 50.7 (101.4) & 4.97 (14.92) & 19.07 (57.22) \\
+    InternVL-U (Bridge) & 20 & 8.16 / 4.25 & 0.44 ($S_{\text{br}}$) & 0.13/1.02 (0.25/2.04) & 44.0 (88.0) & 2.49 (7.48) & 7.12 (21.37) \\
+    \bottomrule
+  \end{tabular*}
+  \smallskip
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrllll@{}}
+    \toprule
+    \textbf{Quadrant} & \textbf{Mix} & \textbf{Datasets} & \textbf{Turn Pattern} & \textbf{Res.} & \textbf{Primary Systems Pressure} \\
     \midrule
-    \textbf{Workload Quadrant} & \textbf{Mix} & \multicolumn{1}{l}{\textbf{Datasets}} & \multicolumn{1}{l}{\textbf{Turn Pattern}} & \multicolumn{1}{l}{\textbf{Res.}} & \multicolumn{3}{l}{\textbf{Primary Systems Pressure}} \\
-    \midrule
-    Q1: Co-Creation & 30\% & \multicolumn{1}{l}{GenEval, MM-Vet, MB} & \multicolumn{1}{l}{4t $\text{AR}\to\text{DiT}\to\text{AR}\to\text{DiT}$} & \multicolumn{1}{l}{$512^2$/$1024^2$} & \multicolumn{3}{l}{Bidirectional AR$\leftrightarrow$DiT handoffs, loopback fidelity, mixed SLOs} \\
-    Q2: Chained Edit & 25\% & \multicolumn{1}{l}{MagicBrush~\cite{zhang2023magicbrush}} & \multicolumn{1}{l}{4t $\text{DiT}\leftrightarrow\text{VAE/ViT}$} & \multicolumn{1}{l}{$512^2$/$1024^2$} & \multicolumn{3}{l}{Cumulative $S_{\text{kv}}$, 3-way CFG $2\times$ duplication, GPU loopback} \\
-    Q3: Multi-Img VQA & 25\% & \multicolumn{1}{l}{MM-Vet~\cite{yu2024mmvet}} & \multicolumn{1}{l}{2--3t $\text{AR}\to\text{AR}$} & \multicolumn{1}{l}{Input img} & \multicolumn{3}{l}{AR TTFT and TPOT deadlines ($D_{\text{ar}}$) under concurrent DiT} \\
-    Q4: Visual-CoT & 20\% & \multicolumn{1}{l}{GenEval~\cite{ghosh2023geneval}, MM-Vet} & \multicolumn{1}{l}{$\text{AR}\langle\text{think}\rangle\to\text{DiT}$ / T2I} & \multicolumn{1}{l}{$512^2$/$1024^2$} & \multicolumn{3}{l}{Transient FLUX VAE spikes ($+3.50$--$7.00\,\mathrm{GiB}$) \& preemption} \\
+    Q1: Co-Creation & 30\% & All 4 (Q2--Q4 datasets) & 4t $\text{AR}\to\text{DiT}\to\text{AR}\to\text{DiT}$ & $512^2$/$1024^2$ & AR$\leftrightarrow$DiT handoffs, loopback, SLOs \\
+    Q2: Chained Edit & 25\% & MagicBrush~\cite{zhang2023magicbrush}, MSE-Bench~\cite{qu2025vincie} & 4t $\text{DiT}\leftrightarrow\text{VAE/ViT}$ & $512^2$/$1024^2$ & Growing $S_{\text{kv}}$, 3-way CFG, loopback \\
+    Q3: Multi-Img VQA & 25\% & MM-Vet~\cite{yu2024mmvet} & 2--3t $\text{AR}\to\text{AR}$ & Input & AR TTFT/TPOT ($D_{\text{ar}}$) under DiT \\
+    Q4: Visual-CoT & 20\% & GenEval~\cite{ghosh2023geneval} & $\text{AR}\langle\text{think}\rangle\to\text{DiT}$ / T2I & $512^2$/$1024^2$ & FLUX VAE ($+3.5$--$7.0\,\mathrm{GiB}$) \& HoL \\
     \bottomrule
   \end{tabular*}
 \end{table*}
 
-\subsection{Memory and State Impedance}
+\subsection{Space: Tri-Lifecycle HBM Conflict and VMM Granularity}
 \label{sec:mot_vmm}
 
-Multi-turn serving obeys the \emph{capacity-headroom continuum} $M_w + C \cdot S_{\text{kv}}(T) + M_{\text{vae}} > M$ (Figure~\ref{fig:mot_memory_fabric}a).
-\texttt{BAGEL-7B-MoT} weights occupy $27.49\,\mathrm{GiB}$ allocated ($27.4\,\mathrm{GiB}$ parameters, Figure~\ref{fig:mot_memory_fabric}a: 14.19\,GiB AR, 12.21\,GiB DiT, 0.81\,GiB ViT, 0.31\,GiB VAE); 4-turn $512^2$ editing expands KV to 976.4\,MiB, and 3-way CFG duplicates 99.7\%--99.9\% of history tokens in \texttt{cfg\_text}, doubling unshared KV to 1.91\,GiB/session.
-A $1024^2$ batch-2 FLUX VAE spike adds $M_{\text{vae}} = +7.00\,\mathrm{GiB}$ for 488\,ms, reaching 38.72\,GiB reserved at $C = 1$ (120--266\,MiB NVML free).
-In a live A100 sweep ($C \in \{1..24\}$), unshared CFG fills HBM at $C = 2$ (39.57\,GiB live NVML; modeled KV+VAE curve crosses 39.5\,GiB at $C = 3$), OOMs during VAE decode at $C = 4$ (KV limit $C = 5$), and breaches an 80\,GB A800 (79.15\,GiB usable) at $C = 24$; CoW sharing doubles live concurrency to $C = 4$ (modeled crossing at $C = 6$) yet still OOMs at $C = 8$, proving deduplication alone cannot handle spikes or oversubscription.
+Multi-turn colocation collides three lifecycles inside HBM ($M_w + C \cdot S_{\text{kv}}(T) + M_{\text{vae}} > M$; Figure~\ref{fig:mot_memory_fabric}(a)): persistent dual experts (\texttt{BAGEL-7B-MoT}: $27.49\,\mathrm{GiB}$ allocated across 14.19 AR, 12.21 DiT, 0.81 ViT, 0.16--0.31\,GiB VAE), growing multi-branch KV state (4-turn $512^2$ editing reaches 976.4\,MiB, and 3-way CFG duplicates 99.7\%--99.9\% of prefix history to 1.91\,GiB unshared), and millisecond FLUX VAE spikes.
+Even single-image $1024^2$ ($b = 1$) VAE decode adds $M_{\text{vae}} = +3.50\,\mathrm{GiB}$ allocated and $+5.97\,\mathrm{GiB}$ PyTorch reserved (33.58\,GiB reserved / 34.58\,GiB NVML before any KV); batch-2 ($b = 2$) reaches $+7.00 / +9.91\,\mathrm{GiB}$ (38.72\,GiB reserved at $C = 1$).
+On live 40\,GB A100, unshared CFG survives only $C \in \{1..3\}$ at $b = 1$ ($C \in \{1,2\}$ at $b = 2$) and hits hard OOM at $C = 4$; copy-on-write (CoW) sharing halves KV to $0.955\,\mathrm{GiB}$/session and doubles concurrency ($C = 6$ at $b = 1$, $C = 4$ at $b = 2$, OOM at $C = 8$).
+Under a 35\,GiB quota (or larger models), even $C = 1$ overflows HBM without evicting dormant experts.
 
-On the feedback path, CPU \texttt{PIL.Image} PNG loopbacks add 68.7--140.7\,ms/turn (172.5\,ms with decode), whereas PyTorch GPU bicubic resizing drifts up to 24 pixel levels from Pillow ($0.0157$ max ViT error).
-Unmapping dormant DiT experts (28 layers $\times$ 444.52\,MiB) reclaims ${\sim}23.7\,\mathrm{GiB}$, yet 2\,MiB VMM allocators~\cite{prabhu2025vattention,yu2026prism} ($83.9\,\mu\mathrm{s}$/remap) spend 191.40\,ms (2,048 ioctls) on a 4\,GiB VAE workspace and 22.25\,ms/layer (Figure~\ref{fig:mot_memory_fabric}b).
-Coarse 64\,MiB super-handles cut 4\,GiB acquisition to 5.39\,ms ($35.5\times$) and layer remaps to 0.66\,ms ($<0.8\%$ padding, $7{\times}64 = 448\,\mathrm{MiB}$); 128\,MiB handles reach 2.80\,ms ($68.3\times$).
+Unmapping dormant DiT experts ($28{\times}444.52\,\mathrm{MiB}$) reclaims 12.15\,GiB, yet uniform 2\,MiB VMM~\cite{prabhu2025vattention,yu2026prism} spends 197.25\,ms (2,048 ioctls) acquiring a 4\,GiB VAE workspace and 22.92\,ms remapping one 512\,MiB layer (Figure~\ref{fig:mot_memory_fabric}(b)).
+Sweeping physical handle size logarithmically across $\{2, 4, 8, 16, 32, 64, 128, 256\}\,\mathrm{MiB}$ confirms $O(1/P_s)$ ioctl scaling: 64\,MiB super-handles cut 4\,GiB acquire to 5.43\,ms ($36.3\times$, 0.665\,ms/layer) and 128\,MiB reaches 2.82\,ms ($69.9\times$).
+An intermediate static 16\,MiB handle still costs 20.90\,ms acquire (41.8\,ms round-trip) while inflating KV internal fragmentation $8\times$.
+Separating 2\,MiB fine KV pages from 64\,MiB super-handles avoids both walls: live \texttt{TriPool-VMM} $64{\to}32{\times}2\,\mathrm{MiB}$ carving takes 3.95\,ms P50, and 500 alternating KV+VAE churn cycles stabilize with zero post-warmup carves ($1.07\times$ steady acquire ratio).
 
-\insightbox{Insight 1}{Crossing the capacity-headroom continuum requires CoW CFG sharing and bit-exact GPU loopback over a dual-tier VMM pool ($P_f = 2\,\mathrm{MiB}$ KV pages, $P_s \in \{16, 64\}\,\mathrm{MiB}$ super-handles).}
+\insightbox{Insight 1}{Reconciling persistent experts, multi-branch CFG KV trees, and millisecond multi-GiB VAE spikes requires CoW KV sharing over a dual-tier VMM pool ($P_f = 2\,\mathrm{MiB}$ fine pages, $P_s \in \{16, 64\}\,\mathrm{MiB}$ super-handles).}
 
-\subsection{Spatial Placement and Fabric Asymmetry}
+\subsection{Topology: State Span, Skew Stranding, and Single-Hop Inversion}
 \label{sec:mot_fabric}
 
-Transition states $S_{\text{st}}$ span four orders of magnitude---from 0.44\,MiB \texttt{InternVL-U} bridges to 1.91\,GiB unshared MoT KV---against 12.21\,GiB weights $S_{\text{exp}}$.
-Fabric tiers $\tau \in \{\text{intra}, \text{xsock}, \text{xnode}\}$ contend sharply (Figure~\ref{fig:mot_memory_fabric}c): raw NCCL P2P drops from 10.58\,GB/s (1-pair) to 4.92 and 2.50\,GB/s/link under 4-pair intra- and cross-socket load, while 1\,GiB ships reach 8.06 and 7.76\,GB/s over PCIe vs.\ 1.12\,GB/s (958.9\,ms/GiB) over Ethernet.
-Four-way H2D on one PCIe root falls from 12.32\,GB/s pinned \texttt{memfd} (8.55\,GB/s staged) to 3.09\,GB/s, and per-worker mirrors duplicate 98.0\,GiB RAM across 8 workers (overflowing 32.0\,GiB \texttt{/dev/shm}).
-As $S_{\text{st}}$ grows across turns, optimal placement inverts: shipping wins at Turn~0 (0.98\,MiB: 0.16 vs.\ 240.56\,ms), whereas pipelined local morphing beats shipping by Turn~3 (1.27\,GiB: 223.87 vs.\ 291.83\,ms).
+Transition states $S_{\text{st}}$ span four orders of magnitude---from 0.44\,MiB \texttt{InternVL-U} bridges and 4.92\,MiB Turn-0 \texttt{BAGEL} KV to 978--1,954\,MiB Turn-3 \texttt{BAGEL} KV---against 12.21\,GiB $S_{\text{exp}}$.
+Under shifting AR:DiT modality skew ($80{:}20 \leftrightarrow 20{:}80$), static disaggregation strands idle pools at 54.2\%--57.4\% streaming multiprocessor (SM) utilization vs.\ 74.7\%--79.1\% on a unified pool (\S\ref{sec:eval-skew}).
+Meanwhile, multi-tier peer fabrics $\tau \in \{\text{intra}, \text{xsock}, \text{xnode}\}$ contend sharply (Figure~\ref{fig:mot_memory_fabric}(c)): live 8-GPU single-hop ($\gamma = 1$) \texttt{DirectNcclMesh} throughput drops $3.7\times$ from 10.64 / 11.37\,GB/s (1-pair intra-/cross-socket) to 5.54\,GB/s (4-pair intra-half) and 3.10\,GB/s/link (4-pair cross-socket UPI), and to 1.12\,GB/s across inter-node Ethernet.
 
-\insightbox{Insight 2}{Neither fixed colocation nor static disaggregation wins across turns, CPTGs, and fabric tiers $\tau$; routing must weigh state shipping against NUMA-shared, PCIe-paced execution.}
+Single-hop placement inverts across state sizes and tiers without any round-trip multiplier.
+Compact states favor shipping across all regimes: 0.44\,MiB \texttt{InternVL-U} bridges and 4.92\,MiB \texttt{BAGEL} Turn-0 KV transfer in 0.32 / 1.93\,ms under 4-pair cross-socket contention (8.4 / 12.6\,ms over Ethernet).
+By Turn~3, shipping 978 / 1,303 / 1,954\,MiB KV takes 331.2 / 441.0 / 661.2\,ms across contended UPI (923.6 / 1,227.7 / 1,837.0\,ms over Ethernet), inverting past pipelined local weight morphing (48.5--194.3\,ms at $1024^2$, \S\ref{sec:design_router}).
 
-\subsection{Temporal Granularity Mismatch and Anti-Phase Blocking}
+\insightbox{Insight 2}{Neither static colocation nor fixed disaggregation survives modality skew and a $4{,}400\times$ state-size span; routing needs online topology-aware choice between state shipping and elastic local execution.}
+
+\subsection{Time: Cross-Architecture Chasm and Preemption Failure}
 \label{sec:mot_preempt}
 
-A $512^2$ \texttt{BAGEL} 3-way CFG step takes 287.8--289.0\,ms (286.1\,ms mean in M4; $1{,}149\,\mathrm{ms}$ at $1024^2$)---$2.85\times$ the 101.4\,ms eager AR SLO ($D_{\text{ar}}$) and $10.1\times$ the 28.62\,ms CUDA-Graph SLO (Figure~\ref{fig:mot_memory_fabric}d)---leaving step-level preemption~\cite{lu2026tetriserve} at 350.1\,ms P99 (18.4\% SLO).
-CUDA~13.0 Green Context SM partitioning on 108-SM A100 (\texttt{92:16}--\texttt{54:54}, $B \in \{1,2,4\}$) is complementary rather than standalone: \texttt{88:20} slows GPU-kernel AR $2.46\times$ ($11.15 \to 27.45\,\mathrm{ms}$, 67.5\,ms eager TPOT), and \texttt{54:54} degrades solo DiT $1.77$--$1.88\times$ without partitioning HBM.
-Under 80--100\,ms deadlines, independent yields across two AR streams collapse to 5.3\% SLO via anti-phase ping-pong unless coalesced into one $[B, d]$ microbatch.
-Yet the $L = 28$ MoT layers run uniformly in 10.3--13.4\,ms at $512^2$ (41.0\,ms at $1024^2$, $\text{CV} = 5.15\%$), exposing deterministic sub-step boundaries.
+A 3-way CFG \texttt{BAGEL} denoising step takes 279.3\,ms at $512^2$ and 1,116.3\,ms at $1024^2$ (287.8 / 1,149\,ms with scheduler prep)---$2.8\times$--$11.0\times$ eager $D_{\text{ar}} = 101.4\,\mathrm{ms}$ and $9.8\times$--$39.0\times$ CUDA-Graph 28.62\,ms (Figure~\ref{fig:mot_memory_fabric}(d)).
+The same chasm holds on decoupled \texttt{InternVL-U} (isolated AR TPOT 40.58\,ms, $2\times = 81.16\,\mathrm{ms}$): its 20-block diffusion step takes 106.1\,ms at $512^2$ ($1.31\times$ SLO) and 405.8\,ms at $1024^2$ ($5.00\times$ SLO).
 
-\insightbox{Insight 3}{Protecting AR SLOs during diffusion requires analytical $k$-layer temporal preemption ($k \in \{1,\dots,L\}$) paired with deadline-coalesced packed AR batching.}
+Three natural scheduling mechanisms fail under concurrent long-AR load (live $1024^2$ \texttt{BAGEL} probe with two staggered 128-token AR streams, $D_{\text{ar}} = 101.4\,\mathrm{ms}$):
+(1)~\emph{Step preemption}~\cite{lu2026tetriserve} breaks either TPOT or TTFT+DiT---1-token step yields stall P95 TPOT at 1,194.2\,ms (1,208.0\,ms TTFT), whereas whole-turn draining recovers TPOT (59.5\,ms P95) at the cost of 1,264.0\,ms TTFT ($5.1\times$ above the 250\,ms text SLO; 422.7\,ms at $512^2$) and an 8.63\,s mid-DiT freeze (7.81\,s at $512^2$, 17.17\,s DiT wall).
+(2)~\emph{Spatial SM partitioning} via CUDA~13.0 Green Context splits across the A100's 108 SMs (\texttt{92:16}--\texttt{54:54}) slows kernel AR $2.46\times$ at \texttt{88:20} ($11.15 \to 27.45\,\mathrm{ms}$) or DiT $1.77$--$1.88\times$ at \texttt{54:54} without partitioning HBM.
+(3)~\emph{Uncoalesced sub-step preemption} ($B = 1$) triggers anti-phase ping-pong (0.0\% TPOT SLO, 142.1\,ms P95, 22.24\,s DiT wall).
+
+Across both architectures, however, per-layer and per-block times are highly uniform: \texttt{BAGEL}'s 28 layers run in 9.99 / 39.92\,ms at $512^2 / 1024^2$ (spatial $\text{CV} = 0.85\% / 0.60\%$), and \texttt{InternVL-U}'s 20 blocks run in 5.31 / 20.27\,ms ($\text{CV} = 0.93\% / 0.55\%$).
+Exploiting these uniform boundaries with deadline-coalesced $B = 2$ batching is the sole arm passing both TTFT (110.6\,ms at $1024^2$, 87.0\,ms at $512^2$) and 100.0\% TPOT SLO (96.6\,ms P95, 100.1\,ms max), finishing DiT faster than whole-turn draining (16.52 vs.\ 17.17\,s; 2.69 vs.\ 8.63\,s max gap) with bit-exact images.
+
+\insightbox{Insight 3}{Cross-architecture sub-step uniformity ($\text{CV} < 1\%$) enables analytical $k$-layer preemption ($k \in \{1,\dots,L\}$) paired with deadline-coalesced packed AR batching.}

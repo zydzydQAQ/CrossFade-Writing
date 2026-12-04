@@ -1,17 +1,17 @@
 regime_key,regime_label,policy_key,policy_label,steady_turn_slo_pct,steady_session_slo_pct,steady_survival_pct,oom_sessions,rejected_sessions,dit_turn_p95_s,peak_nvml_gib
-regime_a_40gb_burst,40 GB q=1.6,morphserve,Crossfade,66.2,33.9,100.0,0,0,188.396,19.33
+regime_a_40gb_burst,40 GB q=1.6,crossfade,Crossfade,66.2,33.9,100.0,0,0,188.396,19.33
 regime_a_40gb_burst,40 GB q=1.6,monolithic_dp,Monolithic-DP,22.8,5.7,100.0,0,0,125.684,17.57
-regime_a_40gb_burst,40 GB q=1.6,prism_tetriserve_coloc,Prism+TetriServe,55.2,24.5,100.0,0,0,162.994,17.89
+regime_a_40gb_burst,40 GB q=1.6,prism_tetriserve_coloc,Prism+Tetri (WT),55.2,24.5,100.0,0,0,162.994,17.89
 regime_a_40gb_burst,40 GB q=1.6,static_nccl_fission,Static-Fission,19.7,1.6,100.0,0,0,162.32,11.33
-regime_b_q050_crossover,12 GiB q=0.5,morphserve,Crossfade,97.5,92.5,100.0,0,0,13.587,10.97
+regime_b_q050_crossover,12 GiB q=0.5,crossfade,Crossfade,97.5,92.5,100.0,0,0,13.587,10.97
 regime_b_q050_crossover,12 GiB q=0.5,monolithic_dp,Monolithic-DP,78.9,76.3,82.5,18,0,3.876,11.76
-regime_b_q050_crossover,12 GiB q=0.5,prism_tetriserve_coloc,Prism+TetriServe,79.3,77.5,82.5,18,0,6.607,11.72
+regime_b_q050_crossover,12 GiB q=0.5,prism_tetriserve_coloc,Prism+Tetri (WT),79.3,77.5,82.5,18,0,6.607,11.72
 regime_b_q050_crossover,12 GiB q=0.5,graceful_admission_coloc,Graceful-Adm,80.6,81.3,82.5,0,18,5.046,10.82
 regime_b_q050_crossover,12 GiB q=0.5,static_nccl_fission,Static-Fission,93.0,80.0,100.0,0,0,13.212,11.11
 regime_b_q050_crossover,12 GiB q=0.5,naive_host_offload,Naive-Offload,91.7,78.8,100.0,0,0,15.201,11.0
-regime_b_memory_capped,12 GiB q=1.2,morphserve,Crossfade,42.2,13.9,100.0,0,0,110.398,11.16
+regime_b_memory_capped,12 GiB q=1.2,crossfade,Crossfade,42.2,13.9,100.0,0,0,110.398,11.16
 regime_b_memory_capped,12 GiB q=1.2,monolithic_dp,Monolithic-DP,41.1,21.5,83.3,36,0,40.331,11.76
-regime_b_memory_capped,12 GiB q=1.2,prism_tetriserve_coloc,Prism+TetriServe,57.3,36.1,83.3,36,0,50.674,11.76
+regime_b_memory_capped,12 GiB q=1.2,prism_tetriserve_coloc,Prism+Tetri (WT),57.3,36.1,83.3,36,0,50.674,11.76
 regime_b_memory_capped,12 GiB q=1.2,graceful_admission_coloc,Graceful-Adm,71.3,58.3,83.3,0,36,8.521,10.95
 regime_b_memory_capped,12 GiB q=1.2,static_nccl_fission,Static-Fission,32.6,6.3,100.0,0,0,67.806,11.21
 regime_b_memory_capped,12 GiB q=1.2,naive_host_offload,Naive-Offload,15.8,2.1,100.0,0,0,102.314,11.05

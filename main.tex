@@ -1,6 +1,8 @@
 % OSDI '27 Submission — Official USENIX Template (usenix2019_v3.sty)
+\PassOptionsToPackage{hyphens}{url}
 \documentclass[letterpaper,twocolumn,10pt]{article}
 \usepackage{usenix2019_v3}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\/\do-\do_\do.\do?\do\=\do\&}
 
 % Standard math, tables, graphics, and captions (zero margin/font/leading overrides)
 \usepackage{amsmath}
@@ -30,8 +32,7 @@
 \title{\Large \bf \sysname{}: Elastic Cross-Paradigm Serving for Unified Multimodal Models}
 
 \author{
-{\rm Anonymous OSDI '27 Submission}\\
-Paper \#XXX
+{\rm Anonymous OSDI '27 Submission}
 }
 
 \maketitle
@@ -46,7 +47,8 @@ Paper \#XXX
 \input{body/07-relatedwork}
 \input{body/08-conclusion}
 
+\clearpage
 \bibliographystyle{plain}
-\bibliography{refs}
+{\sloppy\bibliography{refs}}
 
 \end{document}

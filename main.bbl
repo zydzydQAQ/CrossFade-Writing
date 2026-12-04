@@ -36,6 +36,12 @@ Zhihao Bai, Zhen Zhang, Yibo Zhu, and Xin Jin.
 \newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
   Design and Implementation (OSDI)}, pages 499--514, 2020.
 
+\bibitem{bfl2024flux}
+{Black Forest Labs}.
+\newblock {FLUX}: Open-weight flow-matching image generation models and
+  autoencoder.
+\newblock \url{https://github.com/black-forest-labs/flux}, 2024.
+
 \bibitem{chen2025januspro}
 Xiaokang Chen, Zhiyu Wu, Xingchao Liu, Zizheng Pan, Wen Liu, Zhenda Xie,
   Xingkai Yu, and Chong Ruan.
@@ -69,8 +75,8 @@ Tri Dao.
 Tri Dao, Daniel~Y. Fu, Stefano Ermon, Atri Rudra, and Christopher R{\'e}.
 \newblock {FlashAttention}: Fast and memory-efficient exact attention with
   {IO}-awareness.
-\newblock In {\em Proceedings of the Advances in Neural Information Processing
-  Systems (NeurIPS)}, pages 16344--16359, 2022.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  pages 16344--16359, 2022.
 
 \bibitem{deng2025bagel}
 Chaorui Deng, Deyao Zhu, Kunchang Li, Chenhui Gou, Feng Li, Zeyu Wang, Shu
@@ -108,8 +114,8 @@ Patrick Esser, Sumith Kulal, Andreas Blattmann, Rahim Entezari, Jonas
 Jiarui Fang, Jinzhe Pan, Aoyu Li, Xibo Sun, and Jiannan Wang.
 \newblock {PipeFusion}: Patch-level pipeline parallelism for diffusion
   transformers inference.
-\newblock In {\em Proceedings of the Advances in Neural Information Processing
-  Systems (NeurIPS)}, pages 98434--98455, 2025.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  pages 98434--98455, 2025.
 
 \bibitem{fang2024xdit}
 Jiarui Fang, Jinzhe Pan, Xibo Sun, Aoyu Li, and Jiannan Wang.
@@ -129,8 +135,8 @@ Yao Fu, Leyang Xue, Yeqi Huang, Andrei-Octavian Brabete, Dmitrii Ustiugov,
 Dhruba Ghosh, Hannaneh Hajishirzi, and Ludwig Schmidt.
 \newblock {GenEval}: An object-focused framework for evaluating text-to-image
   alignment.
-\newblock In {\em Proceedings of the Advances in Neural Information Processing
-  Systems (NeurIPS)}, pages 52132--52152, 2023.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  pages 52132--52152, 2023.
 
 \bibitem{gujarati2020clockwork}
 Arpan Gujarati, Reza Karimi, Safya Alzayat, Wei Hao, Antoine Kaufmann, Ymir
@@ -155,6 +161,13 @@ Mingcong Han, Hanze Zhang, Rong Chen, and Haibo Chen.
   inferences.
 \newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
   Design and Implementation (OSDI)}, pages 539--558, 2022.
+
+\bibitem{he2025nondeterminism}
+Horace He and {Thinking Machines Lab}.
+\newblock Defeating nondeterminism in {LLM} inference.
+\newblock Thinking Machines Lab: Connectionism,
+  \url{https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/},
+  2025.
 
 \bibitem{ho2021cfg}
 Jonathan Ho and Tim Salimans.
@@ -189,9 +202,8 @@ Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin, Rohan Sanda, Steven
   Gao, Mark Horowitz, Luke Zettlemoyer, Olivia Hsu, Jure Leskovec, Baris
   Kasikci, and Stephanie Wang.
 \newblock {M*}: A modular, extensible, serving system for multimodal models.
-\newblock In {\em Proceedings of the Advances in Neural Information Processing
-  Systems (NeurIPS)}, 2026.
-\newblock arXiv:2606.12688.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  2026.
 
 \bibitem{jiang2026flashps}
 Xiaoxiao Jiang, Suyi Li, Lingyun Yang, Tianyu Feng, Zhipeng Di, Weiyi Lu,
@@ -302,8 +314,8 @@ Han Meng, Danny~Willow Liu, and Dong Li.
 \bibitem{minderer2023owlv2}
 Matthias Minderer, Alexey Gritsenko, and Neil Houlsby.
 \newblock Scaling open-vocabulary object detection.
-\newblock In {\em Proceedings of the Advances in Neural Information Processing
-  Systems (NeurIPS)}, pages 72983--73007, 2023.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  pages 72983--73007, 2023.
 
 \bibitem{papaioannou2026rps}
 Konstantinos Papaioannou and Thaleia~Dimitra Doudali.
@@ -350,6 +362,12 @@ Ruoyu Qin, Zheming Li, Weiran He, Jialei Cui, Feng Ren, Mingxing Zhang, Yongwei
   {KVCache}-centric architecture for serving {LLM} chatbot.
 \newblock In {\em Proceedings of the USENIX Conference on File and Storage
   Technologies (FAST)}, pages 155--170, 2025.
+
+\bibitem{qu2025vincie}
+Leigang Qu, Feng Cheng, Ziyan Yang, Qi~Zhao, Shanchuan Lin, Yichun Shi, Yicong
+  Li, Wenjie Wang, Tat-Seng Chua, and Lu~Jiang.
+\newblock {VINCIE}: Unlocking in-context image editing from video.
+\newblock arXiv preprint arXiv:2506.10941, 2025.
 
 \bibitem{radford2021clip}
 Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
@@ -488,6 +506,20 @@ Yechen Xu, Yifei Wang, Nathanael Ren, Yiran Chen, and Danyang Zhuo.
 \newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
   Design and Implementation (OSDI)}, pages 2085--2101, 2026.
 
+\bibitem{yang2025qwen3}
+An~Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo~Zheng, Bowen
+  Yu, Chang Gao, Chengen Huang, Chenxu Lv, Chujie Zheng, Dayiheng Liu, Fan
+  Zhou, Fei Huang, Feng Hu, Hao Ge, Haoran Wei, Huan Lin, Jialong Tang, Jian
+  Yang, Jianhong Tu, Jianwei Zhang, Jianxin Yang, Jiaxi Yang, Jing Zhou,
+  Jingren Zhou, Junyang Lin, Kai Dang, Keqin Bao, Kexin Yang, Le~Yu, Lianghao
+  Deng, Mei Li, Mingfeng Xue, Mingze Li, Pei Zhang, Peng Wang, Qin Zhu, Rui
+  Men, Ruize Gao, Shixuan Liu, Shuang Luo, Tianhao Li, Tianyi Tang, Wenbiao
+  Yin, Xingzhang Ren, Xinyu Wang, Xinyu Zhang, Xuancheng Ren, Yang Fan, Yang
+  Su, Yichang Zhang, Yinger Zhang, Yu~Wan, Yuqiong Liu, Zekun Wang, Zeyu Cui,
+  Zhenru Zhang, Zhipeng Zhou, and Zihan Qiu.
+\newblock {Qwen3} technical report.
+\newblock arXiv preprint arXiv:2505.09388, 2025.
+
 \bibitem{yang2026diflow}
 Lingyun Yang, Suyi Li, Tianyu Feng, Xiaoxiao Jiang, Zhipeng Di, Weiyi Lu, Kan
   Liu, Yinghao Yu, Tao Lan, Guodong Yang, Lin Qu, Liping Zhang, and Wei Wang.
@@ -515,7 +547,7 @@ Zihao Ye, Lequn Chen, Ruihang Lai, Wuwei Lin, Yineng Zhang, Stephanie Wang,
 \newblock {FlashInfer}: Efficient and customizable attention engine for {LLM}
   inference serving.
 \newblock In {\em Proceedings of the Conference on Machine Learning and Systems
-  (MLSys)}, volume~7, 2025.
+  (MLSys)}, volume~7, pages 1--15, 2025.
 
 \bibitem{vllmomni2026}
 Peiqi Yin, Jiangyun Zhu, Han Gao, Chenguang Zheng, Yongxiang Huang, Taichang
@@ -538,8 +570,7 @@ Jinxin Yu, Xueqing Chen, Yudong Pan, Lian Liu, Shengwen Liang, Huawei Li,
 \newblock {CacheEdit}: Efficient multi-round image editing via adaptive
   token-wise reuse.
 \newblock In {\em Proceedings of the International Conference on Machine
-  Learning (ICML)}, volume 306 of {\em Proceedings of Machine Learning Research
-  (PMLR)}, 2026.
+  Learning (ICML)}, 2026.
 
 \bibitem{yu2026prism}
 Shan Yu, Yifan Qiao, Mingyuan Ma, Yangmin Li, Shuo Yang, Xinyuan Tong, Yang
@@ -569,8 +600,8 @@ Hong Zhang, Yupeng Tang, Anurag Khandelwal, and Ion Stoica.
 Kai Zhang, Lingbo Mo, Wenhu Chen, Huan Sun, and Yu~Su.
 \newblock {MagicBrush}: A manually annotated dataset for instruction-guided
   image editing.
-\newblock In {\em Proceedings of the Advances in Neural Information Processing
-  Systems (NeurIPS)}, pages 31428--31449, 2023.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  pages 31428--31449, 2023.
 
 \bibitem{zhang2026horizonserve}
 Yuning Zhang and Dong Yuan.
@@ -584,8 +615,8 @@ Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody~Hao
   Yu, Shiyi Cao, Christos Kozyrakis, Ion Stoica, Joseph~E. Gonzalez, Clark
   Barrett, and Ying Sheng.
 \newblock {SGLang}: Efficient execution of structured language model programs.
-\newblock In {\em Proceedings of the Advances in Neural Information Processing
-  Systems (NeurIPS)}, pages 62557--62583, 2024.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  pages 62557--62583, 2024.
 
 \bibitem{zhong2024distserve}
 Yinmin Zhong, Shengyu Liu, Junda Chen, Jianbo Hu, Yibo Zhu, Xuanzhe Liu, Xin
@@ -601,6 +632,6 @@ Chunting Zhou, Lili Yu, Arun Babu, Kushal Tirumala, Michihiro Yasunaga, Leonid
 \newblock {Transfusion}: Predict the next token and diffuse images with one
   multi-modal model.
 \newblock In {\em Proceedings of the International Conference on Learning
-  Representations (ICLR)}, 2025.
+  Representations (ICLR)}, pages 77667--77693, 2025.
 
 \end{thebibliography}

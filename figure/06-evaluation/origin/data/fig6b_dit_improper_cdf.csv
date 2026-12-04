@@ -1,17 +1,17 @@
 policy_key,policy_label,dit_turn_latency_s,cdf_pct,dit_turn_survival_pct
-morphserve,Crossfade,12.277,5.0,100.0
-morphserve,Crossfade,46.888,10.0,100.0
-morphserve,Crossfade,76.773,20.0,100.0
-morphserve,Crossfade,121.796,30.0,100.0
-morphserve,Crossfade,145.613,40.0,100.0
-morphserve,Crossfade,174.482,50.0,100.0
-morphserve,Crossfade,199.789,60.0,100.0
-morphserve,Crossfade,213.924,70.0,100.0
-morphserve,Crossfade,231.143,80.0,100.0
-morphserve,Crossfade,251.756,85.0,100.0
-morphserve,Crossfade,286.16,90.0,100.0
-morphserve,Crossfade,385.197,95.0,100.0
-morphserve,Crossfade,533.803,99.0,100.0
+crossfade,Crossfade,12.277,5.0,100.0
+crossfade,Crossfade,46.888,10.0,100.0
+crossfade,Crossfade,76.773,20.0,100.0
+crossfade,Crossfade,121.796,30.0,100.0
+crossfade,Crossfade,145.613,40.0,100.0
+crossfade,Crossfade,174.482,50.0,100.0
+crossfade,Crossfade,199.789,60.0,100.0
+crossfade,Crossfade,213.924,70.0,100.0
+crossfade,Crossfade,231.143,80.0,100.0
+crossfade,Crossfade,251.756,85.0,100.0
+crossfade,Crossfade,286.16,90.0,100.0
+crossfade,Crossfade,385.197,95.0,100.0
+crossfade,Crossfade,533.803,99.0,100.0
 monolithic_dp,Monolithic-DP,14.916,5.0,48.5
 monolithic_dp,Monolithic-DP,26.965,10.0,48.5
 monolithic_dp,Monolithic-DP,85.243,20.0,48.5
@@ -30,19 +30,44 @@ monolithic_kv_swap,Mono-KVSwap,271.171,85.0,100.0
 monolithic_kv_swap,Mono-KVSwap,295.12,90.0,100.0
 monolithic_kv_swap,Mono-KVSwap,340.187,95.0,100.0
 monolithic_kv_swap,Mono-KVSwap,427.904,99.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,32.781,5.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,82.693,10.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,126.33,20.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,159.961,30.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,176.722,40.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,198.531,50.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,229.078,60.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,251.733,70.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,275.927,80.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,291.488,85.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,308.784,90.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,334.968,95.0,100.0
-prism_tetriserve_coloc,Prism+TetriServe,431.157,99.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),32.781,5.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),82.693,10.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),126.33,20.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),159.961,30.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),176.722,40.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),198.531,50.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),229.078,60.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),251.733,70.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),275.927,80.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),291.488,85.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),308.784,90.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),334.968,95.0,100.0
+prism_tetriserve_coloc,Prism+Tetri (1-tok),431.157,99.0,100.0
+prism_tetriserve_whole_turn,Prism+Tetri (WT),36.418,5.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),76.845,10.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),135.707,20.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),171.85,30.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),199.115,40.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),221.509,50.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),256.318,60.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),285.652,70.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),319.337,80.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),339.407,85.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),369.67,90.0,97.3
+prism_tetriserve_whole_turn,Prism+Tetri (WT),392.312,95.0,97.3
+prism_tetriserve_cow,Prism+Tetri+CoW,44.264,5.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,92.082,10.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,133.735,20.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,168.477,30.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,188.096,40.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,204.989,50.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,230.619,60.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,248.804,70.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,282.914,80.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,367.845,85.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,427.448,90.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,517.1,95.0,100.0
+prism_tetriserve_cow,Prism+Tetri+CoW,573.878,99.0,100.0
 static_nccl_fission,Static-Fission,80.421,5.0,69.6
 static_nccl_fission,Static-Fission,102.153,10.0,69.6
 static_nccl_fission,Static-Fission,177.207,20.0,69.6
@@ -50,6 +75,19 @@ static_nccl_fission,Static-Fission,217.717,30.0,69.6
 static_nccl_fission,Static-Fission,277.959,40.0,69.6
 static_nccl_fission,Static-Fission,337.222,50.0,69.6
 static_nccl_fission,Static-Fission,394.044,60.0,69.6
+static_nccl_fission_kvswap,Static-Fis.+Swap,57.722,5.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,85.968,10.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,132.515,20.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,179.637,30.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,213.268,40.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,277.257,50.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,314.553,60.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,366.07,70.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,400.819,80.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,418.912,85.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,436.555,90.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,466.044,95.0,99.7
+static_nccl_fission_kvswap,Static-Fis.+Swap,566.603,99.0,99.7
 vanilla_vllm_omni,vLLM-Omni,19.893,5.0,75.8
 vanilla_vllm_omni,vLLM-Omni,53.129,10.0,75.8
 vanilla_vllm_omni,vLLM-Omni,78.268,20.0,75.8

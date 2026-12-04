@@ -115,7 +115,7 @@ def build_fig4() -> VisioCanvas:
         "Ctrl_M1_Alpha", 236.5, 132.0, 71.0, 25.0,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.50, r_pt=1.0,
         spans=[
-            ("Pool Cap & Target\nα", False, 0), ("g", False, 2), (" in [0, 1]", False, 0),
+            ("Pool Cap & Target\n0 ≤ α", False, 0), ("g", False, 2), (" ≤ 1", False, 0),
         ],
         fs=7.0, col=COL_TEXT, margin_lr_pt=0.4,
     )
@@ -136,8 +136,8 @@ def build_fig4() -> VisioCanvas:
         "Ctrl_M4_Chunk", 382.5, 132.0, 54.0, 25.0,
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.50, r_pt=1.0,
         spans=[
-            ("Quantum k\n(t", False, 0), ("lay", False, 2),
-            (", t", False, 0), ("ar", False, 2),
+            ("Quantum k\n(t\u0302", False, 0), ("lay", False, 2),
+            (", t\u0302", False, 0), ("ar", False, 2),
             (", t", False, 0), ("grd", False, 2), (")", False, 0),
         ],
         fs=7.0, col=COL_TEXT, margin_lr_pt=0.4,
@@ -161,7 +161,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "C_ABI_Bar", 3.0, 105.6, 498.0, 12.0,
         fc=BG_AMBER_SOFT, ec=COL_AMBER, lw=0.72, r_pt=1.2, lp=LP_SHDASH,
-        text="Pure C ABI (c_api.h 292 LOC, 119 sym.; Bridge 1.7k LOC) + dlopen(libcuda.so.1) | Zero-nvcc, Zero-GIL Bridge",
+        text="Pure C ABI (c_api.h 292 LOC, 121 sym.; Bridge 1.7k LOC) + dlopen(libcuda.so.1) | Zero-nvcc, Zero-GIL Bridge",
         fs=7.0, bold=True, col="#92400E",
     )
 
@@ -209,7 +209,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Exec_M2_Mirror", 139.0, 42.2, 106.5, 13.4,
         fc="#FFFFFF", ec=COL_BLUE, lw=0.48, r_pt=0.9,
-        text="NUMA memfd (24.5 GiB, 4×)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
+        text="Lazy memfd (0.15/24.5 GiB)", fs=6.8, col=COL_TEXT, margin_lr_pt=0.4,
     )
 
     # Col 3: M3 CPTG & CoW Kernels (Python)
@@ -254,19 +254,19 @@ def build_fig4() -> VisioCanvas:
     c.arrow_pt("Arrow_Exec_M3M4", 382.2, 63.2, 388.3, 63.2, col=COL_OURS, lw=0.80, head_l_pt=2.5, head_w_pt=2.0)
 
     # =========================================================================
-    # 5. HARDWARE POOL STRIP (y: 16.4 .. 31.6, h = 15.2 pt)
+    # 5. HARDWARE POOL STRIP (y: 15.8 .. 30.2, h = 14.4 pt)
     # =========================================================================
     c.box_pt(
-        "HW_GPU_Strip", 3.0, 16.4, 330.0, 15.2,
+        "HW_GPU_Strip", 3.0, 15.8, 328.0, 14.4,
         fc=BG_HEADER, ec=COL_BORDER, lw=0.60, r_pt=1.2,
-        text="Multi-Node GPU Fleet (8–16× A100-40GB)  |  1 GiB Ship 8.06 GB/s (10.58 P2P), Eth 1.12 GB/s",
-        fs=7.0, bold=True, col=COL_TEXT,
+        text="Multi-Node GPU Fleet (8–16× A100-40GB) | 1 GiB Ship 8.06 GB/s, Eth 1.12 GB/s",
+        fs=6.9, bold=True, col=COL_TEXT,
     )
     c.box_pt(
-        "HW_RAM_Strip", 338.0, 16.4, 163.0, 15.2,
+        "HW_RAM_Strip", 336.0, 15.8, 165.0, 14.4,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.60, r_pt=1.2,
-        text="NUMA-Pinned Host memfd (24.5 GiB/node)",
-        fs=7.0, bold=True, col="#92400E",
+        text="NUMA Host memfd (Lazy: 0.15 / 24.5 GiB)",
+        fs=6.8, bold=True, col="#92400E",
     )
 
     # =========================================================================
@@ -277,21 +277,21 @@ def build_fig4() -> VisioCanvas:
     c.badge_pt("Badge1", "1", 39.5, 186.0, COL_OURS, r_pt=3.8, fs=7.0)
     c.txt_pt("Lbl1", 53.0, 186.0, "Submit Session", fs=7.0, col=COL_TEXT, ha="left", box_w_pt=58.0, box_h_pt=8.4)
 
-    # (2) Route / Ship Command: M2 Control -> ABI -> M2 Exec
-    c.arrow_pt("Flow2_CtrlTop", 155.0, 125.0, 155.0, 117.6, col=COL_BLUE, lw=0.88, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
-    c.arrow_pt("Flow2_CtrlBot", 155.0, 105.6, 155.0, 95.6, col=COL_BLUE, lw=0.88, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
-    c.badge_pt("Badge2", "2", 145.5, 121.3, COL_BLUE, r_pt=3.7, fs=7.0)
-    c.txt_pt("Lbl2", 160.5, 121.3, "Path A/B Plan", fs=7.0, col="#1E3A8A", ha="left", box_w_pt=54.0, box_h_pt=8.4)
+    # (2) Route / Ship Command: M2 Control -> ABI -> M2 Exec (x = 168.0, completely clear of Lbl3!)
+    c.arrow_pt("Flow2_CtrlTop", 168.0, 125.0, 168.0, 117.6, col=COL_BLUE, lw=0.88, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("Flow2_CtrlBot", 168.0, 105.6, 168.0, 95.6, col=COL_BLUE, lw=0.88, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
+    c.badge_pt("Badge2", "2", 158.5, 121.3, COL_BLUE, r_pt=3.7, fs=7.0)
+    c.txt_pt("Lbl2", 173.5, 121.3, "Path A/B Plan", fs=7.0, col="#1E3A8A", ha="left", box_w_pt=54.0, box_h_pt=8.4)
 
-    # (3) Morph / VMM Map Command: M1 Control -> ABI -> M1 Exec
+    # (3) Morph / VMM Map Command: M1 Control -> ABI -> M1 Exec (x = 34.0, zero overlap with Flow2!)
     c.arrow_pt("Flow3_Top", 272.0, 125.0, 272.0, 117.6, col=COL_OURS, lw=0.88, lp=LP_SOLID, head_l_pt=2.6, head_w_pt=2.1)
-    c.arrow_pt("Flow3_Bot", 82.0, 105.6, 82.0, 95.6, col=COL_OURS, lw=0.88, lp=LP_SOLID, head_l_pt=2.6, head_w_pt=2.1)
-    c.badge_pt("Badge3", "3", 72.5, 100.6, COL_OURS, r_pt=3.6, fs=6.8)
-    c.txt_pt("Lbl3", 87.5, 100.6, "VMM Map / Paced H2D", fs=6.8, col="#991B1B", ha="left", box_w_pt=78.0, box_h_pt=8.0)
+    c.arrow_pt("Flow3_Bot", 34.0, 105.6, 34.0, 95.6, col=COL_OURS, lw=0.88, lp=LP_SOLID, head_l_pt=2.6, head_w_pt=2.1)
+    c.badge_pt("Badge3", "3", 24.5, 100.6, COL_OURS, r_pt=3.6, fs=6.8)
+    c.txt_pt("Lbl3", 39.5, 100.6, "VMM Map / Paced H2D", fs=6.8, col="#991B1B", ha="left", box_w_pt=78.0, box_h_pt=8.0)
 
     # (4) Preempt Quantum & EDF Schedule: M4 Control -> ABI -> M4 Exec
-    c.arrow_pt("Flow4_Top", 425.0, 125.0, 425.0, 117.6, col=COL_TEAL, lw=0.88, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
-    c.arrow_pt("Flow4_Bot", 425.0, 105.6, 425.0, 95.6, col=COL_TEAL, lw=0.88, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("Flow4_Top", 425.0, 125.0, 425.0, 117.6, col=COL_TEAL, lw=0.88, lp=LP_SOLID, head_l_pt=2.6, head_w_pt=2.1)
+    c.arrow_pt("Flow4_Bot", 425.0, 105.6, 425.0, 95.6, col=COL_TEAL, lw=0.88, lp=LP_SOLID, head_l_pt=2.6, head_w_pt=2.1)
     c.badge_pt("Badge4", "4", 415.5, 100.6, COL_TEAL, r_pt=3.6, fs=6.8)
     c.txt_pt("Lbl4", 430.5, 100.6, "EDF Yield / k", fs=6.8, col=COL_TEAL, ha="left", box_w_pt=58.0, box_h_pt=8.0)
 
@@ -301,29 +301,45 @@ def build_fig4() -> VisioCanvas:
     c.badge_pt("Badge5", "5", 308.5, 121.3, COL_MUTED, r_pt=3.7, fs=7.0)
     c.txt_pt("Lbl5", 323.5, 121.3, "EMA / HBM Telemetry", fs=7.0, col=COL_MUTED, ha="left", box_w_pt=80.0, box_h_pt=8.4)
 
-    # (6) Hardware Execution & Output Return
-    c.arrow_pt("Flow6_HW_GPU", 165.0, 36.8, 165.0, 31.6, col=COL_OURS, lw=0.85, head_l_pt=2.5, head_w_pt=2.0, bidir=True)
-    c.arrow_pt("Flow6_HW_RAM", 418.0, 31.6, 418.0, 36.8, col=COL_AMBER, lw=0.85, head_l_pt=2.5, head_w_pt=2.0)
+    # (6) Hardware Execution & Output Return (memfd routes cleanly into P2: Peer & Mirror!)
+    c.arrow_pt("Flow6_HW_GPU", 72.0, 36.8, 72.0, 30.2, col=COL_OURS, lw=0.85, head_l_pt=2.5, head_w_pt=2.0, bidir=True)
+    c.arrow_pt("Flow6_HW_NCCL", 172.0, 36.8, 172.0, 30.2, col=COL_OURS, lw=0.85, head_l_pt=2.5, head_w_pt=2.0, bidir=True)
+    c.polyline_arrow_pt(
+        "Flow6_HW_RAM",
+        [(418.0, 30.2), (418.0, 33.5), (222.0, 33.5), (222.0, 36.8)],
+        col=COL_AMBER, lw=0.88, head_l_pt=2.5, head_w_pt=2.0,
+    )
     c.arrow_pt("Flow6_Return", 458.0, 181.6, 458.0, 190.4, col=COL_TEAL, lw=0.95, head_l_pt=2.8, head_w_pt=2.3)
     c.badge_pt("Badge6", "6", 448.5, 186.0, COL_TEAL, r_pt=3.8, fs=7.0)
-    c.txt_pt("Lbl6", 392.0, 186.0, "AR Tokens & Image", fs=7.0, col=COL_TEAL, ha="right", box_w_pt=74.0, box_h_pt=8.4)
+    c.txt_pt("Lbl6", 441.5, 186.0, "AR Tokens & Image", fs=7.0, col=COL_TEAL, ha="right", box_w_pt=74.0, box_h_pt=8.4)
 
     # =========================================================================
-    # 7. BOTTOM LEGEND BAR (y: 2.0 .. 13.4, h = 11.4 pt)
+    # 7. BOTTOM LEGEND BAR (y: 1.8 .. 13.0, h = 11.2 pt) — ALL arrow/badge colors
     # =========================================================================
-    c.box_pt("Legend_Bar", 3.0, 2.0, 498.0, 11.4, fc=BG_BAR, ec=COL_BORDER_MUTED, lw=0.50, r_pt=1.2)
-    ly = 7.7
-    c.arrow_pt("Leg_Data_Arr", 14.0, ly, 30.0, ly, col=COL_OURS, lw=0.90, lp=LP_SOLID, head_l_pt=2.6, head_w_pt=2.1)
-    c.txt_pt("Leg_Data_Txt", 34.0, ly, "Critical Data / VMM Path", fs=7.0, ha="left", box_w_pt=90.0, box_h_pt=8.4)
+    c.box_pt("Legend_Bar", 3.0, 1.8, 498.0, 11.2, fc=BG_BAR, ec=COL_BORDER_MUTED, lw=0.50, r_pt=1.2)
+    ly = 7.4
+    c.arrow_pt("Leg_Data_Arr", 7.0, ly, 19.5, ly, col=COL_OURS, lw=0.90, lp=LP_SOLID, head_l_pt=2.4, head_w_pt=2.0)
+    c.txt_pt("Leg_Data_Txt", 22.0, ly, "Data / VMM", fs=6.4, ha="left", box_w_pt=44.0, box_h_pt=8.0)
 
-    c.arrow_pt("Leg_Ctrl_Arr", 134.0, ly, 150.0, ly, col=COL_BLUE, lw=0.90, lp=LP_SHDASH, head_l_pt=2.6, head_w_pt=2.1)
-    c.txt_pt("Leg_Ctrl_Txt", 154.0, ly, "Control / C ABI Dispatch", fs=7.0, ha="left", box_w_pt=92.0, box_h_pt=8.4)
+    c.arrow_pt("Leg_Ctrl_Arr", 70.0, ly, 82.5, ly, col=COL_BLUE, lw=0.90, lp=LP_SHDASH, head_l_pt=2.4, head_w_pt=2.0)
+    c.txt_pt("Leg_Ctrl_Txt", 85.0, ly, "Control / ABI", fs=6.4, ha="left", box_w_pt=48.0, box_h_pt=8.0)
 
-    c.arrow_pt("Leg_Tel_Arr", 256.0, ly, 272.0, ly, col=COL_MUTED, lw=0.90, lp=LP_DOT, head_l_pt=2.6, head_w_pt=2.1)
-    c.txt_pt("Leg_Tel_Txt", 276.0, ly, "EMA & HBM Telemetry", fs=7.0, ha="left", box_w_pt=86.0, box_h_pt=8.4)
+    c.arrow_pt("Leg_Pre_Arr", 137.0, ly, 149.5, ly, col=COL_TEAL, lw=0.90, lp=LP_SOLID, head_l_pt=2.4, head_w_pt=2.0)
+    c.txt_pt("Leg_Pre_Txt", 152.0, ly, "Preempt / Out", fs=6.4, ha="left", box_w_pt=52.0, box_h_pt=8.0)
 
-    c.badge_pt("Leg_Badge", "1", 374.0, ly, COL_OURS, r_pt=3.7, fs=7.0)
-    c.txt_pt("Leg_Badge_Txt", 381.0, ly, "End-to-End Request Lifecycle (1–6)", fs=7.0, ha="left", box_w_pt=116.0, box_h_pt=8.4)
+    c.arrow_pt("Leg_Mem_Arr", 208.0, ly, 220.5, ly, col=COL_AMBER, lw=0.90, lp=LP_SOLID, head_l_pt=2.4, head_w_pt=2.0)
+    c.txt_pt("Leg_Mem_Txt", 223.0, ly, "memfd H2D", fs=6.4, ha="left", box_w_pt=45.0, box_h_pt=8.0)
+
+    c.arrow_pt("Leg_Tel_Arr", 272.0, ly, 284.5, ly, col=COL_MUTED, lw=0.90, lp=LP_DOT, head_l_pt=2.4, head_w_pt=2.0)
+    c.txt_pt("Leg_Tel_Txt", 287.0, ly, "Telemetry", fs=6.4, ha="left", box_w_pt=40.0, box_h_pt=8.0)
+
+    c.badge_pt("Leg_Badge1", "1", 336.0, ly, COL_OURS, r_pt=3.0, fs=6.0)
+    c.badge_pt("Leg_Badge2", "2", 343.2, ly, COL_BLUE, r_pt=3.0, fs=6.0)
+    c.badge_pt("Leg_Badge3", "3", 350.4, ly, COL_OURS, r_pt=3.0, fs=6.0)
+    c.badge_pt("Leg_Badge4", "4", 357.6, ly, COL_TEAL, r_pt=3.0, fs=6.0)
+    c.badge_pt("Leg_Badge5", "5", 364.8, ly, COL_MUTED, r_pt=3.0, fs=6.0)
+    c.badge_pt("Leg_Badge6", "6", 372.0, ly, COL_TEAL, r_pt=3.0, fs=6.0)
+    c.txt_pt("Leg_Badge_Txt", 378.0, ly, "Lifecycle Steps (1–6)", fs=6.4, ha="left", box_w_pt=118.0, box_h_pt=8.0)
     return c
 
 

@@ -1,6 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Interleaved unified multimodal serving faces a static paradigm-binding dilemma across memory, cluster fabric, and execution granularity.
-\sysname{} resolves this dilemma via three elastic OS pillars over CPTGs: an elastic memory/lossless state plane (\texttt{TriPool-VMM}, CoW CFG sharing, GPU loopback), topology-aware routing with NUMA-shared H2D pacing, and analytical $k$-layer EDF preemption with coalesced AR batching.
-On live 8- and 16-GPU A100 clusters across \texttt{BAGEL-7B-MoT} and \texttt{InternVL-U} (40\,GB and 35/12\,GiB quotas), \sysname{} sustains zero OOMs and zero rejections without approximation, lifting sustainable throughput, tight-quota survival, multi-node scaling ($99\%$ to 16 GPUs), and AR tail latency while preserving $B = 1$ bit-exactness and optional $B > 1$ batch-invariant decode.
+Unified multimodal serving faces a static paradigm-binding dilemma across memory, fabric, and time.
+\sysname{} resolves it via three CPTG pillars: \texttt{TriPool-VMM} with CoW CFG and GPU loopback, topology-aware routing with lazy, paced morphing, and analytical $k$-layer EDF preemption with coalesced AR batching.
+On live 8- and 16-GPU A100 clusters (\texttt{BAGEL-7B-MoT}, \texttt{InternVL-U}; 40\,GB and 35/12\,GiB), \sysname{} sustains 100\% survival and zero OOMs losslessly across every sweep, lifting sustainable QPS $1.33\times$ over sweep-wide zero-OOM baselines and near-saturation Session SLO $1.35{\times}$--$1.50\times$ over whole-turn preemption ($5.25\times$ vs.\ \texttt{vLLM-Omni}) without $2.50{\times}$--$3.56\times$ DiT starvation.
+It further scales overloaded 16-GPU Turn Goodput $1.98\times$ and cuts P95 AR TTFT up to $15.5\times$ while preserving $B{=}1$ bit-exactness and optional $B{>}1$ batch-invariant decode.

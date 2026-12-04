@@ -1,0 +1,5 @@
+mode_key,mode_label,host_shmem_gib,ratio_vs_numa_shared_x,is_dnf,source_artifact
+lazy_40gb,Lazy (40 GB),0.15,0.01,False,wave_c1/full_crossfade/seed_*/report.json
+numa_shared_morph,Morphing (35 GiB),24.65,1.0,False,bagel_40gb_q110_wave2/m23-ablations-q110-merged.json
+no_m2_pacer_numa,−NUMA/Pacer,98.15,3.98,False,bagel_40gb_q110_wave2/m23-ablations-q110-merged.json
+naive_host_offload,Naive-Offload,182.16,7.39,True,bagel_40gb_q110_wave2/m23-ablations-q110-merged.json

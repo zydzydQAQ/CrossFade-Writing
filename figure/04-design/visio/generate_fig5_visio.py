@@ -123,7 +123,7 @@ def build_fig5() -> VisioCanvas:
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.60, r_pt=1.2,
         spans=[
             ("Host Pinned KV\n", True, 0),
-            ("40G: 1.0/0.99\nQuota: 0.85/0.65\nWM Swap", False, 0),
+            ("40 GB: 1.0/0.99\nQuota: 0.85/0.65\nWM Swap", False, 0),
         ],
         fs=6.4, col=COL_TEXT, sp_line=-1.02, margin_lr_pt=0.3,
     )
@@ -168,7 +168,7 @@ def build_fig5() -> VisioCanvas:
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.58, r_pt=1.0,
         spans=[
             ("1. Drop-Clean\n", True, 0),
-            ("Unmap Gen\nα", False, 0), ("g", False, 2), (": 1.0→0.18\n~2.0 ms\n(Zero D2H)", False, 0),
+            ("Unmap Tail\nα", False, 0), ("g", False, 2), (": 1.0→0.25\n~2.0 ms\n(Zero D2H)", False, 0),
         ],
         fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
     )
@@ -224,90 +224,101 @@ def build_fig5() -> VisioCanvas:
 
     tx0 = 313.0  # Timeline X start (width = 182 pt -> x: 313..495)
 
-    # --- Track 1: Non-Preemptive FCFS (y: 127.0 .. 162.0) ---
-    c.txt_pt("Track1_Lbl", 285.0, 148.5, "FCFS\n(No Preempt)", fs=7.0, bold=True, col=COL_TEXT, box_w_pt=50.0, box_h_pt=18.0)
+    # --- Track 1: Non-Preemptive FCFS (y: 131.0 .. 164.0) ---
+    c.txt_pt("Track1_Lbl", 285.0, 152.0, "FCFS\n(No Preempt)", fs=7.0, bold=True, col=COL_TEXT, box_w_pt=50.0, box_h_pt=18.0)
     c.box_pt(
-        "Track1_DiT", tx0, 142.0, 146.0, 16.5,
+        "Track1_DiT", tx0, 145.5, 146.0, 16.5,
         fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8,
-        text="DiT 20-Step Run (5,017 ms, Uninterruptible)", fs=7.0, bold=False, col=COL_TEXT,
+        text="DiT 20-Step Run (5,017 ms, // broken scale)", fs=6.7, bold=False, col=COL_TEXT,
     )
     c.box_pt(
-        "Track1_AR", tx0 + 146.8, 142.0, 35.2, 16.5,
+        "Track1_AR", tx0 + 146.8, 145.5, 35.2, 16.5,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8,
         text="AR1+2", fs=7.0, bold=True, col="#1E3A8A",
     )
     c.box_pt(
-        "Track1_Stall", tx0, 127.5, 182.0, 12.2,
+        "Track1_Stall", tx0, 131.0, 182.0, 12.2,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.55, r_pt=0.8, lp=LP_SHDASH,
         text="AR Blocked Behind Full DiT: TTFT max = 4,616 ms",
         fs=7.0, bold=True, col=COL_OURS,
     )
 
-    # --- Track 2: Step-Level Preempt (y: 86.0 .. 121.0) ---
-    c.txt_pt("Track2_Lbl", 285.0, 107.5, "Step-Preempt\n(Prism/Tetri.)", fs=7.0, bold=True, col=COL_TEXT, box_w_pt=52.0, box_h_pt=18.0)
-    c.box_pt("Track2_S1", tx0, 101.0, 64.5, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="DiT Step 1 (286 ms)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.4)
-    c.box_pt("Track2_AR1", tx0 + 65.1, 101.0, 17.5, 16.5, fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8, text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.3)
-    c.box_pt("Track2_S2", tx0 + 83.2, 101.0, 64.5, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="DiT Step 2 (286 ms)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.4)
-    c.box_pt("Track2_AR2", tx0 + 148.3, 101.0, 17.5, 16.5, fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8, text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.3)
-    c.box_pt("Track2_Ell", tx0 + 166.4, 101.0, 15.6, 16.5, fc="#FFFFFF", ec=COL_BORDER_MUTED, lw=0.45, r_pt=0.8, text="...", fs=7.0, bold=True, col=COL_MUTED)
+    # --- Track 2: Step-Level Preempt (y: 90.0 .. 125.0; true-to-scale at 0.295 pt/ms: 286 ms = 84.4 pt) ---
+    c.txt_pt("Track2_Lbl", 285.0, 111.0, "Step-Preempt\n(Prism/Tetri.)", fs=7.0, bold=True, col=COL_TEXT, box_w_pt=52.0, box_h_pt=18.0)
+    c.box_pt("Track2_S1", tx0, 104.5, 84.4, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="Step 1 (286 ms CFG)", fs=6.8, col=COL_TEXT, margin_lr_pt=0.3)
+    c.box_pt("Track2_AR1", tx0 + 85.0, 104.5, 17.5, 16.5, fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8, text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.3)
+    c.box_pt("Track2_S2", tx0 + 103.1, 104.5, 64.9, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="Step 2 (286 ms...)", fs=6.7, col=COL_TEXT, margin_lr_pt=0.3)
+    c.box_pt("Track2_Ell", tx0 + 168.6, 104.5, 13.4, 16.5, fc="#FFFFFF", ec=COL_BORDER_MUTED, lw=0.45, r_pt=0.8, text="...", fs=7.0, bold=True, col=COL_MUTED)
     c.box_pt(
-        "Track2_Miss", tx0, 86.5, 182.0, 12.2,
+        "Track2_Miss", tx0, 90.0, 182.0, 12.2,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.55, r_pt=0.8, lp=LP_SHDASH,
-        text="TPOT P99 = 350.1 ms > 103.1 ms SLO (18.4% Met)",
-        fs=7.0, bold=True, col=COL_OURS, margin_lr_pt=0.6,
+        text="1-tok: 348 ms (0%) | WT: 354 ms TTFT (3.88×)",
+        fs=6.7, bold=True, col=COL_OURS, margin_lr_pt=0.4,
     )
 
-    # --- Track 3: Crossfade Deterministic Layer-Chunk EDF (y: 33.5 .. 84.0) ---
-    c.box_pt("Track3_HiBg", 258.5, 33.5, 240.0, 50.5, fc=BG_RED_MIST, ec=COL_OURS, lw=0.82, r_pt=1.2)
-    c.txt_pt("Track3_Lbl", 285.0, 58.0, "Crossfade\nChunk-EDF\n(k=3, [B, d])", fs=7.0, bold=True, col="#991B1B", box_w_pt=52.0, box_h_pt=28.0)
+    # --- Track 3: Crossfade Deterministic Layer-Chunk EDF (y: 37.5 .. 87.5; true-to-scale on 0..600 ms) ---
+    c.box_pt("Track3_HiBg", 258.5, 37.5, 240.0, 50.0, fc=BG_RED_MIST, ec=COL_OURS, lw=0.82, r_pt=1.2)
+    c.txt_pt("Track3_Lbl", 285.0, 61.5, "Crossfade\nChunk-EDF\n(k=3, [B, d])", fs=7.0, bold=True, col="#991B1B", box_w_pt=52.0, box_h_pt=28.0)
 
-    # 5 alternating chunks of kL + coalesced AR microbatch across 182 pt
+    # 5 alternating chunks (~31 ms kL + ~64 ms B=2 AR ≈ 95-105 ms/cycle -> ~544 ms across 160.5 pt + ...)
     cur_x = tx0
     for idx in range(5):
-        w_dit = 20.5
-        w_ar = 14.5
+        w_dit = 14.5
+        w_ar = 16.0
         c.box_pt(
-            f"Track3_DiT_{idx}", cur_x, 54.0, w_dit, 15.0,
+            f"Track3_DiT_{idx}", cur_x, 57.5, w_dit, 15.0,
             fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.55, r_pt=0.6,
-            text="kL", fs=7.0, bold=False, col=COL_TEXT, margin_lr_pt=0.3,
+            text="kL", fs=6.8, bold=False, col=COL_TEXT, margin_lr_pt=0.2,
         )
         # Crimson yield tick at layer-chunk boundary
-        c.line_pt(f"Track3_Yld_{idx}", cur_x + w_dit + 0.5, 52.5, cur_x + w_dit + 0.5, 70.5, col=COL_OURS, lw=1.05)
+        c.line_pt(f"Track3_Yld_{idx}", cur_x + w_dit + 0.5, 56.0, cur_x + w_dit + 0.5, 74.0, col=COL_OURS, lw=1.05)
         cur_x += w_dit + 1.0
         c.box_pt(
-            f"Track3_AR_{idx}", cur_x, 54.0, w_ar, 15.0,
+            f"Track3_AR_{idx}", cur_x, 57.5, w_ar, 15.0,
             fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.6,
-            text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.2,
+            text="AR", fs=6.8, bold=True, col="#1E3A8A", margin_lr_pt=0.2,
         )
         cur_x += w_ar + 0.6
+    c.box_pt(
+        "Track3_Ell", cur_x, 57.5, tx0 + 182.0 - cur_x, 15.0,
+        fc="#FFFFFF", ec=COL_BORDER_MUTED, lw=0.45, r_pt=0.6,
+        text="...", fs=7.0, bold=True, col=COL_MUTED,
+    )
 
-    # Anti-phase coalescing window callout
+    # Anti-phase coalescing window callout (Wave A live 2-AR probe)
     c.txt_pt(
-        "Track3_CoalLbl", tx0 + 91.0, 76.2,
+        "Track3_CoalLbl", tx0 + 91.0, 79.8,
         spans=[
             ("w", True, 0), ("coal", True, 2),
-            (" Packs AR Tokens into 1 [B, d] Step (5.16× wall)", True, 0),
+            (": 2-AR B=1 0% (114 ms) → B=2 100%", True, 0),
         ],
-        fs=6.9, col="#1E3A8A", box_w_pt=182.0, box_h_pt=8.0,
+        fs=6.6, col="#1E3A8A", box_w_pt=182.0, box_h_pt=8.0,
     )
 
     c.box_pt(
-        "Track3_Pass", tx0, 36.2, 182.0, 14.2,
+        "Track3_Pass", tx0, 40.0, 182.0, 14.0,
         fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.65, r_pt=0.9,
-        text="TTFT 88.7 ms | TPOT P99 94.1 ms < 103.1 ms (100%)",
-        fs=7.0, bold=True, col=COL_TEAL, margin_lr_pt=0.5,
+        text="2-AR B=2: TTFT 91.3 ms | TPOT P95 88.1 ms (100%)",
+        fs=6.7, bold=True, col=COL_TEAL, margin_lr_pt=0.4,
     )
 
-    # Bottom time axis arrow inside Panel (b)
-    c.arrow_pt("PanelB_TimeAxis", tx0, 27.0, tx0 + 182.0, 27.0, col=COL_BORDER, lw=0.80, head_l_pt=3.0, head_w_pt=2.3)
+    # Bottom time axis arrow with true-to-scale numeric ticks (0..600 ms at 0.295 pt/ms for Tracks 2-3)
+    c.arrow_pt("PanelB_TimeAxis", tx0, 33.2, tx0 + 182.0, 33.2, col=COL_BORDER, lw=0.80, head_l_pt=3.0, head_w_pt=2.3)
+    for t_ms in (0, 150, 300, 450, 600):
+        xt = tx0 + t_ms * 0.295
+        c.line_pt(f"PanelB_Tick_{t_ms}", xt, 30.8, xt, 33.2, col=COL_BORDER, lw=0.65)
+        c.txt_pt(
+            f"PanelB_TickLbl_{t_ms}", xt, 26.8, str(t_ms),
+            fs=6.0, bold=False, col=COL_MUTED, box_w_pt=18.0, box_h_pt=6.8,
+        )
     c.txt_pt(
-        "PanelB_AxisLbl", tx0 + 91.0, 19.8,
+        "PanelB_AxisLbl", tx0 + 91.0, 19.2,
         spans=[
             ("Timeline (ms) — 2.0× TPOT Deadline D", False, 0),
             ("ar", False, 2),
-            (" = 103.1 ms", False, 0),
+            (" = 101.4 ms", False, 0),
         ],
-        fs=7.0, col=COL_MUTED, box_w_pt=188.0, box_h_pt=8.4,
+        fs=6.5, col=COL_MUTED, box_w_pt=188.0, box_h_pt=7.2,
     )
 
     # Bottom sub-caption (b) strictly BELOW Panel (b)

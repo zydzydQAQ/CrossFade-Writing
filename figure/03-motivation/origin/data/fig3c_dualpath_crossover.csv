@@ -1,3 +1,6 @@
-case_key,state_size_mib,state_size_gib,router_decision,path_a_ship_ms,path_b_morph_ms
-t0_short_kv,0.98,0.001,state_ship,0.163,240.56
-t3_long_interleaved_kv,1302.77,1.272,in_place_morph,291.83,223.87
+payload_key,payload_label,payload_mib,solo_1p_intra_ms,solo_1p_xsock_ms,contended_4p_intra_ms,contended_4p_xsock_ms,inter_node_eth_1p12gbps_ms,morph_1024_alpha050_ms,morph_1024_alpha000_ms
+internvl_u_bridge_0p44mib,InternVL-U Bridge (0.44 MiB),0.44,0.217,0.229,0.281,0.316,8.41,48.5,194.3
+bagel_t0_kv_4p92mib,BAGEL Turn-0 KV (4.92 MiB),4.92,0.716,0.672,1.145,1.933,12.61,48.5,194.3
+bagel_t3_cow_978mib,BAGEL Turn-3 CoW KV (978 MiB),977.92,96.345,90.203,185.212,331.178,923.56,48.5,194.3
+bagel_t3_24k_1303mib,"BAGEL Turn-3 24K KV (1,303 MiB)",1302.77,128.234,119.516,246.684,441.029,1227.69,48.5,194.3
+bagel_t3_nocow_1954mib,"BAGEL Turn-3 Unshared KV (1,954 MiB)",1953.55,192.276,179.0,369.755,661.226,1836.97,48.5,194.3

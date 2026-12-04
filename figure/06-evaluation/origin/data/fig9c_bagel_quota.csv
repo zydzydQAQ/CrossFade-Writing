@@ -1,8 +1,9 @@
 quota_label,policy_key,policy_label,steady_turn_slo_pct,steady_session_slo_pct,steady_survival_pct,oom_sessions,path_b_weight_morphs,path_b_local_hot,peak_nvml_gib
-35 GiB Quota,morphserve,Crossfade,32.0,7.5,100.0,0,86,17,33.98
+35 GiB Quota,crossfade,Crossfade,40.5,11.7,100.0,0,76,87,34.74
 35 GiB Quota,monolithic_dp,Monolithic-DP,12.7,4.2,35.0,113,0,0,34.77
-35 GiB Quota,prism_tetriserve_coloc,Prism+TetriServe,12.7,5.8,58.3,80,0,0,34.74
-35 GiB Quota,graceful_admission_coloc,Graceful-Adm,21.5,6.7,46.7,12,0,0,34.72
+35 GiB Quota,monolithic_kv_swap,Mono-KVSwap,15.2,6.7,84.2,29,0,0,34.84
+35 GiB Quota,prism_tetriserve_coloc,Prism+Tetri (1-tok),12.7,5.8,58.3,80,0,0,34.74
+35 GiB Quota,graceful_admission_coloc,Graceful-Adm,21.5,5.0,49.2,3,0,0,34.71
 35 GiB Quota,static_nccl_fission,Static-Fission,23.1,5.8,69.2,49,0,0,34.89
 35 GiB Quota,no_m1_tripool_vmm,−VMM,37.7,8.3,91.7,19,0,192,34.92
 35 GiB Quota,no_m1_scoped_vae,−Scoped-VAE,40.2,8.3,97.5,5,36,138,34.87

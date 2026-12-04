@@ -4,7 +4,7 @@
 Canvas: 3.335 in x 2.25 in (240.12 pt x 162.00 pt) — exact USENIX single-column width.
 Two clean panels with bottom sub-captions strictly below each panel:
   (a) Tightly Coupled MoT (BAGEL-7B-MoT, L=28): multi-GiB KV & 3-way CFG + loopback
-  (b) Semantic-Bridge MLLM-DiT (InternVL-U, L=20): 0.44 MiB compact semantic bridge (24 MiB x-node bench)
+  (b) Semantic-Bridge MLLM+DiT (InternVL-U, L=20): 0.44 MiB compact semantic bridge
 """
 
 from __future__ import annotations
@@ -67,8 +67,8 @@ def build_fig2() -> VisioCanvas:
     c.box_pt(
         "PanelA_KV", 61.0, 129.0, 72.0, 27.0,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.82, r_pt=1.0,
-        spans=[("Shared Multi-GiB KV\n", True, 0), ("4.9–976 MiB (4-Turn)\n3-Way CFG Prefix", False, 0)],
-        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.5,
+        spans=[("Shared Multi-Turn KV\n", True, 0), ("4.9–976 MiB (CoW)\n1.91 GiB Unshared", False, 0)],
+        fs=6.9, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
     c.arrow_pt("PanelA_A2", 133.2, 142.5, 140.8, 142.5, col=COL_OURS, lw=0.90, head_l_pt=2.8, head_w_pt=2.3)
 
@@ -105,9 +105,9 @@ def build_fig2() -> VisioCanvas:
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.60, r_pt=1.0, lp=LP_SHDASH,
         spans=[
             ("Heavy S", True, 0), ("kv", True, 2),
-            (" (≤1 GiB) → Path B + CoW + Loopback", True, 0),
+            (" (≤1.91 GiB raw) → CoW + Loopback + Local", True, 0),
         ],
-        fs=7.0, col="#991B1B", margin_lr_pt=0.6,
+        fs=6.8, col="#991B1B", margin_lr_pt=0.5,
     )
 
     # Sub-caption (a) strictly BELOW Panel (a)
@@ -118,7 +118,7 @@ def build_fig2() -> VisioCanvas:
     )
 
     # =========================================================================
-    # PANEL (b): SEMANTIC-BRIDGE MLLM-DiT (InternVL-U, L=20)
+    # PANEL (b): SEMANTIC-BRIDGE MLLM+DiT (InternVL-U, L=20)
     # Frame y: 14.0 .. 79.5 (h = 65.5 pt), Subcaption strictly below at y = 7.6
     # =========================================================================
     c.box_pt("PanelB_Frame", x_l, 14.0, w_all, 65.5, fc=BG_REGION, ec=COL_BORDER, lw=0.62, r_pt=1.5)
@@ -137,7 +137,7 @@ def build_fig2() -> VisioCanvas:
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.82, r_pt=1.0,
         spans=[
             ("Semantic Bridge\n", True, 0),
-            ("S", False, 0), ("br", False, 2), (" = 0.44 MiB\n(24 MiB x-node)", False, 0),
+            ("S", False, 0), ("br", False, 2), (" = 0.44 MiB\nCompact Tensor", False, 0),
         ],
         fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
@@ -146,22 +146,22 @@ def build_fig2() -> VisioCanvas:
     c.box_pt(
         "PanelB_DiT", 146.5, 49.0, 49.5, 27.0,
         fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.60, r_pt=1.0,
-        spans=[("DiT Decoder\n", True, 0), ("L=20 Layers\n4.25 GiB", False, 0)],
-        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
+        spans=[("DiT Decoder\n", True, 0), ("L=20 Layers\n4.25 GiB*", False, 0)],
+        fs=6.9, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
     c.arrow_pt("PanelB_A3", 196.2, 62.5, 203.3, 62.5, col=COL_AMBER, lw=0.90, head_l_pt=2.8, head_w_pt=2.3)
 
     c.box_pt(
         "PanelB_VAE", 203.5, 49.0, 30.8, 27.0,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.60, r_pt=1.0,
-        spans=[("VAE\n", True, 0), ("Image\nOut", False, 0)],
-        fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
+        spans=[("VAE*\n", True, 0), ("Image\nOut", False, 0)],
+        fs=6.9, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
 
     c.txt_pt(
         "PanelB_DecoupledNote", 120.06, 40.4,
-        "Decoupled Stages (8.16 GiB tot.): Zero Multi-GiB KV Coupling",
-        fs=7.0, bold=False, col=COL_MUTED, box_w_pt=228.0, box_h_pt=9.0,
+        "Decoupled (8.16 GiB tot.; *4.25 GiB DiT+VAE): No Shared KV",
+        fs=6.8, bold=False, col=COL_MUTED, box_w_pt=230.0, box_h_pt=9.0,
     )
 
     c.box_pt(
@@ -178,7 +178,7 @@ def build_fig2() -> VisioCanvas:
     # Sub-caption (b) strictly BELOW Panel (b)
     c.txt_pt(
         "Subcap_B", 120.06, 7.6,
-        "(b) Semantic-Bridge MLLM-DiT (InternVL-U, L=20, 8.16 GiB)",
+        "(b) Semantic-Bridge MLLM+DiT (InternVL-U, L=20, 8.16 GiB)",
         fs=7.2, bold=True, col=COL_TEXT, box_w_pt=235.0, box_h_pt=9.5,
     )
     return c
