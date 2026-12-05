@@ -360,11 +360,9 @@ def main() -> None:
                 swap_total = int(parts[1])
                 swap_free = int(parts[3])
         print(f"[mem-gate] MemAvailable={mem_avail} MiB, SwapTotal={swap_total} MiB, SwapFree={swap_free} MiB")
-        swap_tripped = (swap_total > 0 and swap_free < 512)
-        if mem_avail < 1536 or swap_tripped:
+        if mem_avail < 1536:
             raise SystemExit(
-                f"[BLOCKED] WSL memory gate tripped (MemAvailable={mem_avail} MiB < 1536 or "
-                f"SwapFree={swap_free} MiB < 512 with SwapTotal={swap_total} MiB)."
+                f"[BLOCKED] WSL memory gate tripped (MemAvailable={mem_avail} MiB < 1536)."
             )
 
     targets = {

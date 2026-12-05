@@ -1,19 +1,19 @@
-phase_key,phase_label,policy_key,policy_label,turn_slo_attainment_pct,steady_joint_slo_attainment_pct,raw_joint_slo_attainment_pct,steady_sessions,ar_slo_attainment_pct,dit_slo_attainment_pct,survival_rate_pct,steady_oom_sessions,ar_ttft_p95_s,dit_turn_p95_s
-ar80_dit20,Ph1: AR80:DiT20,crossfade,Crossfade,64.3,36.2,41.7,69,65.6,67.7,100.0,0,10.765,253.437
-ar80_dit20,Ph1: AR80:DiT20,monolithic_dp,Monolithic-DP,56.3,23.2,29.2,69,36.5,72.9,84.4,15,16.323,120.924
-ar80_dit20,Ph1: AR80:DiT20,monolithic_kv_swap,Mono-KVSwap,49.8,24.6,31.2,69,43.8,72.9,100.0,0,21.837,225.124
-ar80_dit20,Ph1: AR80:DiT20,prism_tetriserve_coloc,Prism+Tetri (1-tok),54.2,27.5,34.4,69,45.8,69.8,96.9,3,10.529,267.095
-ar80_dit20,Ph1: AR80:DiT20,static_nccl_fission,Static-Fission,30.3,7.2,8.3,69,16.7,60.4,90.6,9,20.259,347.544
-ar80_dit20,Ph1: AR80:DiT20,vanilla_vllm_omni,vLLM-Omni,,14.5,18.8,69,25.0,68.8,87.5,12,52.098,156.196
-ar20_dit80,Ph2: AR20:DiT80,crossfade,Crossfade,23.0,14.6,14.6,96,75.0,25.0,100.0,0,16.297,296.563
-ar20_dit80,Ph2: AR20:DiT80,monolithic_dp,Monolithic-DP,8.2,2.1,2.1,96,21.9,14.6,49.0,49,48.512,248.746
-ar20_dit80,Ph2: AR20:DiT80,monolithic_kv_swap,Mono-KVSwap,10.3,6.2,6.2,96,56.2,20.8,100.0,0,50.562,373.103
-ar20_dit80,Ph2: AR20:DiT80,prism_tetriserve_coloc,Prism+Tetri (1-tok),8.2,2.1,2.1,96,56.2,16.7,97.9,2,18.166,337.464
-ar20_dit80,Ph2: AR20:DiT80,static_nccl_fission,Static-Fission,13.8,4.2,4.2,96,42.7,14.6,68.8,30,15.245,358.136
-ar20_dit80,Ph2: AR20:DiT80,vanilla_vllm_omni,vLLM-Omni,,4.2,4.2,96,19.8,29.2,53.1,45,182.522,194.546
-ar50_dit50,Ph3: AR50:DiT50,crossfade,Crossfade,30.6,10.4,10.4,96,70.8,25.0,100.0,0,10.007,357.492
-ar50_dit50,Ph3: AR50:DiT50,monolithic_dp,Monolithic-DP,7.9,2.1,2.1,96,16.7,22.9,53.1,45,59.548,200.808
-ar50_dit50,Ph3: AR50:DiT50,monolithic_kv_swap,Mono-KVSwap,6.9,2.1,2.1,96,35.4,27.1,100.0,0,70.782,396.997
-ar50_dit50,Ph3: AR50:DiT50,prism_tetriserve_coloc,Prism+Tetri (1-tok),8.6,2.1,2.1,96,38.5,26.0,97.9,2,14.99,331.982
-ar50_dit50,Ph3: AR50:DiT50,static_nccl_fission,Static-Fission,14.4,0.0,0.0,96,21.9,21.9,70.8,28,46.025,366.5
-ar50_dit50,Ph3: AR50:DiT50,vanilla_vllm_omni,vLLM-Omni,,0.0,0.0,96,14.6,34.4,71.9,27,213.629,216.576
+phase_key,phase_label,policy_key,policy_label,steady_turn_slo_pct,steady_session_slo_pct,steady_sessions,non_vacuous_steady_ar_slo_pct,non_vacuous_steady_dit_slo_pct,steady_survival_pct,steady_oom_sessions,steady_ar_ttft_p95_s,steady_dit_turn_p95_s
+ar80_dit20,Ph1: AR80:DiT20,crossfade,Crossfade,65.2,49.3,69,67.9,22.6,100.0,0,4.093,262.129
+ar20_dit80,Ph2: AR20:DiT80,crossfade,Crossfade,29.4,18.8,96,74.4,11.6,100.0,0,2.505,413.125
+ar50_dit50,Ph3: AR50:DiT50,crossfade,Crossfade,35.4,13.5,96,66.7,0.0,100.0,0,2.768,310.717
+ar80_dit20,Ph1: AR80:DiT20,prism_tetriserve_whole_turn,Prism+Tetri (WT),69.6,56.5,69,89.3,9.7,100.0,0,2.447,256.287
+ar20_dit80,Ph2: AR20:DiT80,prism_tetriserve_whole_turn,Prism+Tetri (WT),27.3,13.5,96,76.7,3.5,96.9,3,2.213,302.541
+ar50_dit50,Ph3: AR50:DiT50,prism_tetriserve_whole_turn,Prism+Tetri (WT),37.5,25.0,96,74.6,0.0,99.0,1,2.766,381.793
+ar80_dit20,Ph1: AR80:DiT20,prism_tetriserve_cow,Prism+Tetri+CoW,65.2,49.3,69,71.4,25.8,100.0,0,3.71,277.439
+ar20_dit80,Ph2: AR20:DiT80,prism_tetriserve_cow,Prism+Tetri+CoW,25.2,13.5,96,58.1,7.0,100.0,0,2.61,344.896
+ar50_dit50,Ph3: AR50:DiT50,prism_tetriserve_cow,Prism+Tetri+CoW,38.1,26.0,96,76.2,4.2,100.0,0,2.774,353.975
+ar80_dit20,Ph1: AR80:DiT20,static_2u6g_kvswap,2U:6G+Swap,5.8,1.4,69,1.8,0.0,100.0,0,112.158,430.252
+ar20_dit80,Ph2: AR20:DiT80,static_2u6g_kvswap,2U:6G+Swap,3.5,1.0,96,2.3,0.0,99.0,1,105.506,422.894
+ar50_dit50,Ph3: AR50:DiT50,static_2u6g_kvswap,2U:6G+Swap,5.5,0.0,96,0.0,0.0,97.9,2,131.316,439.127
+ar80_dit20,Ph1: AR80:DiT20,static_4u4g_kvswap,4U:4G+Swap,31.4,5.8,69,5.4,16.1,100.0,0,16.643,486.145
+ar20_dit80,Ph2: AR20:DiT80,static_4u4g_kvswap,4U:4G+Swap,16.0,4.2,96,32.6,2.3,100.0,0,15.541,426.93
+ar50_dit50,Ph3: AR50:DiT50,static_4u4g_kvswap,4U:4G+Swap,13.4,1.0,96,4.8,0.0,100.0,0,46.606,429.087
+ar80_dit20,Ph1: AR80:DiT20,static_6u2g_kvswap,6U:2G+Swap,53.1,34.8,69,57.1,6.5,100.0,0,10.249,1165.976
+ar20_dit80,Ph2: AR20:DiT80,static_6u2g_kvswap,6U:2G+Swap,18.1,4.2,96,69.8,0.0,100.0,0,5.392,1081.454
+ar50_dit50,Ph3: AR50:DiT50,static_6u2g_kvswap,6U:2G+Swap,29.6,11.5,96,54.0,0.0,100.0,0,8.253,1168.772

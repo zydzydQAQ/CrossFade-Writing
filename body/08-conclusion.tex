@@ -1,7 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Unified multimodal serving faces a static paradigm-binding dilemma across memory, fabric, and time.
-\sysname{} resolves it via three CPTG pillars: \texttt{TriPool-VMM} with CoW CFG and GPU loopback, topology-aware routing with lazy, paced morphing, and analytical $k$-layer EDF preemption with coalesced AR batching.
-On live 8- and 16-GPU A100 clusters (\texttt{BAGEL-7B-MoT}, \texttt{InternVL-U}; 40\,GB and 35/12\,GiB), \sysname{} sustains 100\% survival and zero OOMs losslessly across every sweep, lifting sustainable QPS $1.33\times$ over sweep-wide zero-OOM baselines and near-saturation Session SLO $1.35{\times}$--$1.50\times$ over whole-turn preemption ($5.25\times$ vs.\ \texttt{vLLM-Omni}) without $2.50{\times}$--$3.56\times$ DiT starvation.
-It further scales overloaded 16-GPU Turn Goodput $1.98\times$ and cuts P95 AR TTFT up to $15.5\times$ while preserving $B{=}1$ bit-exactness and optional $B{>}1$ batch-invariant decode.
+Unified multimodal serving faces a static paradigm-binding dilemma across time, HBM, and placement.
+\sysname{} resolves it via two coupled CPTG mechanisms---analytical $k$-layer EDF preemption with coalesced AR batching and dual-tier \texttt{TriPool-VMM} with contention-aware routing and drop-clean morphing---plus lossless CoW, loopback, and NUMA/PCIe enablers.
+On 8- and 16-GPU A100 clusters (\texttt{BAGEL-7B-MoT}, \texttt{InternVL-U}; 40\,GB, 35/12\,GiB), \sysname{} holds 0 OOMs with $B{=}1$ bit-exactness, lifts sustainable RPS $1.33\times$ over swap/\texttt{vLLM-Omni} ($1.72{\times}$--$1.77\times$ lower TTFT vs.\ \texttt{WT}/\texttt{+CoW}), beats symmetric \texttt{+CoW} at 0.40\,RPS (0 vs.\ 943 swaps), cuts JCT P95 up to $2.13\times$ under overload/phase-shifts, and scales at $1.97\times$ on 16-GPU Ethernet (45.6\% / 26.7\%) and 35\,GiB morphing (44.6\% Turn, $2.41\times$ DiT, 127/127 coalesces).

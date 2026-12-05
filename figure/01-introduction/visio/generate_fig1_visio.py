@@ -96,7 +96,7 @@ def build_fig1() -> VisioCanvas:
     c.box_pt(
         "Lane1_DiT_Block", 6.0, 128.0, 85.5, 13.4,
         fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.55, r_pt=0.8,
-        text="DiT Step (289 ms)", fs=6.9, bold=False, col=COL_TEXT, margin_lr_pt=0.4,
+        text="DiT Step (279 ms)", fs=6.9, bold=False, col=COL_TEXT, margin_lr_pt=0.4,
     )
     c.box_pt(
         "Lane1_AR_Stall", 92.3, 128.0, 45.8, 13.4,
@@ -110,7 +110,7 @@ def build_fig1() -> VisioCanvas:
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.68, r_pt=1.2, lp=LP_SHDASH,
         spans=[
             ("OOM + Severe HoL\n", True, 0),
-            ("38.7+ GiB Res. → OOM\n289 ms Step > 101 ms SLO", False, 0),
+            ("38.7+ GiB Res. → OOM\n279 ms Step > 101 ms SLO", False, 0),
         ],
         fs=6.8, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.6,
     )
@@ -220,7 +220,7 @@ def build_fig1() -> VisioCanvas:
         fc=BG_GREEN_SOFT, ec=COL_TEAL, lw=0.78, r_pt=1.2,
         spans=[
             ("0 OOM | 100% Surv.\n", True, 0),
-            ("1.33× QPS (0-OOM)\nLossless (B=1 Exact)", False, 0),
+            ("1.33× RPS (Swap/vLLM)\nLossless (B=1 Exact)", False, 0),
         ],
         fs=6.8, col=COL_TEXT, sp_line=-1.06, margin_lr_pt=0.4,
     )

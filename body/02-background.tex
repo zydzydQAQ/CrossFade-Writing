@@ -4,15 +4,14 @@
 \subsection{Unified Multimodal Architectures}
 \label{sec:bg_arch}
 
-Open-weight unified models~\cite{deng2025bagel,internvlu2026,zhou2025transfusion,xie2025showo,chen2025januspro} follow two archetypes (Figure~\ref{fig:cptg_models}).
-\emph{Tightly coupled MoT} (\texttt{tight\_mot}), exemplified by \texttt{BAGEL-7B-MoT}~\cite{deng2025bagel} ($L = 28$, SigLIP ViT, FLUX VAE~\cite{bfl2024flux}), pairs AR and DiT experts per layer over one shared KV cache, running 20 rectified-flow~\cite{esser2024sd3} steps with 3-way CFG~\cite{ho2021cfg} (\texttt{main}, \texttt{cfg\_text}, \texttt{cfg\_img}).
-\emph{Semantic-bridge MLLM+DiT} (\texttt{bridge\_mllm\_dit}), exemplified by \texttt{InternVL-U}~\cite{internvlu2026} ($L = 20$; 3.91\,GiB MLLM + 4.25\,GiB DiT/VAE = 8.16\,GiB), couples an MLLM to a diffusion decoder via compact conditioning tensors.
-Both execute co-creation ($\text{AR}\to\text{DiT}\to\text{AR}\to\text{DiT}$), chained editing, multi-image VQA, and Visual-CoT at $512^2 / 1024^2$.
+Open-weight unified models~\cite{deng2025bagel,internvlu2026,zhou2025transfusion,xie2025showo,chen2025januspro} follow two archetypes (Figure~\ref{fig:cptg_models}):
+\emph{Tightly coupled MoT} (\texttt{tight\_mot}), exemplified by \texttt{BAGEL-7B-MoT}~\cite{deng2025bagel} ($L{=}28$, SigLIP ViT, FLUX VAE~\cite{bfl2024flux}), pairs AR and DiT experts per layer over one shared KV cache (20 rectified-flow~\cite{esser2024sd3} steps, 3-way CFG~\cite{ho2021cfg}: \texttt{main}, \texttt{cfg\_text}, \texttt{cfg\_img});
+\emph{Semantic-bridge MLLM+DiT} (\texttt{bridge\_mllm\_dit}), exemplified by \texttt{InternVL-U}~\cite{internvlu2026} ($L{=}20$; 3.91\,GiB MLLM + 4.25\,GiB DiT/VAE), links an MLLM to a diffusion decoder via compact tensors; both serve co-creation, chained edits, VQA, and Visual-CoT at $512^2/1024^2$.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figure/02-background/fig2_cptg_models.pdf}
-  \caption{CPTG archetypes: (a)~tightly coupled MoT (\texttt{BAGEL-7B-MoT}, $L = 28$, 27.5\,GiB) transferring $S_{\text{kv}}$, and (b)~semantic-bridge MLLM+DiT (\texttt{InternVL-U}, $L = 20$, 8.16\,GiB) transferring compact $S_{\text{br}}$.}
+  \caption{CPTG archetypes: (a)~tightly coupled MoT (\texttt{BAGEL-7B-MoT}, $L = 28$, 27.5\,GiB) carrying $S_{\text{kv}}$, and (b)~semantic-bridge MLLM+DiT (\texttt{InternVL-U}, $L = 20$, 8.16\,GiB) carrying compact $S_{\text{br}}$.}
   \label{fig:cptg_models}
 \end{figure}
 
@@ -20,5 +19,5 @@ Both execute co-creation ($\text{AR}\to\text{DiT}\to\text{AR}\to\text{DiT}$), ch
 \label{sec:bg_cptg}
 
 Each session $r \in \mathcal{R}$ arriving at $a_r$ ($T$ turns) forms a \emph{CPTG} whose AR or DiT/VAE nodes are separated by think time, whose cross-paradigm edges carry $S_{\text{st}} \in \{S_{\text{kv}}, S_{\text{br}}\}$, and whose local morphs page up to $S_{\text{exp}}$ bytes.
-Following~\cite{zhong2024distserve,lu2026tetriserve}, SLOs scale solo A100 latency $T_0$ by $\kappa_{\text{ar}} = 2.0\times$ and $\kappa_{\text{dit}} = 3.0\times$: AR turns pass when modality-normalized TTFT and turn-P95 TPOT stay within $D_{\text{ar}}$ ($101.4 / 88.0\,\mathrm{ms}$); Visual-CoT scores AR and DiT separately.
-We report \emph{Session Goodput} ($q \times \text{Session SLO}$, sess/s), \emph{Turn Goodput} (SLO-meeting turns/steady-s), \emph{Active-JCT} (excluding think time), steady \emph{Session Survival} (noting full-trace OOMs), and the OOM-aware improper DiT CDF $F_{\text{all}}(x)$ (OOMs $\to +\infty$; P95 = \texttt{DNF} below $95\%$ survival).
+Following~\cite{zhong2024distserve,lu2026tetriserve}, SLOs scale solo A100 latency $T_0$ by $\kappa_{\text{ar}} = 2.0\times$ and $\kappa_{\text{dit}} = 3.0\times$: AR turns pass when modality-normalized TTFT and turn-P95 TPOT stay within $D_{\text{ar}}$ (101.4 / 88.0\,ms); Visual-CoT scores AR and DiT separately.
+We report \emph{Session Goodput} ($q \times \text{Session SLO}$), \emph{Turn Goodput} (SLO-meeting turns/steady-s), \emph{Active-JCT} (excluding think time), steady \emph{Survival}, and the OOM-aware improper DiT CDF $F_{\text{all}}(x)$ (OOMs $\to +\infty$; P95 = \texttt{DNF} [$<95\%$ survival]).

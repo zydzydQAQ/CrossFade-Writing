@@ -103,16 +103,16 @@ def build_fig5() -> VisioCanvas:
     c.box_pt(
         "PanelA_Fine", 98.0, 138.0, 60.5, 21.0,
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.55, r_pt=0.9,
-        spans=[("2 MiB Fine\n", True, 0), ("84 μs / page", False, 0)],
+        spans=[("2 MiB Fine\n", True, 0), ("1.73 ms / 28L", False, 0)],
         fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
     # Offset bidirectional arrow to left of label so shaft never cuts through text
     c.arrow_pt("PanelA_CarveArr", 103.5, 137.8, 103.5, 122.2, col=COL_TEAL, lw=0.80, head_l_pt=2.4, head_w_pt=2.0, bidir=True)
-    c.txt_pt("PanelA_CarveLbl", 134.5, 130.0, "Carve / Bundle", fs=6.6, bold=True, col=COL_TEAL, box_w_pt=48.0, box_h_pt=8.2)
+    c.txt_pt("PanelA_CarveLbl", 134.5, 130.0, "Carve/Coalesce", fs=6.5, bold=True, col=COL_TEAL, box_w_pt=50.0, box_h_pt=8.2)
     c.box_pt(
         "PanelA_Super", 98.0, 100.5, 60.5, 21.5,
         fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.55, r_pt=0.9,
-        spans=[("64 MiB Super\n", True, 0), ("0.66 ms / 512 MiB", False, 0)],
+        spans=[("64 MiB Super\n", True, 0), ("0.665 ms / 512 MiB", False, 0)],
         fs=6.8, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
 
@@ -123,9 +123,9 @@ def build_fig5() -> VisioCanvas:
         fc=BG_TEAL_MID, ec=COL_TEAL, lw=0.60, r_pt=1.2,
         spans=[
             ("Host Pinned KV\n", True, 0),
-            ("40 GB: 1.0/0.99\nQuota: 0.85/0.65\nWM Swap", False, 0),
+            ("LRU Swap\nQuota 0.85/0.65", False, 0),
         ],
-        fs=6.4, col=COL_TEXT, sp_line=-1.02, margin_lr_pt=0.3,
+        fs=6.6, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
     )
     # Bottom right: Read-only NUMA memfd Host Mirror (one-way H2D reload into 64 MiB Super; Drop-Clean has 0 D2H!)
     c.box_pt(
@@ -149,8 +149,8 @@ def build_fig5() -> VisioCanvas:
     c.txt_pt("PanelA_KVSwapLbl", 173.5, 155.2, "Swap", fs=6.4, bold=True, col=COL_TEAL, box_w_pt=22.0, box_h_pt=7.5)
     # 2. One-way H2D reload FROM NUMA memfd Host Mirror INTO 64 MiB Super (Zero D2H writeback!)
     c.arrow_pt("PanelA_H2D", 185.3, 111.5, 161.7, 111.5, col=COL_PURPLE, lw=0.88, head_l_pt=2.6, head_w_pt=2.1)
-    c.txt_pt("PanelA_H2DLbl", 173.5, 118.2, "H2D", fs=6.4, bold=True, col=COL_PURPLE, box_w_pt=22.0, box_h_pt=7.5)
-    c.txt_pt("PanelA_NoD2HLbl", 173.5, 104.2, "0-D2H", fs=6.0, bold=True, col=COL_OURS, box_w_pt=23.0, box_h_pt=7.2)
+    c.txt_pt("PanelA_H2DLbl", 173.5, 120.0, "H2D\nOnly", fs=5.7, bold=True, col=COL_PURPLE, box_w_pt=24.0, box_h_pt=11.5)
+    c.txt_pt("PanelA_NoD2HLbl", 173.5, 103.5, "Drop:\n0-D2H", fs=5.6, bold=True, col=COL_OURS, box_w_pt=24.0, box_h_pt=11.5)
 
     # Bottom lifecycle strip inside Panel (a): Scoped-VAE Drop-Clean (y: 19.0 .. 90.5)
     c.box_pt(
@@ -179,7 +179,7 @@ def build_fig5() -> VisioCanvas:
         fc=BG_AMBER_SOFT, ec=COL_AMBER, lw=0.58, r_pt=1.0,
         spans=[
             ("2. VAE Spike\n", True, 0),
-            ("Map 64 MiB Super\n5.39 ms / 4 GiB\n35.5× vs 2 MiB\nZero Overflow", False, 0),
+            ("Map 64 MiB Super\n5.43 ms / 4 GiB\n36.3× vs 2 MiB\nZero Overflow", False, 0),
         ],
         fs=7.0, col=COL_TEXT, sp_line=-1.05, margin_lr_pt=0.4,
     )
@@ -243,11 +243,11 @@ def build_fig5() -> VisioCanvas:
         fs=7.0, bold=True, col=COL_OURS,
     )
 
-    # --- Track 2: Step-Level Preempt (y: 90.0 .. 125.0; true-to-scale at 0.295 pt/ms: 286 ms = 84.4 pt) ---
+    # --- Track 2: Step-Level Preempt (y: 90.0 .. 125.0; true-to-scale at 0.295 pt/ms: 279.3 ms = 82.4 pt) ---
     c.txt_pt("Track2_Lbl", 285.0, 111.0, "Step-Preempt\n(Prism/Tetri.)", fs=7.0, bold=True, col=COL_TEXT, box_w_pt=52.0, box_h_pt=18.0)
-    c.box_pt("Track2_S1", tx0, 104.5, 84.4, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="Step 1 (286 ms CFG)", fs=6.8, col=COL_TEXT, margin_lr_pt=0.3)
-    c.box_pt("Track2_AR1", tx0 + 85.0, 104.5, 17.5, 16.5, fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8, text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.3)
-    c.box_pt("Track2_S2", tx0 + 103.1, 104.5, 64.9, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="Step 2 (286 ms...)", fs=6.7, col=COL_TEXT, margin_lr_pt=0.3)
+    c.box_pt("Track2_S1", tx0, 104.5, 82.4, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="Step 1 (512², 279 ms)", fs=6.6, col=COL_TEXT, margin_lr_pt=0.3)
+    c.box_pt("Track2_AR1", tx0 + 83.0, 104.5, 17.5, 16.5, fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.58, r_pt=0.8, text="AR", fs=7.0, bold=True, col="#1E3A8A", margin_lr_pt=0.3)
+    c.box_pt("Track2_S2", tx0 + 101.1, 104.5, 66.9, 16.5, fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.58, r_pt=0.8, text="Step 2 (279 ms...)", fs=6.7, col=COL_TEXT, margin_lr_pt=0.3)
     c.box_pt("Track2_Ell", tx0 + 168.6, 104.5, 13.4, 16.5, fc="#FFFFFF", ec=COL_BORDER_MUTED, lw=0.45, r_pt=0.8, text="...", fs=7.0, bold=True, col=COL_MUTED)
     c.box_pt(
         "Track2_Miss", tx0, 90.0, 182.0, 12.2,
@@ -324,7 +324,7 @@ def build_fig5() -> VisioCanvas:
     # Bottom sub-caption (b) strictly BELOW Panel (b)
     c.txt_pt(
         "Subcap_B", 378.5, 7.2,
-        "(b) Deterministic Layer-Chunk EDF & [B, d] Coalescing Timeline",
+        "(b) Layer-Chunk EDF & [B, d] Coalescing (512² Probe)",
         fs=7.2, bold=True, col=COL_TEXT, box_w_pt=244.0, box_h_pt=9.5,
     )
     return c

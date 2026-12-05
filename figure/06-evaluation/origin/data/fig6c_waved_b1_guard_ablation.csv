@@ -1,0 +1,15 @@
+offered_qps,policy_key,dit_guard,session_slo_pct,turn_slo_pct,ar_session_slo_pct,ar_turn_slo_pct,dit_session_slo_pct,dit_turn_slo_pct,ar_ttft_p95_ms,ar_tpot_p95_ms,all_session_active_jct_p95_s,kv_host_swap_outs,oom_sessions,steady_oom_sessions,steady_survival_pct
+0.40,crossfade_guard_off,False,38.8,66.4,83.3,90.9,27.1,47.4,2122.06,97.58,213.35,0,0,0,100.0
+1.10,crossfade_guard_off,False,22.4,39.8,80.7,88.7,3.3,6.5,2227.32,99.87,702.95,15930,0,0,100.0
+0.40,crossfade_guard_on,True,37.5,59.7,66.7,76.4,32.2,47.4,2314.59,104.78,196.39,0,0,0,100.0
+1.10,crossfade_guard_on,True,17.0,36.2,67.9,79.2,4.1,5.5,3580.32,97.47,690.79,12886,0,0,100.0
+0.40,prism_wt_guard_off,False,42.5,61.8,85.2,92.7,30.5,39.4,2118.16,58.06,237.57,556,0,0,100.0
+1.10,prism_wt_guard_off,False,24.8,38.8,74.3,86.4,3.3,1.7,2305.7,60.2,976.53,19927,2,2,98.8
+0.40,prism_wt_guard_on,True,37.5,58.0,70.4,85.5,25.4,36.5,2254.86,57.86,227.95,575,0,0,100.0
+1.10,prism_wt_guard_on,True,26.1,40.6,72.5,86.9,3.3,5.1,2438.62,59.28,1046.79,17415,3,2,98.8
+0.40,prism_cow_guard_off,False,35.0,58.0,68.5,84.5,28.8,38.7,3054.89,57.93,216.55,392,0,0,100.0
+1.10,prism_cow_guard_off,False,22.4,38.4,68.8,84.6,0.0,1.7,2901.63,58.63,1070.95,29848,0,0,100.0
+0.40,prism_cow_guard_on,True,37.5,58.4,70.4,84.5,23.7,38.0,3065.02,58.0,224.73,504,0,0,100.0
+1.10,prism_cow_guard_on,True,23.6,40.8,73.4,86.9,1.6,4.4,2763.13,58.59,771.98,30632,0,0,100.0
+0.80,crossfade_guard_off,False,20.8,43.8,71.3,85.5,5.6,12.9,2204.72,98.82,459.67,4362,0,0,100.0
+0.80,crossfade_guard_on,True,25.8,46.3,73.8,86.1,12.4,18.1,2717.15,99.19,461.89,5503,0,0,100.0

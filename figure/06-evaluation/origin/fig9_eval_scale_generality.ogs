@@ -11,7 +11,7 @@ impASC fname:="%Ydata\fig9c_bagel_quota.csv" options.ImpMode:=0 options.Names.Au
 win -t plot column "fig9_eval_scale_generality_G";
 page.unit = 0;
 page.width = 7.0000;
-page.height = 2.4000;
+page.height = 2.4800;
 layer1.x.label.fsize = 7.5;
 layer1.y.label.fsize = 7.5;
 xb.fsize = 7.5;

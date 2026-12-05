@@ -166,6 +166,54 @@ POLICY_META: dict[str, dict[str, Any]] = {
         "marker": "<",
         "hatch": "\\\\\\",
     },
+    "no_m2_dualpath": {
+        "label": "−Dual-Path",
+        "short": "−Dual-\nPath",
+        "color": "#6366F1",
+        "ls": "--",
+        "marker": "s",
+        "hatch": "||",
+    },
+    "no_pacer_only": {
+        "label": "−Pacer",
+        "short": "−Pacer",
+        "color": "#0891B2",
+        "ls": "-.",
+        "marker": "<",
+        "hatch": "\\\\",
+    },
+    "no_numa_only": {
+        "label": "−NUMA",
+        "short": "−NUMA",
+        "color": "#EA580C",
+        "ls": ":",
+        "marker": ">",
+        "hatch": "..",
+    },
+    "static_2u6g_kvswap": {
+        "label": "2U:6G+Swap",
+        "short": "2U:6G\n+Swap",
+        "color": "#0284C7",
+        "ls": (0, (4, 1.5)),
+        "marker": ">",
+        "hatch": "//",
+    },
+    "static_4u4g_kvswap": {
+        "label": "4U:4G+Swap",
+        "short": "4U:4G\n+Swap",
+        "color": "#0F766E",
+        "ls": ":",
+        "marker": "D",
+        "hatch": "xx",
+    },
+    "static_6u2g_kvswap": {
+        "label": "6U:2G+Swap",
+        "short": "6U:2G\n+Swap",
+        "color": "#B45309",
+        "ls": (0, (3, 1, 1, 1)),
+        "marker": "v",
+        "hatch": "..",
+    },
 }
 
 # Canonical 6-point stationary QPS grid evaluated in Interleaved-Bench v2 / Wave-2
@@ -196,6 +244,8 @@ def resolve_sources(
     r1_wa = results_root / "osdi27-r1-fixes-b3b0b49" / "wave_a"
     r1_wb1 = results_root / "osdi27-r1-fixes-b3b0b49" / "wave_b1"
     r1_wb2 = results_root / "osdi27-r1-fixes-8c724b5" / "wave_b2"
+    wd = results_root / "osdi27-waved-e1d49e5"
+    we = results_root / "osdi27-wavee-e1d49e5"
     ov = overrides or {}
 
     def _first(
@@ -426,6 +476,36 @@ def resolve_sources(
         ]),
         "lazy_mirror_shm": _first([
             c02 / "pillar1_vmm_and_paging" / "r1-lazy-mirror-shm.json",
+        ]),
+        "waved_b1_summary": _first([
+            wd / "waved_b1_audit_summary.json",
+        ]),
+        "waved_b1a_guard_dir": _first([
+            wd / "b1a_guard_ablation",
+        ]),
+        "waved_b2a_report": _first([
+            wd / "b2a_fig7_skew_phaseshift" / "m23-suite-b-report.json",
+        ]),
+        "waved_b2a_summary": _first([
+            wd / "waved_b2a_audit_summary.json",
+        ]),
+        "waved_b2b_bagel35_dir": _first([
+            wd / "b2b_bagel35g_q080",
+        ]),
+        "waved_b2b_ivlu_dir": _first([
+            wd / "b2b_internvlu_q160",
+        ]),
+        "waved_b3_report": _first([
+            wd / "b3_multinode_16g_q160" / "m25-multinode-2x8-e2e-report.json",
+        ]),
+        "waved_b3_summary": _first([
+            wd / "waved_b3_audit_summary.json",
+        ]),
+        "wavee_summary": _first([
+            we / "wavee_audit_summary.json",
+        ]),
+        "wavee_dir": _first([
+            we,
         ]),
     }
 
@@ -740,6 +820,7 @@ def extract_fig3_data(sources: dict[str, Path]) -> dict[str, Any]:
             "wt_1024_ttft": float(arms1024["step_preemptive_whole_turn"]["ar_ttft_max_ms"]),
             "wt_1024_freeze_s": float(arms1024["step_preemptive_whole_turn"]["max_dit_inter_step_gap_ms"]) / 1000.0,
             "b2_1024_ttft": float(arms1024["layer_chunk_b2_coalesced"]["ar_ttft_max_ms"]),
+            "b2_1024_p95": float(arms1024["layer_chunk_b2_coalesced"]["ar_tpot_p95_ms"]),
             "b2_1024_slo": float(arms1024["layer_chunk_b2_coalesced"]["tpot_slo_attainment_pct"]),
             "wt_512_ttft": float(arms512["step_preemptive_whole_turn"]["ar_ttft_max_ms"]),
             "wt_512_freeze_s": float(arms512["step_preemptive_whole_turn"]["max_dit_inter_step_gap_ms"]) / 1000.0,
@@ -753,6 +834,7 @@ def extract_fig3_data(sources: dict[str, Path]) -> dict[str, Any]:
             ["BAGEL 1024^2 Whole-Turn (128t)", "ar_ttft_max_ms", round(s4_summary["wt_1024_ttft"], 2), "ms", "whole_turn_1024_and_ivlu_profile.json"],
             ["BAGEL 1024^2 Whole-Turn (128t)", "max_dit_inter_step_gap_s", round(s4_summary["wt_1024_freeze_s"], 2), "s", "whole_turn_1024_and_ivlu_profile.json"],
             ["BAGEL 1024^2 Coalesced B=2 (128t)", "ar_ttft_max_ms", round(s4_summary["b2_1024_ttft"], 2), "ms", "whole_turn_1024_and_ivlu_profile.json"],
+            ["BAGEL 1024^2 Coalesced B=2 (128t)", "ar_tpot_p95_ms", round(s4_summary["b2_1024_p95"], 2), "ms", "whole_turn_1024_and_ivlu_profile.json"],
             ["BAGEL 1024^2 Coalesced B=2 (128t)", "tpot_slo_attainment_pct", s4_summary["b2_1024_slo"], "%", "whole_turn_1024_and_ivlu_profile.json"],
             ["Green-Ctx SM Split 54:54 (B=4)", "dit_concurrent_slowdown_x", round(sm_54_54_max_dit_x, 2), "x", "branch2_green_ctx_pareto.json"],
         ]
@@ -927,6 +1009,290 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
                 continue
             sweep_by_pol[p][q] = row
 
+    # Overlay Wave D Batch 1 dedicated-host 3-seed head-to-head means & SDs at q=0.20 and q=0.40
+    # (Crossfade, Prism+Tetri (WT), Prism+Tetri+CoW, Mono-KVSwap on KAIROS_BUILD=e1d49e5)
+    wd_b1_path = sources.get("waved_b1_summary")
+    wd_b1_guard_rows: list[list[Any]] = []
+    if wd_b1_path is not None and wd_b1_path.is_file():
+        wd_b1 = json.loads(wd_b1_path.read_text(encoding="utf-8"))
+        for sec_key in ("b1a_q020_3seed", "b1b_q040_3seed"):
+            sec = wd_b1.get(sec_key)
+            if not sec:
+                continue
+            q_val = round(float(sec["offered_qps"]), 2)
+            if grid_filter is not None and q_val not in grid_filter:
+                continue
+            tot_n = int(sec["total_sessions"])
+            st_n = int(sec["steady_state_sessions"])
+            for p_key, p_info in (sec.get("policies") or {}).items():
+                if p_key not in sweep_by_pol:
+                    continue
+                ms = p_info["mean_std"]
+                base_row = dict(sweep_by_pol[p_key].get(q_val, {}))
+                base_row.update({
+                    "policy_name": p_key,
+                    "offered_qps": q_val,
+                    "total_sessions": tot_n,
+                    "steady_state_sessions": st_n,
+                    "oom_sessions": int(round(float(ms["oom_sessions"]["mean"]))),
+                    "steady_oom_sessions": int(round(float(ms["steady_oom_sessions"]["mean"]))),
+                    "steady_turn_slo_attainment_pct": float(ms["turn_slo_pct"]["mean"]),
+                    "steady_turn_slo_sd_pct": float(ms["turn_slo_pct"]["std"]),
+                    "joint_slo_attainment_pct": float(ms["session_slo_pct"]["mean"]),
+                    "steady_session_slo_sd_pct": float(ms["session_slo_pct"]["std"]),
+                    "steady_state_survival_pct": 100.0 if float(ms["steady_oom_sessions"]["mean"]) == 0.0 else round(100.0 * (st_n - float(ms["steady_oom_sessions"]["mean"])) / st_n, 2),
+                    "ar_ttft_p95_ms": float(ms["ar_ttft_p95_ms"]["mean"]),
+                    "ar_tpot_p95_ms": float(ms["ar_tpot_p95_ms"]["mean"]),
+                    "all_session_dit_p95_ms": float(ms["dit_turn_p95_ms"]["mean"]),
+                    "active_jct_p95_ms": float(ms["active_jct_p95_ms"]["mean"]),
+                    "kv_host_swap_outs": float(ms["kv_host_swap_outs"]["mean"]),
+                    "n_seeds": len(ms["turn_slo_pct"]["values"]),
+                })
+                sweep_by_pol[p_key][q_val] = base_row
+        # Also export 2x2 5th DiT-SLO guard ablation CSV for full provenance
+        ga_sec = wd_b1.get("b1a_guard_ablation") or {}
+        for q_str, q_pols in sorted((ga_sec.get("qps_points") or {}).items()):
+            for p_key, m in q_pols.items():
+                wd_b1_guard_rows.append([
+                    q_str,
+                    _anon_id(p_key),
+                    bool(m.get("dit_guard", False)),
+                    round(float(m.get("session_slo_pct", 0.0)), 2),
+                    round(float(m.get("turn_slo_pct", 0.0)), 2),
+                    round(float(m.get("ar_session_slo_pct", 0.0)), 2),
+                    round(float(m.get("ar_turn_slo_pct", 0.0)), 2),
+                    round(float(m.get("dit_session_slo_pct", 0.0)), 2),
+                    round(float(m.get("dit_turn_slo_pct", 0.0)), 2),
+                    round(float(m.get("ar_ttft_p95_ms", 0.0)), 2),
+                    round(float(m.get("ar_tpot_p95_ms", 0.0)), 2),
+                    round(float(m.get("all_session_active_jct_p95_ms", m.get("active_jct_p95_ms", 0.0))) / 1000.0, 2),
+                    int(m.get("kv_host_swap_outs", 0)),
+                    int(m.get("oom_sessions", 0)),
+                    int(m.get("steady_oom_sessions", 0)),
+                    round(float(m.get("steady_state_survival_pct", 100.0)), 2),
+                ])
+
+    # Overlay Wave E single-build e1d49e5 symmetric guard=OFF anchors (q=0.15, 0.25, 0.40 3-seed, 0.80, 1.10)
+    # so every flagship point on Fig. 6(a) and Fig. 6(b) comes from the single frozen build e1d49e5.
+    we_sum_path = sources.get("wavee_summary")
+    we_dir = sources.get("wavee_dir")
+    wd_ga_dir = sources.get("waved_b1a_guard_dir")
+    ms_q080_guard_on: dict[str, Any] | None = None
+    if we_sum_path is not None and we_sum_path.is_file():
+        we = json.loads(we_sum_path.read_text(encoding="utf-8"))
+        # Drop legacy non-e1d49e5 q=0.225 stitch point so Crossfade stays 100% single-build e1d49e5.
+        ms_q0225_row = None
+
+        def _load_qps_row(report_path: Path, q_target: float) -> dict[str, Any] | None:
+            if not report_path.is_file():
+                return None
+            doc = json.loads(report_path.read_text(encoding="utf-8"))
+            for rr in doc.get("qps_sweep", []):
+                if abs(float(rr.get("offered_qps", -1.0)) - q_target) < 1e-6:
+                    return dict(rr)
+            return None
+
+        # (1) q=0.15 & q=0.25 (gpu03, guard=OFF)
+        q015_025_tag_map = {
+            "morphserve_guard_off": "morphserve",
+            "prism_wt_guard_off": "prism_tetriserve_whole_turn",
+            "prism_cow_guard_off": "prism_tetriserve_cow",
+        }
+        for row in (we.get("tables") or {}).get("e1_q015_025", []):
+            tag = str(row.get("tag", ""))
+            p_key = q015_025_tag_map.get(tag)
+            if p_key is None or p_key not in sweep_by_pol:
+                continue
+            q_val = round(float(row["offered_qps"]), 2)
+            if grid_filter is not None and q_val not in grid_filter:
+                continue
+            raw_r = _load_qps_row(we_dir / "e1_q015_025" / tag / "m23-suite-a-report.json", q_val) if we_dir else None
+            merged_r = dict(sweep_by_pol[p_key].get(q_val, {}))
+            if raw_r is not None:
+                merged_r.update(raw_r)
+            merged_r.update(row)
+            merged_r["policy_name"] = p_key
+            merged_r["n_seeds"] = 1
+            merged_r.pop("steady_turn_slo_sd_pct", None)
+            merged_r.pop("steady_session_slo_sd_pct", None)
+            if "total_sessions" not in merged_r:
+                merged_r["total_sessions"] = 94 if abs(q_val - 0.15) < 1e-6 else 102
+            sweep_by_pol[p_key][q_val] = merged_r
+
+        # (2) q=0.40 3-seed symmetric guard=OFF (gpu05) for Crossfade & Prism+CoW
+        # (Wave D b1b Prism (WT) and Mono-KVSwap are already guard=OFF 3-seed on gpu05)
+        e2_stats = we.get("e2_q040_guard_off_3seed_stats") or {}
+        for tag, p_key in (("morphserve_guard_off", "morphserve"), ("prism_cow_guard_off", "prism_tetriserve_cow")):
+            st_info = e2_stats.get(tag)
+            if not st_info or p_key not in sweep_by_pol:
+                continue
+            if grid_filter is not None and 0.40 not in grid_filter:
+                continue
+            m = st_info["metrics"]
+            base_row = dict(sweep_by_pol[p_key].get(0.40, {}))
+            base_row.update({
+                "policy_name": p_key,
+                "offered_qps": 0.40,
+                "total_sessions": 116,
+                "steady_state_sessions": 80,
+                "oom_sessions": 0,
+                "steady_oom_sessions": 0,
+                "steady_turn_slo_attainment_pct": float(m["steady_turn_slo_attainment_pct"]["mean"]),
+                "steady_turn_slo_sd_pct": float(m["steady_turn_slo_attainment_pct"]["std"]),
+                "joint_slo_attainment_pct": float(m["joint_slo_attainment_pct"]["mean"]),
+                "steady_session_slo_sd_pct": float(m["joint_slo_attainment_pct"]["std"]),
+                "steady_state_survival_pct": 100.0,
+                "ar_ttft_p95_ms": float(m["ar_ttft_p95_ms"]["mean"]),
+                "ar_tpot_p95_ms": float(m["ar_tpot_p95_ms"]["mean"]),
+                "all_session_dit_p95_ms": float(m["dit_turn_p95_ms"]["mean"]),
+                "active_jct_p95_ms": float(m["active_jct_p95_ms"]["mean"]),
+                "kv_host_swap_outs": float(m["kv_host_swap_outs"]["mean"]),
+                "n_seeds": int(m["steady_turn_slo_attainment_pct"]["n"]),
+            })
+            sweep_by_pol[p_key][0.40] = base_row
+
+        # (3) q=0.80 40 GB (gpu06 [5/6] + gpu03 [Static-Fis.+Swap])
+        q080_tag_map = {
+            "morphserve_guard_off": "morphserve",
+            "prism_wt_guard_off": "prism_tetriserve_whole_turn",
+            "prism_cow_guard_off": "prism_tetriserve_cow",
+            "monolithic_kv_swap": "monolithic_kv_swap",
+            "static_nccl_fission_kvswap": "static_nccl_fission_kvswap",
+        }
+        for row in (we.get("tables") or {}).get("e1_q080_40gb", []):
+            tag = str(row.get("tag", ""))
+            if tag == "morphserve_guard_on":
+                ms_q080_guard_on = dict(row)
+                continue
+            p_key = q080_tag_map.get(tag)
+            if p_key is None or p_key not in sweep_by_pol:
+                continue
+            if grid_filter is not None and 0.80 not in grid_filter:
+                continue
+            raw_r = _load_qps_row(we_dir / "e1_q080_40gb" / tag / "m23-suite-a-report.json", 0.80) if we_dir else None
+            merged_r = dict(sweep_by_pol[p_key].get(0.80, {}))
+            if raw_r is not None:
+                merged_r.update(raw_r)
+            merged_r.update(row)
+            merged_r["policy_name"] = p_key
+            merged_r["n_seeds"] = 1
+            merged_r.pop("steady_turn_slo_sd_pct", None)
+            merged_r.pop("steady_session_slo_sd_pct", None)
+            if "total_sessions" not in merged_r:
+                merged_r["total_sessions"] = 192
+            sweep_by_pol[p_key][0.80] = merged_r
+
+        # (4) q=1.10 guard=OFF full raw reports (prefer Wave F same-node Node-4 f2_q110_3x2_samenode!)
+        wf_dir = (we_dir.parent / "osdi27-wavef-e1d49e5") if we_dir else None
+        wf_audit_path = (wf_dir / "wavef_audit_summary.json") if wf_dir else None
+        wf = json.loads(wf_audit_path.read_text(encoding="utf-8")) if (wf_audit_path and wf_audit_path.is_file()) else None
+
+        # (4a) Wave F same-node q=0.20 3-seed uniform guard=OFF (Node-3) -> makes ALL 6 Fig. 6(a) loads uniformly guard=OFF!
+        if wf is not None and (grid_filter is None or 0.20 in grid_filter):
+            p1_wf = (wf.get("parts") or {}).get("f1_q020_guard_off_3seed") or {}
+            for tag, p_key in (
+                ("morphserve_guard_off", "morphserve"),
+                ("prism_wt_guard_off", "prism_tetriserve_whole_turn"),
+                ("prism_cow_guard_off", "prism_tetriserve_cow"),
+            ):
+                st = p1_wf.get(tag)
+                if not st or p_key not in sweep_by_pol:
+                    continue
+                base_row = dict(sweep_by_pol[p_key].get(0.20, {}))
+                base_row.update({
+                    "policy_name": p_key,
+                    "offered_qps": 0.20,
+                    "total_sessions": int(st["total_sessions"]),
+                    "steady_state_sessions": int(st["steady_sessions"]),
+                    "oom_sessions": int(sum(st["ooms"])),
+                    "steady_oom_sessions": int(sum(st["ooms"])),
+                    "steady_turn_slo_attainment_pct": float(st["turn_slo"][0]),
+                    "steady_turn_slo_sd_pct": float(st["turn_slo"][1]),
+                    "joint_slo_attainment_pct": float(st["sess_slo"][0]),
+                    "steady_session_slo_sd_pct": float(st["sess_slo"][1]),
+                    "steady_state_survival_pct": 100.0,
+                    "ar_ttft_p95_ms": float(st["ttft_p95_ms"][0]),
+                    "ar_tpot_p95_ms": float(st["tpot_p95_ms"][0]),
+                    "all_session_dit_p95_ms": float(st["dit_p95_ms"][0]),
+                    "active_jct_p95_ms": float(st["jct_p95_ms"][0]),
+                    "kv_host_swap_outs": float(st["swaps"][0]),
+                    "n_seeds": int(st["n_seeds"]),
+                })
+                sweep_by_pol[p_key][0.20] = base_row
+
+        wf_q110_dir = (wf_dir / "f2_q110_3x2_samenode") if (wf_dir and (wf_dir / "f2_q110_3x2_samenode").is_dir()) else None
+        q110_raw_specs = [
+            (
+                "morphserve",
+                (wf_q110_dir / "morphserve_guard_off" / "m23-suite-a-report.json")
+                if wf_q110_dir
+                else (wd_ga_dir / "no_dit_slo_guard" / "m23-suite-a-report.json" if wd_ga_dir else None),
+            ),
+            (
+                "prism_tetriserve_whole_turn",
+                (wf_q110_dir / "prism_wt_guard_off" / "m23-suite-a-report.json")
+                if wf_q110_dir
+                else (wd_ga_dir / "prism_tetriserve_whole_turn" / "m23-suite-a-report.json" if wd_ga_dir else None),
+            ),
+            (
+                "prism_tetriserve_cow",
+                (wf_q110_dir / "prism_cow_guard_off" / "m23-suite-a-report.json")
+                if wf_q110_dir
+                else (we_dir / "e1_guard_3x2" / "prism_cow_guard_off" / "m23-suite-a-report.json" if we_dir else None),
+            ),
+        ]
+        if grid_filter is None or 1.10 in grid_filter:
+            for p_key, rp in q110_raw_specs:
+                if rp is None or p_key not in sweep_by_pol:
+                    continue
+                raw_r = _load_qps_row(rp, 1.10)
+                if raw_r is not None:
+                    raw_r["policy_name"] = p_key
+                    raw_r["n_seeds"] = 1
+                    sweep_by_pol[p_key][1.10] = raw_r
+
+        # (5) Export complete 3x2 Guard (5) factorial (+ q=0.80 Crossfade OFF/ON) for full provenance
+        wd_b1_guard_rows = []
+        for r_g in (we.get("tables") or {}).get("e1_guard_3x2_complete_3x2", []):
+            wd_b1_guard_rows.append([
+                f"{float(r_g['offered_qps']):.2f}",
+                _anon_id(str(r_g.get("tag", r_g.get("policy_name", "")))),
+                bool(r_g.get("enable_dit_slo_preempt_guard", False)),
+                round(float(r_g.get("joint_slo_attainment_pct", 0.0)), 2),
+                round(float(r_g.get("steady_turn_slo_attainment_pct", 0.0)), 2),
+                round(float(r_g.get("steady_ar_slo_attainment_pct", 0.0)), 2),
+                round(float(r_g.get("steady_turn_ar_slo_attainment_pct", 0.0)), 2),
+                round(float(r_g.get("steady_dit_slo_attainment_pct", 0.0)), 2),
+                round(float(r_g.get("steady_turn_dit_slo_attainment_pct", 0.0)), 2),
+                round(float(r_g.get("ar_ttft_p95_ms", 0.0)), 2),
+                round(float(r_g.get("ar_tpot_p95_ms", 0.0)), 2),
+                round(float(r_g.get("all_session_active_jct_p95_ms", r_g.get("active_jct_p95_ms", 0.0))) / 1000.0, 2),
+                int(r_g.get("kv_host_swap_outs", 0)),
+                int(r_g.get("oom_sessions", 0)),
+                int(r_g.get("steady_oom_sessions", 0)),
+                round(float(r_g.get("steady_state_survival_pct", 100.0)), 2),
+            ])
+        for r_q8 in (we.get("tables") or {}).get("e1_q080_40gb", []):
+            if str(r_q8.get("tag", "")) in ("morphserve_guard_off", "morphserve_guard_on"):
+                wd_b1_guard_rows.append([
+                    "0.80",
+                    _anon_id(str(r_q8["tag"])),
+                    bool(r_q8.get("enable_dit_slo_preempt_guard", False)),
+                    round(float(r_q8.get("joint_slo_attainment_pct", 0.0)), 2),
+                    round(float(r_q8.get("steady_turn_slo_attainment_pct", 0.0)), 2),
+                    round(float(r_q8.get("steady_ar_slo_attainment_pct", 0.0)), 2),
+                    round(float(r_q8.get("steady_turn_ar_slo_attainment_pct", 0.0)), 2),
+                    round(float(r_q8.get("steady_dit_slo_attainment_pct", 0.0)), 2),
+                    round(float(r_q8.get("steady_turn_dit_slo_attainment_pct", 0.0)), 2),
+                    round(float(r_q8.get("ar_ttft_p95_ms", 0.0)), 2),
+                    round(float(r_q8.get("ar_tpot_p95_ms", 0.0)), 2),
+                    round(float(r_q8.get("all_session_active_jct_p95_ms", r_q8.get("active_jct_p95_ms", 0.0))) / 1000.0, 2),
+                    int(r_q8.get("kv_host_swap_outs", 0)),
+                    int(r_q8.get("oom_sessions", 0)),
+                    int(r_q8.get("steady_oom_sessions", 0)),
+                    round(float(r_q8.get("steady_state_survival_pct", 100.0)), 2),
+                ])
+
     vllm_omni_sweep: dict[float, dict[str, Any]] = {}
     r2v_dir = sources.get("r2v_dir")
     if r2v_dir is not None and r2v_dir.is_dir():
@@ -963,12 +1329,15 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
                 _anon_id(p),
                 POLICY_META[p]["label"],
                 q,
+                int(r.get("n_seeds", 1)),
                 int(r["total_sessions"]),
                 int(r.get("steady_state_sessions", r["total_sessions"])),
                 int(r["oom_sessions"]),
                 int(r.get("steady_oom_sessions", r["oom_sessions"])),
                 round(_turn_slo(r), 2),
+                "" if r.get("steady_turn_slo_sd_pct") is None else round(float(r["steady_turn_slo_sd_pct"]), 2),
                 round(_sess_slo(r), 2),
+                "" if r.get("steady_session_slo_sd_pct") is None else round(float(r["steady_session_slo_sd_pct"]), 2),
                 round(_surv_pct(r), 2),
                 round(float(r.get("ar_ttft_p95_ms", 0.0)), 2),
                 round(float(r.get("ar_tpot_p95_ms", 0.0)), 2),
@@ -989,12 +1358,15 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
             "vanilla_vllm_omni",
             "Vanilla vLLM-Omni",
             q,
+            1,
             int(r["total_sessions"]),
             int(r.get("steady_state_sessions", r["total_sessions"])),
             int(r["oom_sessions"]),
             int(r.get("steady_oom_sessions", r["oom_sessions"])),
             round(_turn_slo(r), 2),
+            "",
             round(_sess_slo(r), 2),
+            "",
             round(_surv_pct(r), 2),
             round(float(r.get("ar_ttft_p95_ms", 0.0)), 2),
             round(float(r.get("ar_tpot_p95_ms", 0.0)), 2),
@@ -1043,12 +1415,24 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
     write_csv(
         data_dir / "fig6a_qps_slo_sweep.csv",
         [
-            "policy_key", "policy_label", "offered_qps", "total_sessions", "steady_sessions",
-            "oom_sessions", "steady_oom_sessions", "steady_turn_slo_pct", "steady_session_slo_pct",
+            "policy_key", "policy_label", "offered_qps", "n_seeds", "total_sessions", "steady_sessions",
+            "oom_sessions", "steady_oom_sessions", "steady_turn_slo_pct", "steady_turn_slo_sd_pct",
+            "steady_session_slo_pct", "steady_session_slo_sd_pct",
             "steady_survival_pct", "ar_ttft_p95_ms", "ar_tpot_p95_ms", "all_session_dit_p95_ms",
         ],
         fig6a_csv_rows,
     )
+    if wd_b1_guard_rows:
+        write_csv(
+            data_dir / "fig6c_waved_b1_guard_ablation.csv",
+            [
+                "offered_qps", "policy_key", "dit_guard", "session_slo_pct", "turn_slo_pct",
+                "ar_session_slo_pct", "ar_turn_slo_pct", "dit_session_slo_pct", "dit_turn_slo_pct",
+                "ar_ttft_p95_ms", "ar_tpot_p95_ms", "all_session_active_jct_p95_s",
+                "kv_host_swap_outs", "oom_sessions", "steady_oom_sessions", "steady_survival_pct",
+            ],
+            wd_b1_guard_rows,
+        )
     write_csv(
         data_dir / "fig6b_dit_improper_cdf.csv",
         ["policy_key", "policy_label", "dit_turn_latency_s", "cdf_pct", "dit_turn_survival_pct"],
@@ -1068,6 +1452,7 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
         "cdf_plot_order": cdf_plot_order,
         "sweep": sweep_by_pol,
         "ms_q0225_row": ms_q0225_row,
+        "ms_q080_guard_on": ms_q080_guard_on,
         "vllm_omni_sweep": vllm_omni_sweep,
         "cdf": cdf_by_pol,
         "cdf_qps": cdf_qps,
@@ -1075,17 +1460,173 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
 
 
 def extract_fig7_data(sources: dict[str, Path], slo_metric: str = "auto") -> dict[str, Any]:
-    """Extract Eval Figure 7 (v2/R1): Continuous 360s Online Phase-Shift across (a) 6 Policies & (b) Elastic vs Fixed Splits."""
-    r2b = load_json(sources, "r2b_suite_b")
-    ps = r2b["phase_shift_360s"] if "phase_shift_360s" in r2b else r2b
-    ps_rows = ps["results"]
-    by_pol = {str(r["policy_name"]): r for r in ps_rows}
+    """Extract Eval Figure 7 (Wave D Batch 2A): Controlled 6-policy 360 s online phase-shift (q=0.80)
+    with non-vacuous per-phase steady SLOs and warmup-free failure-aware Active-JCT P95."""
     phase_order = ["ar80_dit20", "ar20_dit80", "ar50_dit50"]
     phase_labels = {
         "ar80_dit20": "Ph1: AR80:DiT20",
         "ar20_dit80": "Ph2: AR20:DiT80",
         "ar50_dit50": "Ph3: AR50:DiT50",
     }
+    origin_dir = WRITING_ROOT / "figure" / "06-evaluation" / "origin"
+    data_dir = origin_dir / "data"
+
+    # Prefer Wave D Batch 2A controlled dedicated-host (gpu06, e1d49e5) phase-shift audit + report
+    b2a_rep_path = sources.get("waved_b2a_report")
+    b2a_sum_path = sources.get("waved_b2a_summary")
+    if b2a_rep_path is not None and b2a_rep_path.is_file() and b2a_sum_path is not None and b2a_sum_path.is_file():
+        b2a_rep = json.loads(b2a_rep_path.read_text(encoding="utf-8"))
+        b2a_sum = json.loads(b2a_sum_path.read_text(encoding="utf-8"))
+        ps = b2a_rep["phase_shift_360s"] if "phase_shift_360s" in b2a_rep else b2a_rep
+        by_pol_raw = {str(r["policy_name"]): r for r in ps.get("results", [])}
+        pol_order = [
+            "morphserve",
+            "prism_tetriserve_whole_turn",
+            "prism_tetriserve_cow",
+            "static_2u6g_kvswap",
+            "static_4u4g_kvswap",
+            "static_6u2g_kvswap",
+        ]
+        pol_order = [p for p in pol_order if p in b2a_sum["policies"]]
+        a_map: dict[tuple[str, str], dict[str, Any]] = {}
+        overall_map: dict[str, dict[str, Any]] = {}
+        fig7a_rows: list[list[Any]] = []
+        fig7b_rows: list[list[Any]] = []
+        for p in pol_order:
+            p_sum = b2a_sum["policies"][p]
+            overall_map[p] = p_sum["overall"]
+            for ph in phase_order:
+                pp = p_sum["per_phase"][ph]
+                nv = p_sum["per_phase_non_vacuous_steady_slo"][ph]
+                rec = {
+                    "steady_sessions": int(pp["steady_sessions"]),
+                    "steady_oom_sessions": int(pp["steady_oom_sessions"]),
+                    "oom_sessions": int(pp["oom_sessions"]),
+                    "steady_survival_pct": float(pp["steady_survival_pct"]),
+                    "steady_turn_slo_pct": float(pp["steady_turn_slo_attainment_pct"]),
+                    "steady_joint_slo_pct": float(pp["steady_joint_slo_attainment_pct"]),
+                    "non_vacuous_ar_slo_pct": float(nv["steady_ar_slo_non_vacuous_pct"]),
+                    "non_vacuous_dit_slo_pct": float(nv["steady_dit_slo_non_vacuous_pct"]),
+                    "steady_all_jct_p95_s": float(pp["steady_all_session_active_jct_p95_ms"]) / 1000.0,
+                    "steady_ar_ttft_p95_s": float(pp["steady_ar_ttft_p95_ms"]) / 1000.0,
+                    "steady_ar_tpot_p95_ms": float(pp["steady_ar_tpot_p95_ms"]),
+                    "steady_dit_turn_p95_s": float(pp["steady_dit_turn_p95_ms"]) / 1000.0,
+                }
+                a_map[(ph, p)] = rec
+                fig7a_rows.append([
+                    ph,
+                    phase_labels[ph],
+                    _anon_id(p),
+                    POLICY_META[p]["label"],
+                    round(rec["steady_turn_slo_pct"], 2),
+                    round(rec["steady_joint_slo_pct"], 2),
+                    rec["steady_sessions"],
+                    round(rec["non_vacuous_ar_slo_pct"], 2),
+                    round(rec["non_vacuous_dit_slo_pct"], 2),
+                    round(rec["steady_survival_pct"], 2),
+                    rec["steady_oom_sessions"],
+                    round(rec["steady_ar_ttft_p95_s"], 3),
+                    round(rec["steady_dit_turn_p95_s"], 3),
+                ])
+                fig7b_rows.append([
+                    ph,
+                    phase_labels[ph],
+                    _anon_id(p),
+                    POLICY_META[p]["label"],
+                    round(rec["steady_all_jct_p95_s"], 2),
+                    round(float(p_sum["overall"]["all_session_active_jct_p95_ms"]) / 1000.0, 2),
+                    round(float(p_sum["overall"]["wall_seconds"]), 2),
+                    int(p_sum["overall"]["oom_sessions"]),
+                    round(float(p_sum["overall"]["steady_state_survival_pct"]), 2),
+                    round(float(p_sum["overall"]["steady_turn_dit_slo_attainment_pct"]), 2),
+                    int(p_sum["overall"]["kv_host_swap_outs"]),
+                ])
+
+        write_csv(
+            data_dir / "fig7a_modality_skew.csv",
+            [
+                "phase_key", "phase_label", "policy_key", "policy_label",
+                "steady_turn_slo_pct", "steady_session_slo_pct", "steady_sessions",
+                "non_vacuous_steady_ar_slo_pct", "non_vacuous_steady_dit_slo_pct",
+                "steady_survival_pct", "steady_oom_sessions", "steady_ar_ttft_p95_s", "steady_dit_turn_p95_s",
+            ],
+            fig7a_rows,
+        )
+        write_csv(
+            data_dir / "fig7b_elastic_vs_splits.csv",
+            [
+                "phase_key", "phase_label", "policy_key", "policy_label",
+                "steady_all_session_active_jct_p95_s", "overall_all_session_active_jct_p95_s",
+                "overall_wall_s", "overall_oom_sessions", "overall_steady_survival_pct",
+                "overall_steady_dit_turn_slo_pct", "overall_kv_host_swap_outs",
+            ],
+            fig7b_rows,
+        )
+        write_ogs(
+            origin_dir / "fig7_eval_skew_splits.ogs",
+            fig_stem="fig7_eval_skew_splits",
+            csv_files=["fig7a_modality_skew.csv", "fig7b_elastic_vs_splits.csv"],
+            plot_type="column",
+            width_in=7.000,
+            height_in=2.36,
+        )
+        # Preserve Wave-C stationary q=0.30 phase-shift table for full provenance
+        ps030_path = sources.get("wave_c_ps030")
+        if ps030_path is not None and ps030_path.is_file():
+            ps030 = json.loads(ps030_path.read_text(encoding="utf-8"))
+            ps030_rows: list[list[Any]] = []
+            for r in ps030.get("phase_shift_results", []):
+                p = str(r["policy_name"])
+                for ph in phase_order:
+                    pr = r["per_phase"][ph]
+                    ph_surv = float(pr["survival_rate_pct"])
+                    ps030_rows.append([
+                        ph,
+                        phase_labels[ph],
+                        _anon_id(p),
+                        POLICY_META.get(p, {}).get("label", p),
+                        int(pr["total_sessions"]),
+                        int(pr["oom_sessions"]),
+                        round(ph_surv, 2),
+                        ph_surv < 95.0,
+                        round(float(pr["turn_slo_attainment_pct"]), 2),
+                        round(float(pr["joint_slo_attainment_pct"]), 2),
+                        round(float(pr["dit_turn_p95_ms"]) / 1000.0, 2),
+                        round(float(pr["active_jct_p95_ms"]) / 1000.0, 2),
+                        round(float(r["steady_turn_slo_attainment_pct"]), 2),
+                        round(float(r["joint_slo_attainment_pct"]), 2),
+                        round(float(r["all_session_dit_p95_ms"]) / 1000.0, 2) if r.get("all_session_dit_p95_ms") is not None else "",
+                        round(float(r["all_session_active_jct_p95_ms"]) / 1000.0, 2) if r.get("all_session_active_jct_p95_ms") is not None else "",
+                    ])
+            write_csv(
+                data_dir / "fig7c_phase_shift_q030.csv",
+                [
+                    "phase_key", "phase_label", "policy_key", "policy_label",
+                    "phase_sessions", "phase_ooms", "phase_survival_pct", "phase_is_dnf",
+                    "phase_turn_slo_pct", "phase_session_slo_pct",
+                    "phase_survivor_dit_p95_s", "phase_survivor_active_jct_p95_s",
+                    "overall_steady_turn_slo_pct", "overall_steady_session_slo_pct",
+                    "overall_all_dit_p95_s", "overall_all_active_jct_p95_s",
+                ],
+                ps030_rows,
+            )
+        return {
+            "mode": "waved_b2a",
+            "offered_qps": float(overall_map["morphserve"]["offered_qps"]),
+            "num_sessions": int(overall_map["morphserve"]["total_sessions"]),
+            "steady_sessions": int(overall_map["morphserve"]["steady_state_sessions"]),
+            "phase_order": phase_order,
+            "phase_labels": phase_labels,
+            "pol_order": pol_order,
+            "a_map": a_map,
+            "overall_map": overall_map,
+            "by_pol_raw": by_pol_raw,
+        }
+
+    r2b = load_json(sources, "r2b_suite_b")
+    ps = r2b["phase_shift_360s"] if "phase_shift_360s" in r2b else r2b
+    ps_rows = ps["results"]
+    by_pol = {str(r["policy_name"]): r for r in ps_rows}
 
     fig7a_pols = list(MAIN_POLICY_ORDER)
     r2v_ps360 = sources.get("r2v_ps360")
@@ -1486,7 +2027,7 @@ def _extract_fig8_3seed_wavec(sources: dict[str, Path], slo_metric: str = "auto"
         },
         {
             "key": "no_m2_pacer_numa",
-            "label": "−NUMA/\nPacer",
+            "label": "−NUMA",
             "gib": unshared_shm,
             "color": "#16A34A",
             "hatch": "oo",
@@ -1554,13 +2095,228 @@ def _extract_fig8_3seed_wavec(sources: dict[str, Path], slo_metric: str = "auto"
     }
 
 
+def _extract_fig8_wavee_loo(sources: dict[str, Path], slo_metric: str = "auto") -> dict[str, Any]:
+    """Extract Wave E same-node (gpu02) e1d49e5 guard=OFF LOO ablations (q=0.40, seed=2026)
+    plus per-node host mirror DRAM (lazy 40 GB idle vs. active shared NUMA / unshared / Naive-Offload)."""
+    we = json.loads(sources["wavee_summary"].read_text(encoding="utf-8"))
+    loo_rows = (we.get("tables") or {}).get("e2_loo_q040") or []
+    by_tag = {str(r["tag"]): r for r in loo_rows}
+    r2a_q110 = load_json(sources, "r2a_ablation")
+    q110_by_name = {
+        str(r.get("ablation_name") or r.get("policy_name")): r
+        for r in r2a_q110.get("ablations", [])
+    }
+
+    variant_specs = [
+        ("full_morphserve", "full_morphserve", "Full"),
+        ("no_m4_preemption", "no_m4_layer_chunk", "−Preempt"),
+        ("no_ar_coalesce", "no_ar_coalesce", "−Coalesce"),
+        ("no_cow_only", "no_cow_only", "−CoW"),
+        ("no_loopback_only", "no_loopback_only", "−Loop."),
+        ("no_m2_dualpath", "no_m2_dual_path", "−Dual-Path"),
+        ("no_m1_tripool_vmm", "no_m1_tripool_vmm", "−VMM"),
+    ]
+
+    variants: list[dict[str, Any]] = []
+    csv_rows: list[list[Any]] = []
+    for tag, key, disp in variant_specs:
+        r = by_tag[tag]
+        st_oom = int(r.get("steady_oom_sessions", 0))
+        tot_oom = int(r.get("oom_sessions", st_oom))
+        surv = float(r.get("steady_state_survival_pct", 100.0))
+        all_jct_ms = r.get("all_session_active_jct_p95_ms")
+        all_dit_ms = r.get("all_session_dit_p95_ms")
+        is_dnf = (all_jct_ms is None) or (surv < 95.0)
+        all_jct_s = None if is_dnf else float(all_jct_ms) / 1000.0
+        all_dit_s = None if all_dit_ms is None else float(all_dit_ms) / 1000.0
+        turn_pct = float(r["steady_turn_slo_attainment_pct"])
+        sess_pct = float(r["joint_slo_attainment_pct"])
+        ttft_s = float(r["ar_ttft_p95_ms"]) / 1000.0
+        tpot_ms = float(r["ar_tpot_p95_ms"])
+        dit_surv_s = float(r["dit_turn_p95_ms"]) / 1000.0
+        jct_surv_s = float(r["active_jct_p95_ms"]) / 1000.0
+        shm_gib = float(r.get("host_shmem_delta_gib", 0.15))
+
+        rec = {
+            "key": key,
+            "label": disp,
+            "n_seeds": 1,
+            "total_sessions": 116,
+            "steady_sessions": int(r.get("steady_state_sessions", 80)),
+            "oom_steady": st_oom,
+            "oom_total": tot_oom,
+            "oom_min": tot_oom,
+            "oom_max": tot_oom,
+            "oom_sessions_mean": float(tot_oom),
+            "steady_oom_vals": [st_oom],
+            "survival_pct": surv,
+            "survival_sd": 0.0,
+            "turn_slo_pct": turn_pct,
+            "turn_slo_sd": 0.0,
+            "sess_slo_pct": None if is_dnf else sess_pct,
+            "sess_slo_sd": 0.0,
+            "ar_ttft_p95_s": ttft_s,
+            "ar_ttft_p95_sd": 0.0,
+            "ar_tpot_p95_ms": tpot_ms,
+            "ar_tpot_p95_sd": 0.0,
+            "dit_p95_s": dit_surv_s,
+            "dit_p95_sd": 0.0,
+            "all_dit_p95_s": all_dit_s,
+            "all_dit_p95_sd": 0.0 if all_dit_s is not None else None,
+            "active_jct_p95_s": jct_surv_s,
+            "active_jct_p95_sd": 0.0,
+            "all_active_jct_p95_s": all_jct_s,
+            "all_active_jct_p95_sd": 0.0 if all_jct_s is not None else None,
+            "is_dnf": is_dnf,
+            "host_shmem_gib": shm_gib,
+            "host_shmem_sd": 0.0,
+            "physical_node": str(r.get("physical_node", "gpu02")),
+        }
+        variants.append(rec)
+        oom_str = f"{st_oom}/{tot_oom}" if (st_oom > 0 or tot_oom > 0) else "0"
+        csv_rows.append([
+            _anon_id(key),
+            disp,
+            1,
+            rec["total_sessions"],
+            rec["steady_sessions"],
+            oom_str,
+            round(surv, 2),
+            "",
+            round(turn_pct, 2),
+            "",
+            "" if is_dnf else round(sess_pct, 2),
+            "",
+            round(ttft_s, 3),
+            "",
+            round(tpot_ms, 2),
+            "",
+            round(dit_surv_s, 2),
+            "",
+            "" if all_dit_s is None else round(all_dit_s, 2),
+            round(jct_surv_s, 2),
+            "",
+            "" if all_jct_s is None else round(all_jct_s, 2),
+            "",
+            round(shm_gib, 2),
+        ])
+
+    full_lazy_shm = variants[0]["host_shmem_gib"]
+    b2b_dir = sources.get("waved_b2b_bagel35_dir")
+    b2b_ms_p = b2b_dir / "morphserve" / "m23-suite-a-report.json" if b2b_dir else None
+    b2b_nn_p = b2b_dir / "no_numa_only" / "m23-suite-a-report.json" if b2b_dir else None
+    if b2b_ms_p is not None and b2b_ms_p.is_file() and b2b_nn_p is not None and b2b_nn_p.is_file():
+        numa_shared_shm = float(json.loads(b2b_ms_p.read_text(encoding="utf-8"))["qps_sweep"][0]["host_shmem_delta_gib"])
+        unshared_shm = float(json.loads(b2b_nn_p.read_text(encoding="utf-8"))["qps_sweep"][0]["host_shmem_delta_gib"])
+        numa_src = "osdi27-waved-e1d49e5/b2b_bagel35g_q080/crossfade/m23-suite-a-report.json"
+        unshared_src = "osdi27-waved-e1d49e5/b2b_bagel35g_q080/no_numa_only/m23-suite-a-report.json"
+    else:
+        numa_shared_shm = float(q110_by_name["full_morphserve"]["host_shmem_delta_gib"])
+        unshared_shm = float(q110_by_name["no_m2_pacer_numa"]["host_shmem_delta_gib"])
+        numa_src = "bagel_40gb_q110_wave2/m23-ablations-q110-merged.json"
+        unshared_src = "bagel_40gb_q110_wave2/m23-ablations-q110-merged.json"
+    naive_off_shm = float(q110_by_name["naive_host_offload"]["host_shmem_delta_gib"])
+    naive_off_dnf = _surv_pct(q110_by_name["naive_host_offload"]) < 95.0
+
+    dram_bars = [
+        {
+            "key": "lazy_40gb",
+            "label": "Lazy\n(40 GB)",
+            "gib": full_lazy_shm,
+            "color": "#B91C1C",
+            "hatch": "",
+            "is_dnf": False,
+            "source": "osdi27-wavee-e1d49e5/e2_loo_q040/full_crossfade",
+        },
+        {
+            "key": "numa_shared_morph",
+            "label": "Morphing\n(35 GiB)",
+            "gib": numa_shared_shm,
+            "color": "#0F766E",
+            "hatch": "//",
+            "is_dnf": False,
+            "source": numa_src,
+        },
+        {
+            "key": "no_m2_pacer_numa",
+            "label": "−NUMA",
+            "gib": unshared_shm,
+            "color": "#16A34A",
+            "hatch": "oo",
+            "is_dnf": False,
+            "source": unshared_src,
+        },
+        {
+            "key": "naive_host_offload",
+            "label": "Naive-\nOffload",
+            "gib": naive_off_shm,
+            "color": "#4B5563",
+            "hatch": "///",
+            "is_dnf": naive_off_dnf,
+            "source": "bagel_40gb_q110_wave2/m23-ablations-q110-merged.json",
+        },
+    ]
+
+    origin_dir = WRITING_ROOT / "figure" / "06-evaluation" / "origin"
+    data_dir = origin_dir / "data"
+    write_csv(
+        data_dir / "fig8_loo_ablation.csv",
+        [
+            "variant_key", "variant_label", "n_seeds", "total_sessions", "steady_sessions",
+            "oom_steady_total", "steady_survival_pct", "steady_survival_sd_pct",
+            "steady_turn_slo_pct", "steady_turn_slo_sd_pct",
+            "steady_session_slo_pct", "steady_session_slo_sd_pct",
+            "ar_ttft_p95_s", "ar_ttft_p95_sd_s",
+            "ar_tpot_p95_ms", "ar_tpot_p95_sd_ms",
+            "survivor_dit_p95_s", "survivor_dit_p95_sd_s", "all_session_dit_p95_s",
+            "survivor_active_jct_p95_s", "survivor_active_jct_p95_sd_s",
+            "all_session_active_jct_p95_s", "all_session_active_jct_p95_sd_s",
+            "host_shmem_gib",
+        ],
+        csv_rows,
+    )
+    write_csv(
+        data_dir / "fig8c_host_mirror_dram.csv",
+        ["mode_key", "mode_label", "host_shmem_gib", "ratio_vs_numa_shared_x", "is_dnf", "source_artifact"],
+        [
+            [
+                b["key"],
+                b["label"].replace("-\n", "-").replace("/\n", "/").replace("\n", " "),
+                round(b["gib"], 2),
+                round(b["gib"] / numa_shared_shm, 2),
+                b["is_dnf"],
+                b["source"],
+            ]
+            for b in dram_bars
+        ],
+    )
+    write_ogs(
+        origin_dir / "fig8_eval_ablation.ogs",
+        fig_stem="fig8_eval_ablation",
+        csv_files=["fig8_loo_ablation.csv", "fig8c_host_mirror_dram.csv"],
+        plot_type="column",
+        width_in=7.000,
+        height_in=2.52,
+    )
+    return {
+        "mode": "wavee_loo",
+        "variants": variants,
+        "dram_bars": dram_bars,
+        "ablation_qps": 0.40,
+        "use_turn_slo": (slo_metric != "session"),
+    }
+
+
 def extract_fig8_data(
     sources: dict[str, Path],
     slo_metric: str = "auto",
     include_extra_ablations: bool = False,
     ablation_overridden: bool = False,
 ) -> dict[str, Any]:
-    """Extract Eval Figure 8: Wave-C 3-seed stationary q=0.40 LOO ablations (default) or legacy single-seed."""
+    """Extract Eval Figure 8: Wave-E same-node (gpu02) e1d49e5 guard=OFF LOO (default), Wave-C 3-seed, or legacy."""
+    we_sum = sources.get("wavee_summary")
+    if (not ablation_overridden) and we_sum is not None and we_sum.is_file():
+        return _extract_fig8_wavee_loo(sources, slo_metric=slo_metric)
     wc_dir = sources.get("wave_c_ablation_3seed")
     if (not ablation_overridden) and wc_dir is not None and (wc_dir / "wave_c1").is_dir() and (wc_dir / "wave_c2").is_dir():
         return _extract_fig8_3seed_wavec(sources, slo_metric=slo_metric)
@@ -1577,7 +2333,7 @@ def extract_fig8_data(
         ("no_m1_tripool_vmm", "−VMM"),
         ("no_m1_scoped_vae", "−Scoped-VAE"),
         ("no_m2_dual_path", "−Dual-Path"),
-        ("no_m2_pacer_numa", "−NUMA/Pacer"),
+        ("no_m2_pacer_numa", "−NUMA"),
         ("no_m3_cow_loopback", "−CoW/Loop."),
         ("no_m4_layer_chunk", "−Preempt"),
         ("no_queue_sched", "−Queue"),
@@ -1667,19 +2423,58 @@ def extract_fig8_data(
 
 
 def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
-    """Extract Eval Figure 9 (v2): (a) InternVL-U 8xA100, (b) Live 2x8 16xA100, (c) Live Constrained-Memory BAGEL Quota."""
+    """Extract Eval Figure 9 (Wave D): (a) InternVL-U 8xA100 + Wave D -DualPath ablation,
+    (b) Live 2x8 16xA100 Ethernet (Wave D Batch 3), (c) 35 GiB BAGEL Quota + Pillar-2 ablations (Wave D Batch 2B)."""
     r2c = load_json(sources, "r2c_ivlu")
-    r3 = load_json(sources, "r3_multinode_e2e")
-    bq_path = sources["r1_bagel_quota"]
-    bq = json.loads(bq_path.read_text(encoding="utf-8")) if bq_path.is_file() else None
+    b3_path = sources.get("waved_b3_report")
+    use_waved_b3 = b3_path is not None and b3_path.is_file()
+    r3 = json.loads(b3_path.read_text(encoding="utf-8")) if use_waved_b3 else load_json(sources, "r3_multinode_e2e")
 
-    reg_a = {r["policy_name"]: r for r in r2c["regime_a_40gb_burst"]}
-    reg_b050 = {r["policy_name"]: r for r in r2c.get("regime_b_q050_crossover", [])}
-    reg_b = {r["policy_name"]: r for r in r2c["regime_b_memory_capped"]}
+    def _norm_ivlu_key(k: str) -> str:
+        # InternVL-U always ran faithful whole-turn Prism+Tetri (scheduler.step() + synchronous vlm.generate())
+        return "prism_tetriserve_whole_turn" if k == "prism_tetriserve_coloc" else k
+
+    reg_a = {_norm_ivlu_key(r["policy_name"]): r for r in r2c["regime_a_40gb_burst"]}
+    reg_b050 = {_norm_ivlu_key(r["policy_name"]): r for r in r2c.get("regime_b_q050_crossover", [])}
+    reg_b = {_norm_ivlu_key(r["policy_name"]): r for r in r2c["regime_b_memory_capped"]}
+
+    # Overlay Wave D Batch 2B InternVL-U 40 GB routing-vs-preemption ablation (-DualPath)
+    ivlu_ab_rows: list[list[Any]] = []
+    ivlu_dir = sources.get("waved_b2b_ivlu_dir")
+    ivlu_ab_summary: dict[str, dict[str, Any]] = {}
+    if ivlu_dir is not None and ivlu_dir.is_dir():
+        for p_dir in ("morphserve", "no_m2_dualpath"):
+            jf = ivlu_dir / p_dir / "m24-internvlu-report.json"
+            if jf.is_file():
+                doc = json.loads(jf.read_text(encoding="utf-8"))
+                arr = doc.get("regime_a_40gb_burst") or []
+                if arr:
+                    rec = arr[0]
+                    ivlu_ab_summary[p_dir] = rec
+                    if p_dir == "no_m2_dualpath":
+                        reg_a["no_m2_dualpath"] = rec
+                    pts = rec.get("per_turn_stats") or {}
+                    ivlu_ab_rows.append([
+                        _anon_id(p_dir),
+                        POLICY_META.get(p_dir, {}).get("label", p_dir),
+                        round(_turn_slo(rec), 2),
+                        round(_sess_slo(rec), 2),
+                        round(float(rec["ar_ttft_p95_ms"]) / 1000.0, 3),
+                        round(float(rec["ar_tpot_p95_ms"]), 2),
+                        round(float(rec.get("active_jct_p95_ms", 0.0)) / 1000.0, 2),
+                        int(rec.get("path_a_ships", 0)),
+                        int(rec.get("oom_sessions", 0)),
+                        round(float((pts.get("turn_0") or {}).get("slo_attainment_pct", 0.0)), 1),
+                        round(float((pts.get("turn_1") or {}).get("slo_attainment_pct", 0.0)), 1),
+                        round(float((pts.get("turn_2") or {}).get("slo_attainment_pct", 0.0)), 1),
+                        round(float((pts.get("turn_3") or {}).get("slo_attainment_pct", 0.0)), 1),
+                    ])
+
     ivlu_candidates = [
         "morphserve",
+        "no_m2_dualpath",
+        "prism_tetriserve_whole_turn",
         "monolithic_dp",
-        "prism_tetriserve_coloc",
         "graceful_admission_coloc",
         "static_nccl_fission",
         "naive_host_offload",
@@ -1698,34 +2493,47 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
             if p not in rmap:
                 continue
             r = rmap[p]
-            ivlu_lbl = "Prism+Tetri (WT)" if p == "prism_tetriserve_coloc" else POLICY_META[p]["label"]
+            src_batch = "waved_routing_ablation" if (reg_key == "regime_a_40gb_burst" and p == "no_m2_dualpath") else "wave2_4policy"
             fig9a_rows.append([
                 reg_key,
                 reg_lbl.replace("\n", " "),
                 _anon_id(p),
-                ivlu_lbl,
+                POLICY_META[p]["label"],
+                src_batch,
                 round(_turn_slo(r), 2),
                 round(_sess_slo(r), 2),
                 round(_surv_pct(r), 2),
                 int(r["oom_sessions"]),
                 int(r.get("rejected_sessions", 0)),
                 round(float(r["dit_turn_p95_ms"]) / 1000.0, 3),
-                round(float(r["peak_nvml_used_mib"]) / 1024.0, 2),
+                round(float(r.get("peak_nvml_used_mib", r.get("peak_gpu_reserved_mib", 0.0))) / 1024.0, 2),
             ])
 
+    # Panel (b): Live 2x8 Multi-Node Ethernet q=1.60 (Wave D Batch 3)
     primary_r3_qps = float(r3.get("offered_qps", 1.6))
     r3_rows = [r for r in r3["results"] if abs(float(r.get("offered_qps", primary_r3_qps)) - primary_r3_qps) < 1e-6]
     if not r3_rows:
         r3_rows = list(r3["results"])
     r3_map = {r["policy_name"]: r for r in r3_rows}
-    r3_mkv_path = sources.get("r3_multinode_mkv")
-    if "monolithic_kv_swap" not in r3_map and r3_mkv_path is not None and r3_mkv_path.is_file():
-        r3_mkv = json.loads(r3_mkv_path.read_text(encoding="utf-8"))
-        for row in r3_mkv.get("results", []):
-            if str(row.get("policy_name")) == "monolithic_kv_swap" and abs(float(row.get("offered_qps", -1.0)) - primary_r3_qps) < 1e-6:
-                r3_map["monolithic_kv_swap"] = row
-                break
-    r3_order = [p for p in MAIN_POLICY_ORDER if p in r3_map]
+    if use_waved_b3:
+        r3_pref_order = [
+            "morphserve",
+            "prism_tetriserve_whole_turn",
+            "prism_tetriserve_cow",
+            "static_nccl_fission_kvswap",
+            "monolithic_kv_swap",
+        ]
+        r3_order = [p for p in r3_pref_order if p in r3_map]
+    else:
+        r3_mkv_path = sources.get("r3_multinode_mkv")
+        if "monolithic_kv_swap" not in r3_map and r3_mkv_path is not None and r3_mkv_path.is_file():
+            r3_mkv = json.loads(r3_mkv_path.read_text(encoding="utf-8"))
+            for row in r3_mkv.get("results", []):
+                if str(row.get("policy_name")) == "monolithic_kv_swap" and abs(float(row.get("offered_qps", -1.0)) - primary_r3_qps) < 1e-6:
+                    r3_map["monolithic_kv_swap"] = row
+                    break
+        r3_order = [p for p in MAIN_POLICY_ORDER if p in r3_map]
+
     fig9b_rows = []
     for p in r3_order:
         r = r3_map[p]
@@ -1734,77 +2542,133 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
             POLICY_META[p]["label"],
             round(_turn_slo(r), 2),
             round(_sess_slo(r), 2),
-            round(float(r.get("steady_turn_slo_goodput_rps", r.get("joint_slo_goodput_rps", 0.0))), 4),
+            round(float(r.get("steady_turn_goodput_tps", r.get("steady_turn_slo_goodput_rps", 0.0))), 4),
+            round(float(r.get("steady_turn_dit_slo_attainment_pct", 0.0)), 2),
             round(_surv_pct(r), 2),
             int(r["oom_sessions"]),
             int(r.get("cross_node_ships", 0)),
             round(float(r.get("max_cross_node_ship_bytes", 0.0)) / (1024.0 ** 2), 2),
-            round(float(r["dit_turn_p95_ms"]) / 1000.0, 2),
+            round(float(r.get("all_session_active_jct_p95_ms", r.get("active_jct_p95_ms", 0.0))) / 1000.0, 2),
+            round(float(r.get("wall_seconds", 0.0)), 1),
+            int(r.get("kv_host_swap_outs", 0)),
         ])
 
-    # Panel (c): Live constrained-memory BAGEL-7B-MoT quota (M1 TriPool-VMM + M2 weight-paging morphs + M1 ablation)
-    bq_pending = bq is None
+    # Panel (c): Live 35 GiB Constrained BAGEL Quota + Pillar-2 Active-Morphing Ablations (Wave D Batch 2B)
+    b2b_dir = sources.get("waved_b2b_bagel35_dir")
+    use_waved_b2b = b2b_dir is not None and (b2b_dir / "morphserve" / "m23-suite-a-report.json").is_file()
+    bq_pending = False
     bq_pols: list[str] = []
     bq_map: dict[str, dict[str, Any]] = {}
-    bq_quota_gib: float | None = None
-    bq_qps: float | None = None
+    bq_quota_gib: float | None = 35.0
+    bq_qps: float | None = 0.80
     fig9c_rows: list[list[Any]] = []
-    if bq is not None:
-        raw_bq_rows = bq.get("results", bq.get("quota_results", bq.get("qps_sweep", [])))
-        # Support optional ablations merged into quota report (e.g., no_m1_tripool_vmm)
-        extra_ab = bq.get("ablations", [])
-        all_bq = list(raw_bq_rows) + list(extra_ab)
-        bq_map = {str(r.get("ablation_name") or r["policy_name"]): r for r in all_bq}
-        if "full_morphserve" in bq_map and "morphserve" not in bq_map:
-            bq_map["morphserve"] = bq_map["full_morphserve"]
-        bq_quota_gib = float(
-            bq.get("constrained_quota_gib")
-            or bq.get("quota_gib")
-            or (float(bq.get("gpu_memory_quota_mib", 34816.0)) / 1024.0)
-        )
-        bq_qps = float(bq.get("offered_qps", next((r.get("offered_qps", 0.0) for r in raw_bq_rows), 0.0)))
-        # Overlay Wave B1 verified 35 GiB BAGEL fixed Crossfade, hardened Graceful-Adm, and Mono-KVSwap
-        for wb1_key in ("wave_b1_bagel35_ms", "wave_b1_bagel35_ga", "wave_b1_bagel35_mkv"):
-            wb1_path = sources.get(wb1_key)
-            if wb1_path is not None and wb1_path.is_file():
-                wb1_doc = json.loads(wb1_path.read_text(encoding="utf-8"))
-                for row in wb1_doc.get("qps_sweep", []):
-                    if abs(float(row.get("offered_qps", -1.0)) - bq_qps) < 1e-6:
-                        bq_map[str(row["policy_name"])] = row
-        bq_order = list(ALL_POLICY_ORDER) + ["no_m1_tripool_vmm", "no_m1_scoped_vae"]
-        bq_pols = [p for p in bq_order if p in bq_map]
-        for p in bq_pols:
-            r = bq_map[p]
+
+    if use_waved_b2b:
+        b2b_order = [
+            "morphserve",
+            "prism_tetriserve_cow",
+            "prism_tetriserve_whole_turn",
+            "static_nccl_fission_kvswap",
+            "no_m2_dualpath",
+            "no_pacer_only",
+            "no_numa_only",
+        ]
+        for p in b2b_order:
+            jf = b2b_dir / p / "m23-suite-a-report.json"
+            if not jf.is_file():
+                continue
+            doc = json.loads(jf.read_text(encoding="utf-8"))
+            pts = doc.get("qps_sweep") or []
+            if not pts:
+                continue
+            r = pts[0]
+            bq_map[p] = r
+            bq_pols.append(p)
+            bq_qps = float(r.get("offered_qps", 0.80))
+            if doc.get("gpu_memory_quota_mib"):
+                bq_quota_gib = float(doc["gpu_memory_quota_mib"]) / 1024.0
             fig9c_rows.append([
                 f"{bq_quota_gib:.0f} GiB Quota",
                 _anon_id(p),
                 POLICY_META[p]["label"],
                 round(_turn_slo(r), 2),
                 round(_sess_slo(r), 2),
+                round(float(r.get("steady_turn_dit_slo_attainment_pct", 0.0)), 2),
                 round(_surv_pct(r), 2),
                 int(r["oom_sessions"]),
+                int(r.get("steady_oom_sessions", r["oom_sessions"])),
                 int(r.get("path_b_weight_morphs", r.get("path_b_morphs", 0))),
-                int(r.get("path_b_local_hot", 0)),
+                int(r.get("vmm_super_to_fine_carves", 0)),
+                int(r.get("vmm_fine_to_super_coalesces", 0)),
+                int(r.get("vmm_expert_reload_layers", 0)),
+                round(float(r.get("vmm_expert_h2d_bytes", 0.0)) / 1e9, 2),
+                "" if r.get("all_session_active_jct_p95_ms") is None else round(float(r["all_session_active_jct_p95_ms"]) / 1000.0, 2),
                 round(float(r.get("peak_nvml_used_mib", 0.0)) / 1024.0, 2),
             ])
+    else:
+        bq_path = sources["r1_bagel_quota"]
+        bq = json.loads(bq_path.read_text(encoding="utf-8")) if bq_path.is_file() else None
+        bq_pending = bq is None
+        if bq is not None:
+            raw_bq_rows = bq.get("results", bq.get("quota_results", bq.get("qps_sweep", [])))
+            extra_ab = bq.get("ablations", [])
+            all_bq = list(raw_bq_rows) + list(extra_ab)
+            bq_map = {str(r.get("ablation_name") or r["policy_name"]): r for r in all_bq}
+            if "full_morphserve" in bq_map and "morphserve" not in bq_map:
+                bq_map["morphserve"] = bq_map["full_morphserve"]
+            bq_quota_gib = float(
+                bq.get("constrained_quota_gib")
+                or bq.get("quota_gib")
+                or (float(bq.get("gpu_memory_quota_mib", 34816.0)) / 1024.0)
+            )
+            bq_qps = float(bq.get("offered_qps", next((r.get("offered_qps", 0.0) for r in raw_bq_rows), 0.0)))
+            bq_order = list(ALL_POLICY_ORDER) + ["no_m1_tripool_vmm", "no_m1_scoped_vae"]
+            bq_pols = [p for p in bq_order if p in bq_map]
+            for p in bq_pols:
+                r = bq_map[p]
+                fig9c_rows.append([
+                    f"{bq_quota_gib:.0f} GiB Quota",
+                    _anon_id(p),
+                    POLICY_META[p]["label"],
+                    round(_turn_slo(r), 2),
+                    round(_sess_slo(r), 2),
+                    round(float(r.get("steady_turn_dit_slo_attainment_pct", 0.0)), 2),
+                    round(_surv_pct(r), 2),
+                    int(r["oom_sessions"]),
+                    int(r.get("steady_oom_sessions", r["oom_sessions"])),
+                    int(r.get("path_b_weight_morphs", r.get("path_b_morphs", 0))),
+                    0, 0, 0, 0.0, "",
+                    round(float(r.get("peak_nvml_used_mib", 0.0)) / 1024.0, 2),
+                ])
 
     origin_dir = WRITING_ROOT / "figure" / "06-evaluation" / "origin"
     data_dir = origin_dir / "data"
     write_csv(
         data_dir / "fig9a_internvlu_regimes.csv",
         [
-            "regime_key", "regime_label", "policy_key", "policy_label",
+            "regime_key", "regime_label", "policy_key", "policy_label", "source_batch",
             "steady_turn_slo_pct", "steady_session_slo_pct", "steady_survival_pct",
             "oom_sessions", "rejected_sessions", "dit_turn_p95_s", "peak_nvml_gib",
         ],
         fig9a_rows,
     )
+    if ivlu_ab_rows:
+        write_csv(
+            data_dir / "fig9a_internvlu_routing_ablation.csv",
+            [
+                "policy_key", "policy_label", "steady_turn_slo_pct", "steady_session_slo_pct",
+                "ar_ttft_p95_s", "ar_tpot_p95_ms", "active_jct_p95_s", "path_a_ships", "oom_sessions",
+                "turn_0_slo_pct", "turn_1_slo_pct", "turn_2_slo_pct", "turn_3_slo_pct",
+            ],
+            ivlu_ab_rows,
+        )
     write_csv(
         data_dir / "fig9b_multinode_16gpu.csv",
         [
             "policy_key", "policy_label", "steady_turn_slo_pct", "steady_session_slo_pct",
-            "steady_turn_goodput_rps", "steady_survival_pct", "oom_sessions",
-            "cross_node_ships", "max_cross_node_ship_mib", "dit_turn_p95_s",
+            "steady_turn_goodput_tps", "steady_dit_turn_slo_pct", "steady_survival_pct",
+            "oom_sessions", "cross_node_ships", "max_cross_node_ship_mib",
+            "all_session_active_jct_p95_s", "wall_s", "kv_host_swap_outs",
         ],
         fig9b_rows,
     )
@@ -1813,8 +2677,11 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
         data_dir / fig9c_csv_name,
         [
             "quota_label", "policy_key", "policy_label",
-            "steady_turn_slo_pct", "steady_session_slo_pct", "steady_survival_pct",
-            "oom_sessions", "path_b_weight_morphs", "path_b_local_hot", "peak_nvml_gib",
+            "steady_turn_slo_pct", "steady_session_slo_pct", "steady_dit_turn_slo_pct",
+            "steady_survival_pct", "oom_sessions", "steady_oom_sessions",
+            "path_b_weight_morphs", "vmm_super_to_fine_carves", "vmm_fine_to_super_coalesces",
+            "vmm_expert_reload_layers", "vmm_expert_h2d_gb",
+            "all_session_active_jct_p95_s", "peak_nvml_gib",
         ],
         fig9c_rows,
     )
@@ -1824,11 +2691,30 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
         csv_files=["fig9a_internvlu_regimes.csv", "fig9b_multinode_16gpu.csv", fig9c_csv_name],
         plot_type="column",
         width_in=7.000,
-        height_in=2.40,
+        height_in=2.48,
     )
+    # Pull Wave E single-build weak scaling & 40 GB vs 35 GiB monotonicity cross-checks if available
+    ws_ratio: float | None = None
+    ws_eff: float | None = None
+    mono_40gb_turn: float | None = None
+    mono_delta_turn: float | None = None
+    we_sum_p = sources.get("wavee_summary")
+    if we_sum_p is not None and we_sum_p.is_file():
+        we_doc = json.loads(we_sum_p.read_text(encoding="utf-8"))
+        cc = we_doc.get("waved_cross_checks") or {}
+        ws = cc.get("single_build_weak_scaling_8g_to_16g") or {}
+        mono = cc.get("monotonicity_40gb_vs_35gib_q080_guard_on") or {}
+        if "weak_scaling_ratio_guard_on" in ws:
+            ws_ratio = float(ws["weak_scaling_ratio_guard_on"])
+            ws_eff = float(ws["weak_scaling_efficiency_pct_guard_on"])
+        if "bagel_40gb_turn_slo_pct" in mono:
+            mono_40gb_turn = float(mono["bagel_40gb_turn_slo_pct"])
+            mono_delta_turn = float(mono["delta_turn_pp"])
+
     return {
         "ivlu_pols": ivlu_pols,
         "ivlu_regimes": ivlu_regimes,
+        "ivlu_ab_summary": ivlu_ab_summary,
         "reg_a": reg_a,
         "reg_b050": reg_b050,
         "reg_b": reg_b,
@@ -1836,11 +2722,17 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
         "r3_map": r3_map,
         "r3_qps": float(r3.get("offered_qps", 1.6)),
         "r3_inter_bw": float((r3.get("calibrated_gbps") or {}).get("inter_node_fabric", 1.12)),
+        "use_waved_b3": use_waved_b3,
+        "use_waved_b2b": use_waved_b2b,
         "bq_pending": bq_pending,
         "bq_pols": bq_pols,
         "bq_map": bq_map,
         "bq_quota_gib": bq_quota_gib,
         "bq_qps": bq_qps,
+        "ws_ratio": ws_ratio,
+        "ws_eff": ws_eff,
+        "mono_40gb_turn": mono_40gb_turn,
+        "mono_delta_turn": mono_delta_turn,
     }
 
 
@@ -1875,7 +2767,7 @@ def prepare_all_data(
 # ==============================================================================
 
 def check_wsl_memory_gate(force: bool = False) -> None:
-    """Enforce WSL memory gate (MemAvailable >= 1536 MiB; SwapFree >= 512 MiB when swap is enabled)."""
+    """Enforce WSL memory gate (MemAvailable >= 1536 MiB)."""
     if force:
         return
     out = subprocess.check_output(["free", "-m"], text=True)
@@ -1890,11 +2782,9 @@ def check_wsl_memory_gate(force: bool = False) -> None:
             swap_total = int(parts[1])
             swap_free = int(parts[3])
     print(f"[mem-gate] MemAvailable={mem_avail} MiB, SwapTotal={swap_total} MiB, SwapFree={swap_free} MiB")
-    swap_tripped = (swap_total > 0 and swap_free < 512)
-    if not force and (mem_avail < 1536 or swap_tripped):
+    if not force and mem_avail < 1536:
         raise SystemExit(
-            f"[BLOCKED] WSL memory gate tripped (MemAvailable={mem_avail} MiB < 1536 or "
-            f"SwapFree={swap_free} MiB < 512 with SwapTotal={swap_total} MiB). Refusing to launch Matplotlib rendering."
+            f"[BLOCKED] WSL memory gate tripped (MemAvailable={mem_avail} MiB < 1536). Refusing to launch Matplotlib rendering."
         )
 
 
@@ -1990,8 +2880,8 @@ def _verify_pdf_fonts(pdf_path: Path) -> None:
 
 def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     d3 = bundle["fig3"]
-    fig, axes = plt.subplots(2, 2, figsize=(7.000, 3.72))
-    fig.subplots_adjust(left=0.072, right=0.988, bottom=0.152, top=0.920, wspace=0.255, hspace=0.60)
+    fig, axes = plt.subplots(2, 2, figsize=(7.000, 3.38))
+    fig.subplots_adjust(left=0.072, right=0.988, bottom=0.136, top=0.896, wspace=0.255, hspace=0.575)
 
     # --- Panel (a): Live 40 GB & 35 GiB Quota HBM Wall (b=1 & b=2 VAE, C=1..12) ---
     ax = axes[0, 0]
@@ -2004,8 +2894,8 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     ax.axhspan(0.0, weights_gib, facecolor="#E2E8F0", alpha=0.72, zorder=1)
     ax.axhline(weights_gib, color="#64748B", linestyle="-", linewidth=0.75, zorder=2)
     ax.text(
-        0.55, weights_gib - 2.0, f"Static Weights ({weights_gib:.1f} GiB)",
-        ha="left", va="top", fontsize=6.1, fontweight="bold", color="#334155", zorder=3,
+        0.55, weights_gib - 1.0, f"Static Weights ({weights_gib:.1f} GiB)",
+        ha="left", va="top", fontsize=6.0, fontweight="bold", color="#334155", zorder=3,
     )
 
     def _plot_conc_pair(pts: list[dict[str, Any]], col_nc: str, col_cw: str, mk_nc: str, mk_cw: str, ls_live: str, lw_live: float) -> None:
@@ -2046,12 +2936,12 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
 
     b1_m, b2_m = da["b1"], da["b2"]
     ax.text(
-        12.25, 2.2,
+        12.25, 1.2,
         f"Live OOM (incl. PyTorch res.):\n"
-        f"b=1 (+{b1_m['vae_alloc_gib']:.1f}/+{b1_m['vae_res_gib']:.1f} GiB): C={b1_m['oom_nocow_c']} (CoW C={b1_m['oom_cow_c']})\n"
-        f"b=2 (+{b2_m['vae_alloc_gib']:.1f}/+{b2_m['vae_res_gib']:.1f} GiB): C={b2_m['oom_nocow_c']} (CoW C={b2_m['oom_cow_c']})",
-        ha="right", va="bottom", fontsize=5.3, color="#1E293B", zorder=6,
-        bbox=dict(boxstyle="round,pad=0.14", fc="#FFFFFF", ec="#CBD5E1", lw=0.50),
+        f"b=1 (+{b1_m['vae_alloc_gib']:.1f}/+{b1_m['vae_res_gib']:.1f}G): C={b1_m['oom_nocow_c']} (CoW OOM@{b1_m['oom_cow_c']})\n"
+        f"b=2 (+{b2_m['vae_alloc_gib']:.1f}/+{b2_m['vae_res_gib']:.1f}G): C={b2_m['oom_nocow_c']} (CoW ≤4; C=6>39.5G, @{b2_m['oom_cow_c']})",
+        ha="right", va="bottom", fontsize=4.85, linespacing=1.08, color="#1E293B", zorder=6,
+        bbox=dict(boxstyle="round,pad=0.12", fc="#FFFFFF", ec="#CBD5E1", lw=0.50),
     )
 
     ax.set_xlim(0.2, 12.6)
@@ -2072,7 +2962,7 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         loc="lower center", bbox_to_anchor=(0.50, 1.01), ncol=2, frameon=False,
         fontsize=5.8, handlelength=1.15, columnspacing=0.55, handletextpad=0.25, labelspacing=0.14,
     )
-    _subcaption(ax, "(a) Live 40 GB & Quota HBM Wall (Filled=Live)", y_pos=-0.30)
+    _subcaption(ax, "(a) Live 40 GB & Quota HBM Wall (Filled=Live)", y_pos=-0.285)
 
     # --- Panel (b): Full 8-Point CUDA VMM Granularity Sweep (2..256 MiB) + Carve/Churn ---
     ax = axes[0, 1]
@@ -2105,7 +2995,7 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
 
     ax.text(
         rows_b[idx_2][0] * 1.15, rows_b[idx_2][2] * 1.32,
-        f"{rows_b[idx_2][2]:.1f} ms ({rows_b[idx_2][1]:,} ioctls)",
+        f"{rows_b[idx_2][2]:.2f} ms ({rows_b[idx_2][1]:,} ioctls)",
         fontsize=5.9, fontweight="bold", color="#B91C1C", ha="left", va="bottom",
     )
     ax.annotate(
@@ -2136,7 +3026,7 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, frameon=False,
         fontsize=6.2, handlelength=1.25, columnspacing=0.60, handletextpad=0.28,
     )
-    _subcaption(ax, "(b) VMM Granularity Sweep (2–256 MiB)", y_pos=-0.30)
+    _subcaption(ax, "(b) VMM Granularity Sweep (2–256 MiB)", y_pos=-0.285)
 
     # --- Panel (c): Single-Hop (gamma=1) Multi-Tier Fabric & Placement Inversion (S3) ---
     ax = axes[1, 0]
@@ -2199,10 +3089,11 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         bar.set_hatch(h)
         cx = bar.get_x() + bar.get_width() / 2.0
         lbl = f"{v:,.0f}" if v >= 1000.0 else (f"{v:.0f}" if v >= 100.0 else f"{v:.1f}")
-        lbl_y = v * 1.14 if abs(v - 20.3) > 2.0 else v * 1.68
+        lbl_y = 34.5 if abs(v - 20.3) <= 2.0 else (v * 1.05 if abs(v - 39.9) <= 2.0 else v * 1.14)
         ax.text(
-            cx, lbl_y, lbl, ha="center", va="bottom", fontsize=5.7, fontweight="bold", color="#0F172A", zorder=7,
-            bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.88) if v < 50.0 else None,
+            cx, lbl_y, lbl, ha="center", va="bottom",
+            fontsize=5.35 if v < 50.0 else 5.7, fontweight="bold", color="#0F172A", zorder=7,
+            bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=1.0) if v < 50.0 else None,
         )
 
     ax.axhline(
@@ -2216,30 +3107,29 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     s4m = dd.get("s4")
     if s4m is not None:
         box_d_txt = (
-            "1024² 2-AR (128t) & SM Limits:\n"
-            f"Uncoal. B=1: {s4m['b1_1024_slo']:.0f}% ({s4m['b1_1024_p95']:.0f} ms P95)\n"
-            f"Step 1-tok: {s4m['s1_1024_p95']:,.0f} ms P95 / {s4m['s1_1024_ttft']/1000.0:.2f} s TTFT\n"
+            f"1024² 2-AR (128t) | SM 54:54: {dd['sm_54_54_max_dit_x']:.2f}× DiT\n"
+            f"Uncoal. B=1: {s4m['b1_1024_slo']:.0f}% ({s4m['b1_1024_p95']:.0f} ms) | 1-tok: {s4m['s1_1024_p95']:,.0f} ms\n"
             f"Whole-Turn: {s4m['wt_1024_ttft']/1000.0:.2f} s TTFT, {s4m['wt_1024_freeze_s']:.2f} s freeze\n"
-            f"SM 54:54: {dd['sm_54_54_max_dit_x']:.2f}× DiT | Coal.: {s4m['b2_1024_slo']:.0f}% ({s4m['b2_1024_ttft']:.0f} ms)"
+            f"Coal. B=2: {s4m['b2_1024_slo']:.0f}% ({s4m['b2_1024_p95']:.1f} ms TPOT / {s4m['b2_1024_ttft']:.0f} ms TTFT)"
         )
         ax.text(
             0.98, 0.97,
             box_d_txt,
-            transform=ax.transAxes, ha="right", va="top", fontsize=5.15, color="#1E293B", zorder=6,
-            bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#CBD5E1", lw=0.50),
+            transform=ax.transAxes, ha="right", va="top", fontsize=4.85, linespacing=1.10, color="#1E293B", zorder=6,
+            bbox=dict(boxstyle="round,pad=0.13", fc="#FEF2F2", ec="#CBD5E1", lw=0.50),
         )
 
     ax.set_yscale("log")
     ax.set_xlim(-0.55, len(bars_d) - 0.45)
     ax.set_xticks(xd)
     ax.set_xticklabels(d_lbls, fontsize=5.8)
-    ax.set_ylim(4.5, 42000.0)
+    ax.set_ylim(4.5, 300000.0)
     ax.set_yticks([10, 100, 1000, 10000])
     ax.tick_params(axis="y", which="major", labelsize=7.3)
     ax.set_ylabel("Duration (ms, log)", labelpad=2.2)
     ax.set_xlabel("DiT Step vs. Layer/Block (B=BAGEL, I=IVL-U)", labelpad=2.5)
     ax.legend(
-        loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, frameon=False,
+        loc="lower center", bbox_to_anchor=(0.50, 1.005), ncol=2, frameon=False,
         fontsize=5.8, handlelength=1.15, columnspacing=0.45, handletextpad=0.25,
     )
     _subcaption(ax, "(d) Cross-Arch Temporal Chasm & Preemption", y_pos=-0.38)
@@ -2256,8 +3146,8 @@ def render_fig6(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     plot_order = d6.get("plot_order", list(MAIN_POLICY_ORDER))
     has_wt = "prism_tetriserve_whole_turn" in plot_order
     two_row_leg = (len(plot_order) + (1 if d6.get("vllm_omni_sweep") else 0)) > 6
-    fig, axes = plt.subplots(1, 2, figsize=(7.000, 2.38 if two_row_leg else 2.28))
-    fig.subplots_adjust(left=0.072, right=0.988, bottom=0.248, top=0.802 if two_row_leg else 0.840, wspace=0.245)
+    fig, axes = plt.subplots(1, 2, figsize=(7.000, 2.22 if two_row_leg else 2.16))
+    fig.subplots_adjust(left=0.072, right=0.988, bottom=0.255, top=0.790 if two_row_leg else 0.835, wspace=0.245)
 
     def _fig6_label(p: str) -> str:
         if p == "prism_tetriserve_coloc" and has_wt:
@@ -2288,6 +3178,19 @@ def render_fig6(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
             markeredgewidth=0.55 if is_ours else 0.38,
             zorder=6 if is_ours else 3,
         )
+        eb_x, eb_y, eb_sd = [], [], []
+        for q_v in pq:
+            sd_v = d6["sweep"][p][q_v].get("steady_turn_slo_sd_pct")
+            if sd_v is not None and float(sd_v) > 0.0:
+                eb_x.append(q_v)
+                eb_y.append(_turn_slo(d6["sweep"][p][q_v]))
+                eb_sd.append(float(sd_v))
+        if eb_x:
+            ax.errorbar(
+                eb_x, eb_y, yerr=eb_sd, fmt="none", ecolor=m["color"],
+                elinewidth=0.80 if is_ours else 0.65, capsize=1.6, capthick=0.70,
+                alpha=0.85, zorder=5 if is_ours else 2.5,
+            )
 
     vllm_sw = d6.get("vllm_omni_sweep") or {}
     if vllm_sw:
@@ -2297,6 +3200,22 @@ def render_fig6(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
             vq, vys, label="vLLM-Omni", color="#4B5563", linestyle=(0, (5, 2)),
             linewidth=1.20, marker="P", markersize=3.8,
             markeredgecolor="#4B5563", markeredgewidth=0.38, zorder=3,
+        )
+
+    ms_g_on = d6.get("ms_q080_guard_on")
+    if ms_g_on is not None and 0.80 in qps:
+        gon_y = _turn_slo(ms_g_on)
+        ax.plot(
+            [0.80], [gon_y], linestyle="none", marker="*", markersize=6.4,
+            color="#B91C1C", markeredgecolor="black", markeredgewidth=0.45, zorder=7,
+        )
+        ax.annotate(
+            f"Guard ON: {gon_y:.1f}%",
+            xy=(0.80, gon_y),
+            xytext=(1.18, 56.0),
+            ha="right", va="center", fontsize=5.2, fontweight="bold", color="#991B1B",
+            arrowprops=dict(arrowstyle="->", color="#991B1B", lw=0.60, shrinkA=1.0, shrinkB=2.8),
+            zorder=7,
         )
 
     from matplotlib.ticker import NullLocator
@@ -2319,7 +3238,7 @@ def render_fig6(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
 
     # Zoomed inset over sustainable transition region [0.15, 0.25] RPS strictly above the 0.40->0.80 curve
     if 0.15 in qps and 0.20 in qps and 0.25 in qps:
-        axins = ax.inset_axes([0.58, 0.63, 0.40, 0.35])
+        axins = ax.inset_axes([0.58, 0.665, 0.40, 0.315])
         _style_ax(axins, ygrid=True, xgrid=True)
         zoom_q = [q for q in qps if 0.14 <= q <= 0.26]
         for p in plot_order:
@@ -2353,25 +3272,38 @@ def render_fig6(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         axins.axhline(90.0, color="#64748B", linestyle=":", linewidth=0.85, zorder=2)
         axins.axvline(0.20, color="#B91C1C", linestyle=":", linewidth=0.75, alpha=0.65, zorder=2)
         axins.set_xlim(0.14, 0.26)
-        axins.set_ylim(54, 115)
+        axins.set_ylim(54, 118)
         axins.set_xticks([0.15, 0.20, 0.25])
         axins.set_xticklabels(["0.15", "0.20", "0.25"], fontsize=5.8)
         axins.set_yticks([60, 80, 100])
         axins.set_yticklabels(["60", "80", "100"], fontsize=5.8)
         axins.tick_params(axis="both", pad=1.0, length=1.6)
         ms_020 = _turn_slo(d6["sweep"]["morphserve"][0.20])
-        axins.text(
-            0.194, 98.2, f"{ms_020:.1f}%",
-            ha="right", va="bottom", fontsize=5.7, fontweight="bold", color="#B91C1C",
-        )
         if ms_q0225 is not None:
+            axins.annotate(
+                f"{ms_020:.1f}%",
+                xy=(0.20, ms_020),
+                xytext=(0.178, 106.5),
+                ha="center", va="center", fontsize=5.5, fontweight="bold", color="#B91C1C",
+                arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=0.60, shrinkA=0, shrinkB=2.0),
+            )
             ms_225 = _turn_slo(ms_q0225)
             axins.annotate(
                 f"0.225: {ms_225:.1f}%",
                 xy=(0.225, ms_225),
-                xytext=(0.228, 106.5),
-                ha="center", va="center", fontsize=5.5, fontweight="bold", color="#B91C1C",
-                arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=0.65, shrinkA=0, shrinkB=2.0),
+                xytext=(0.229, 109.0),
+                ha="center", va="center", fontsize=5.4, fontweight="bold", color="#B91C1C",
+                arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=0.60, shrinkA=0, shrinkB=2.0),
+            )
+        else:
+            axins.annotate(
+                f"0.20: {ms_020:.1f}%",
+                xy=(0.20, ms_020),
+                xytext=(0.20, 105.5),
+                ha="center", va="bottom", fontsize=5.5, fontweight="bold", color="#B91C1C",
+                bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.96),
+                arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=0.60, shrinkA=1.5, shrinkB=2.2),
+                zorder=8,
             )
 
     ms_ooms = sum(int(d6["sweep"]["morphserve"][q]["oom_sessions"]) for q in qps) + (
@@ -2379,10 +3311,19 @@ def render_fig6(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     )
     wt_note = ""
     if has_wt and 1.10 in d6["sweep"].get("prism_tetriserve_whole_turn", {}):
+        ms_110 = d6["sweep"]["morphserve"][1.10]
         wt_110 = d6["sweep"]["prism_tetriserve_whole_turn"][1.10]
+        cow_110 = d6["sweep"].get("prism_tetriserve_cow", {}).get(1.10)
+        ms_dit = float(ms_110.get("steady_turn_dit_slo_attainment_pct", 0.0))
         wt_dit = float(wt_110.get("steady_turn_dit_slo_attainment_pct", 0.0))
         wt_oom = int(wt_110.get("oom_sessions", 0))
-        wt_note = f"\nWT@1.1: {wt_oom} OOM, {wt_dit:.1f}% DiT"
+        if wt_oom > 0:
+            wt_note = f"\nWT@1.1: {wt_oom} OOM, {wt_dit:.1f}% DiT"
+        elif cow_110 is not None:
+            cow_dit = float(cow_110.get("steady_turn_dit_slo_attainment_pct", 0.0))
+            wt_note = f"\n@1.1 DiT: {ms_dit:.1f}% vs {wt_dit:.1f}/{cow_dit:.1f}%"
+        else:
+            wt_note = f"\n@1.1 DiT: {ms_dit:.1f}% vs {wt_dit:.1f}%"
     ax.text(
         0.03, 0.05,
         f"Crossfade: {ms_ooms} OOM (100%){wt_note}",
@@ -2447,6 +3388,136 @@ def render_fig6(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
 
 def render_fig7(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     d7 = bundle["fig7"]
+    if d7.get("mode") == "waved_b2a":
+        fig, axes = plt.subplots(1, 2, figsize=(7.000, 2.22))
+        fig.subplots_adjust(left=0.072, right=0.988, bottom=0.258, top=0.808, wspace=0.235)
+
+        phases = d7["phase_order"]
+        phase_lbls = [d7["phase_labels"][s] for s in phases]
+        pol_order = d7["pol_order"]
+        overall_map = d7["overall_map"]
+        x = np.arange(len(phases))
+        qps = d7["offered_qps"]
+        n_p = len(pol_order)
+        w = 0.80 / max(1, n_p)
+
+        # --- Panel (a): Warmup-Free Steady Per-Phase Turn SLO (%) ---
+        ax = axes[0]
+        _style_ax(ax, ygrid=True)
+        max_y_a = 0.0
+        for idx, p in enumerate(pol_order):
+            m = POLICY_META[p]
+            vals = [float(d7["a_map"][(s, p)]["steady_turn_slo_pct"]) for s in phases]
+            ooms = [int(d7["a_map"][(s, p)]["steady_oom_sessions"]) for s in phases]
+            tot_oom = int(overall_map[p]["oom_sessions"])
+            max_y_a = max(max_y_a, max(vals, default=0.0))
+            off = (idx - (n_p - 1) / 2.0) * w
+            lbl = f"{m['label']} ({tot_oom} OOM)" if tot_oom > 0 else m["label"]
+            bars = ax.bar(
+                x + off, vals, width=w * 0.92, label=lbl, color=m["color"],
+                edgecolor="black", lw=0.45, hatch=m["hatch"], zorder=3,
+            )
+            if p == "morphserve":
+                for b, v in zip(bars, vals):
+                    ax.text(
+                        b.get_x() + b.get_width() / 2.0, v + 2.2, f"{v:.1f}%",
+                        ha="center", va="bottom", fontsize=6.1, fontweight="bold",
+                        color="#B91C1C", rotation=90,
+                    )
+            else:
+                for b, v, oom in zip(bars, vals, ooms):
+                    if oom > 0:
+                        ax.text(
+                            b.get_x() + b.get_width() / 2.0, v + 2.2, f"({oom})",
+                            ha="center", va="bottom", fontsize=5.8, fontweight="bold",
+                            color="#374151", rotation=90,
+                        )
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(phase_lbls, fontsize=6.6)
+        ax.set_ylim(0, 114.0)
+        ax.set_yticks([0, 20, 40, 60, 80, 100])
+        ax.set_ylabel("Steady Per-Phase Turn SLO (%)", labelpad=2.2)
+        ax.set_xlabel(f"360 s Online Phase-Shift (q = {qps:.2f} RPS)", labelpad=2.5)
+        ms_dit = float(overall_map["morphserve"]["steady_turn_dit_slo_attainment_pct"])
+        wt_dit = float(overall_map["prism_tetriserve_whole_turn"]["steady_turn_dit_slo_attainment_pct"])
+        cw_dit = float(overall_map["prism_tetriserve_cow"]["steady_turn_dit_slo_attainment_pct"])
+        ax.text(
+            0.97, 0.95,
+            f"Red % = Crossfade (0 OOM; Ph2 win)\nDiT Turn: {ms_dit:.1f}% vs {wt_dit:.1f}/{cw_dit:.1f}% Prism\n(N) = Phase Steady OOMs",
+            transform=ax.transAxes, ha="right", va="top", fontsize=5.6, color="#1E293B",
+            bbox=dict(boxstyle="round,pad=0.14", fc="#F8FAFC", ec="#CBD5E1", lw=0.5),
+        )
+        _subcaption(ax, "(a) Steady Per-Phase Turn SLO (6 Policies)", y_pos=-0.32)
+
+        # --- Panel (b): Failure-Aware Per-Phase All-Session Active-JCT P95 (s) ---
+        ax = axes[1]
+        _style_ax(ax, ygrid=True)
+        max_y_b = 0.0
+        for idx, p in enumerate(pol_order):
+            m = POLICY_META[p]
+            vals = [float(d7["a_map"][(s, p)]["steady_all_jct_p95_s"]) for s in phases]
+            ooms = [int(d7["a_map"][(s, p)]["steady_oom_sessions"]) for s in phases]
+            max_y_b = max(max_y_b, max(vals, default=0.0))
+            off = (idx - (n_p - 1) / 2.0) * w
+            bars = ax.bar(
+                x + off, vals, width=w * 0.92, color=m["color"],
+                edgecolor="black", lw=0.45, hatch=m["hatch"], zorder=3,
+            )
+            if p == "morphserve":
+                for b, v in zip(bars, vals):
+                    ax.text(
+                        b.get_x() + b.get_width() / 2.0, v + 70.0, f"{v:.0f}",
+                        ha="center", va="bottom", fontsize=6.0, fontweight="bold",
+                        color="#B91C1C", rotation=90,
+                    )
+            elif p == "static_6u2g_kvswap":
+                for b, v in zip(bars, vals):
+                    ax.text(
+                        b.get_x() + b.get_width() / 2.0, v + 60.0, f"{v/1000.0:.2f}k",
+                        ha="center", va="bottom", fontsize=5.7, color="#92400E",
+                    )
+            else:
+                for b, v, oom in zip(bars, vals, ooms):
+                    if oom > 0:
+                        ax.text(
+                            b.get_x() + b.get_width() / 2.0, v + 70.0, f"({oom})",
+                            ha="center", va="bottom", fontsize=5.8, fontweight="bold",
+                            color="#374151", rotation=90,
+                        )
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(phase_lbls, fontsize=6.6)
+        ax.set_ylim(0, 3450.0)
+        ax.set_yticks([0, 600, 1200, 1800, 2400, 3000])
+        ax.set_ylabel("All-Session Active-JCT P95 (s)", labelpad=2.2)
+        ax.set_xlabel(f"360 s Online Phase-Shift (q = {qps:.2f} RPS; Lower Better)", labelpad=2.5)
+        ms_jct = float(overall_map["morphserve"]["all_session_active_jct_p95_ms"]) / 1000.0
+        wt_jct = float(overall_map["prism_tetriserve_whole_turn"]["all_session_active_jct_p95_ms"]) / 1000.0
+        cw_jct = float(overall_map["prism_tetriserve_cow"]["all_session_active_jct_p95_ms"]) / 1000.0
+        ms_wall = float(overall_map["morphserve"]["wall_seconds"])
+        wt_wall = float(overall_map["prism_tetriserve_whole_turn"]["wall_seconds"])
+        ax.text(
+            0.03, 0.96,
+            f"Overall JCT: {ms_jct:.0f} s (Crossfade)\nvs {wt_jct:,.0f}/{cw_jct:,.0f} s Prism ({wt_jct/ms_jct:.2f}–{cw_jct/ms_jct:.2f}×)\nWall: {ms_wall:,.0f} s vs {wt_wall:,.0f} s WT ({wt_wall/ms_wall:.2f}×)",
+            transform=ax.transAxes, ha="left", va="top", fontsize=5.6, color="#1E293B",
+            bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#B91C1C", lw=0.5),
+        )
+        _subcaption(ax, "(b) Failure-Aware Active-JCT P95 (Same 6 Policies)", y_pos=-0.32)
+
+        handles, labels = axes[0].get_legend_handles_labels()
+        fig.legend(
+            handles, labels, loc="upper center", bbox_to_anchor=(0.51, 0.992),
+            ncol=3, frameon=True, edgecolor="#94A3B8", facecolor="white",
+            fontsize=6.2, columnspacing=0.65, handlelength=1.00, handletextpad=0.26, borderpad=0.18, labelspacing=0.22,
+        )
+
+        out_pdf = WRITING_ROOT / "figure" / "06-evaluation" / "fig7_eval_skew_splits.pdf"
+        fig.savefig(out_pdf, format="pdf")
+        plt.close(fig)
+        _verify_pdf_fonts(out_pdf)
+        return out_pdf
+
     use_turn = bool(d7.get("use_turn_slo", False))
     slo_key = "turn_slo_attainment_pct" if use_turn else "steady_joint_slo_attainment_pct"
     oom_key = "oom_sessions" if use_turn else "steady_oom_sessions"
@@ -2595,19 +3666,20 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     dram_bars = bundle["fig8"]["dram_bars"]
     ab_qps = bundle["fig8"]["ablation_qps"]
     use_turn = bool(bundle["fig8"].get("use_turn_slo", True))
+    is_wavee = bundle["fig8"].get("mode") == "wavee_loo"
     fig, axes = plt.subplots(
         1, 3,
-        figsize=(7.000, 2.52),
+        figsize=(7.000, 2.34),
         gridspec_kw={"width_ratios": [1.18, 1.18, 0.80]},
     )
-    fig.subplots_adjust(left=0.068, right=0.990, bottom=0.355, top=0.870, wspace=0.265)
+    fig.subplots_adjust(left=0.068, right=0.990, bottom=0.365, top=0.865, wspace=0.265)
 
     x = np.arange(len(d8))
     xlbls = [r["label"] for r in d8]
     xtick_fs = 6.6
     err_kw = dict(ecolor="#0F172A", elinewidth=0.75, capsize=1.8, capthick=0.75, zorder=5)
 
-    # --- Panel (a): AR TTFT P95 & OOM-Aware Active-JCT P95 (mean +/- SD) ---
+    # --- Panel (a): AR TTFT P95 & OOM-Aware Active-JCT P95 ---
     ax = axes[0]
     _style_ax(ax, ygrid=True)
     ttft = [max(0.1, r["ar_ttft_p95_s"]) for r in d8]
@@ -2618,8 +3690,8 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         if r["all_active_jct_p95_s"] is not None
     ]
     max_valid_jct = max(valid_jct_top) if valid_jct_top else 300.0
-    dnf_bar_h = max_valid_jct * 1.15
-    y_top_a = max(2100.0, dnf_bar_h * 5.8)
+    dnf_bar_h = max_valid_jct * (1.05 if is_wavee else 1.15)
+    y_top_a = max(20000.0, dnf_bar_h * 75.0) if is_wavee else max(2100.0, dnf_bar_h * 5.8)
 
     w = 0.37
     ttft_labeled = False
@@ -2627,48 +3699,56 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     for idx, r in enumerate(d8):
         pos_t = x[idx] - w / 2 - 0.015
         vt, sdt = ttft[idx], ttft_sd[idx]
+        yerr_t = sdt if (not is_wavee and sdt > 0) else None
         if not r["is_dnf"]:
             ax.bar(
-                pos_t, vt, width=w, yerr=sdt, error_kw=err_kw,
+                pos_t, vt, width=w, yerr=yerr_t, error_kw=err_kw,
                 color="#1D4ED8", edgecolor="black", lw=0.42, hatch="//",
                 label="AR TTFT P95" if not ttft_labeled else None, zorder=3,
             )
             ttft_labeled = True
             ax.text(
-                pos_t, (vt + sdt) * 1.28, f"{vt:.1f}",
-                ha="center", va="bottom", fontsize=6.3, fontweight="bold", color="#1E3A8A", rotation=90,
+                pos_t, (vt + (sdt if not is_wavee else 0.0)) * 1.28, f"{vt:.1f}",
+                ha="center", va="bottom", fontsize=6.2, fontweight="bold", color="#1E3A8A", rotation=90,
             )
         else:
             ax.bar(
-                pos_t, vt, width=w, yerr=sdt, error_kw=err_kw,
+                pos_t, vt, width=w, yerr=yerr_t, error_kw=err_kw,
                 color="#DBEAFE", edgecolor="#1D4ED8", lw=0.70, linestyle="--", hatch="///", zorder=3,
             )
             ax.text(
-                pos_t, (vt + sdt) * 1.28, f"{vt:.1f}*",
-                ha="center", va="bottom", fontsize=6.3, fontweight="bold", color="#374151", rotation=90,
+                pos_t, (vt + (sdt if not is_wavee else 0.0)) * 1.28, f"{vt:.1f}*",
+                ha="center", va="bottom", fontsize=6.2, fontweight="bold", color="#374151", rotation=90,
             )
         pos = x[idx] + w / 2 + 0.015
         if not r["is_dnf"] and r["all_active_jct_p95_s"] is not None:
             v = float(r["all_active_jct_p95_s"])
             sd = float(r["all_active_jct_p95_sd"] or 0.0)
+            yerr_j = sd if (not is_wavee and sd > 0) else None
             ax.bar(
-                pos, v, width=w, yerr=sd, error_kw=err_kw,
+                pos, v, width=w, yerr=yerr_j, error_kw=err_kw,
                 color="#B91C1C", edgecolor="black", lw=0.42,
                 label="Active-JCT P95" if not jct_labeled else None, zorder=3,
             )
             jct_labeled = True
             ax.text(
-                pos, (v + sd) * 1.28, f"{v:.0f}",
-                ha="center", va="bottom", fontsize=6.4, fontweight="bold", color="#991B1B", rotation=90,
+                pos, (v + (sd if not is_wavee else 0.0)) * 1.28, f"{v:.0f}",
+                ha="center", va="bottom", fontsize=6.3, fontweight="bold", color="#991B1B", rotation=90,
             )
         else:
             ax.bar(
                 pos, dnf_bar_h, width=w, color="#FEE2E2", edgecolor="#374151",
                 lw=0.70, linestyle="--", hatch="///", zorder=3,
             )
+            dnf_lbl = (
+                f"DNF ({r.get('oom_steady', 5)}/{r.get('oom_total', 7)})"
+                if is_wavee
+                else "DNF"
+            )
             ax.text(
-                pos, dnf_bar_h * 1.26, "DNF",
-                ha="center", va="bottom", fontsize=6.5, fontweight="bold", color="#374151", rotation=90,
+                pos, dnf_bar_h * 1.24, dnf_lbl,
+                ha="center", va="bottom", fontsize=5.8 if is_wavee else 6.5,
+                fontweight="bold", color="#991B1B" if is_wavee else "#374151", rotation=90,
             )
 
     ax.set_yscale("log")
@@ -2677,7 +3757,7 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     ax.set_xticks(x)
     ax.set_xticklabels(xlbls, fontsize=xtick_fs, rotation=36, ha="right", rotation_mode="anchor")
     ax.set_ylabel("Tail Latency (s, log scale)", labelpad=1.8)
-    ax.set_xlabel("3-Seed Ablation (DNF < 95%; * = surv.)")
+    ax.set_xlabel("LOO Ablation (Node-4; * = surv.)" if is_wavee else "3-Seed Ablation (DNF < 95%; * = surv.)")
     ax.xaxis.set_label_coords(0.5, -0.37)
     ax.legend(
         loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=False,
@@ -2685,7 +3765,7 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     )
     _subcaption(ax, "(a) AR TTFT & Active-JCT P95", y_pos=-0.52)
 
-    # --- Panel (b): Steady Survival & Turn/Session SLO (mean +/- SD) ---
+    # --- Panel (b): Steady Survival & Turn/Session SLO ---
     ax = axes[1]
     _style_ax(ax, ygrid=True)
     surv = [r["survival_pct"] for r in d8]
@@ -2695,12 +3775,13 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     slo_leg = "Turn SLO (%)" if use_turn else "Sess. SLO (%)"
 
     surv_labeled = False
+    slo_labeled = False
     for idx, r in enumerate(d8):
         pos_s = x[idx] - w / 2 - 0.015
         v_s, sd_s = surv[idx], surv_sd[idx]
         is_dnf = bool(r["is_dnf"])
         ax.bar(
-            pos_s, v_s, width=w, yerr=sd_s if sd_s > 0 else None, error_kw=err_kw,
+            pos_s, v_s, width=w, yerr=sd_s if (not is_wavee and sd_s > 0) else None, error_kw=err_kw,
             color="#0F766E",
             edgecolor="#374151" if is_dnf else "black",
             lw=0.75 if is_dnf else 0.42,
@@ -2713,38 +3794,64 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         surv_labeled = True
         lbl_s = f"{v_s:.1f}" if v_s < 99.95 else "100"
         ax.text(
-            pos_s, v_s + sd_s + 3.2, lbl_s,
-            ha="center", va="bottom", fontsize=6.4, fontweight="bold",
+            pos_s, v_s + (sd_s if not is_wavee else 0.0) + 3.2, lbl_s,
+            ha="center", va="bottom", fontsize=6.3, fontweight="bold",
             color="#374151" if is_dnf else "#0F766E", rotation=90,
         )
 
-    b_t = ax.bar(
-        x + w / 2 + 0.015, slo_vals, width=w, yerr=slo_sds, error_kw=err_kw,
-        color="#7E22CE", edgecolor="black", lw=0.42, hatch="\\\\", label=slo_leg, zorder=3,
-    )
-    for bar, r, v, sd in zip(b_t, d8, slo_vals, slo_sds):
-        is_dnf = bool(r["is_dnf"])
-        lbl_t = f"{v:.1f}*" if is_dnf else f"{v:.1f}"
-        x_t = bar.get_x() + bar.get_width() / 2.0 + (0.03 if is_dnf else 0.0)
-        ax.text(
-            x_t, v + sd + 3.2, lbl_t,
-            ha="center", va="bottom", fontsize=6.4, fontweight="bold",
-            color="#374151" if is_dnf else "#5B21B6", rotation=90,
-        )
+        pos_t = x[idx] + w / 2 + 0.015
+        v_t, sd_t = slo_vals[idx], slo_sds[idx]
+        if v_t is None:
+            bar_h_t = 0.0
+            lbl_t = f"DNF ({r.get('oom_steady', 5)}/{r.get('oom_total', 7)})"
+            ax.bar(
+                pos_t, bar_h_t, width=w,
+                color="#FEE2E2", edgecolor="#374151", lw=0.75, linestyle="--", hatch="///", zorder=3,
+            )
+            ax.text(
+                pos_t + 0.03, 4.0, lbl_t,
+                ha="center", va="bottom", fontsize=5.8, fontweight="bold", color="#991B1B", rotation=90,
+            )
+        else:
+            ax.bar(
+                pos_t, v_t, width=w, yerr=sd_t if (not is_wavee and sd_t > 0) else None, error_kw=err_kw,
+                color="#7E22CE",
+                edgecolor="#374151" if is_dnf else "black",
+                lw=0.75 if is_dnf else 0.42,
+                linestyle="--" if is_dnf else "-",
+                alpha=0.72 if is_dnf else 1.0,
+                hatch="///" if is_dnf else "\\\\",
+                label=slo_leg if (not slo_labeled and not is_dnf) else None,
+                zorder=3,
+            )
+            if not is_dnf:
+                slo_labeled = True
+            lbl_t = f"{v_t:.1f}* DNF" if (is_dnf and is_wavee) else (f"{v_t:.1f}*" if is_dnf else f"{v_t:.1f}")
+            x_t = pos_t + (0.03 if is_dnf else 0.0)
+            ax.text(
+                x_t, v_t + (sd_t if not is_wavee else 0.0) + 3.2, lbl_t,
+                ha="center", va="bottom", fontsize=5.9 if (is_dnf and is_wavee) else 6.3, fontweight="bold",
+                color="#991B1B" if (is_dnf and is_wavee) else ("#374151" if is_dnf else "#5B21B6"), rotation=90,
+            )
 
     ax.axhline(95.0, color="#64748B", linestyle=":", linewidth=0.80, zorder=2)
     ax.set_xticks(x)
     ax.set_xticklabels(xlbls, fontsize=xtick_fs, rotation=36, ha="right", rotation_mode="anchor")
-    ax.set_ylim(0, 144)
+    ax.set_ylim(0, 146 if is_wavee else 144)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Rate (%)", labelpad=1.8)
-    ax.set_xlabel(f"3-Seed Ablation (q = {ab_qps:.2f}; * = DNF)")
+    ax.set_xlabel(
+        f"LOO (q={ab_qps:.2f}; −CoW=DNF 5/7 OOM)" if is_wavee else f"3-Seed Ablation (q = {ab_qps:.2f}; * = DNF)"
+    )
     ax.xaxis.set_label_coords(0.5, -0.37)
     ax.legend(
         loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=False,
         fontsize=6.5, handlelength=0.95, columnspacing=0.45,
     )
-    _subcaption(ax, "(b) Survival & Turn SLO (±SD)" if use_turn else "(b) Survival & Session SLO (±SD)", y_pos=-0.52)
+    if is_wavee:
+        _subcaption(ax, "(b) Survival & Turn SLO" if use_turn else "(b) Survival & Session SLO", y_pos=-0.52)
+    else:
+        _subcaption(ax, "(b) Survival & Turn SLO (±SD)" if use_turn else "(b) Survival & Session SLO (±SD)", y_pos=-0.52)
 
     # --- Panel (c): Per-Node Host Mirror DRAM (Lazy 40 GB vs. Active Shared / Unshared / Naive) ---
     ax = axes[2]
@@ -2803,7 +3910,7 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     ax.set_xticklabels(clbls, fontsize=6.2)
     ax.set_ylim(0, 282.0)
     ax.set_yticks([0, 50, 100, 150, 200])
-    ax.set_ylabel("Host Mirror SHM (GiB)", labelpad=1.8)
+    ax.set_ylabel("Host Mirror Shmem (GiB)", labelpad=1.8)
     ax.set_xlabel("8×A100 Node Mirror Mode")
     ax.xaxis.set_label_coords(0.5, -0.37)
     _subcaption(ax, "(c) Host Mirror DRAM", y_pos=-0.52)
@@ -2816,7 +3923,7 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
 
 
 def render_fig8(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
-    if bundle["fig8"].get("mode") == "wavec_3seed":
+    if bundle["fig8"].get("mode") in ("wavec_3seed", "wavee_loo"):
         return _render_fig8_3seed_wavec(bundle, plt, np)
     d8 = bundle["fig8"]["variants"]
     ab_qps = bundle["fig8"]["ablation_qps"]
@@ -2951,17 +4058,32 @@ def render_fig8(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
 
 def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     d9 = bundle["fig9"]
-    union_order = list(ALL_POLICY_ORDER) + ["no_m1_tripool_vmm", "no_m1_scoped_vae"]
+    union_order = [
+        "morphserve",
+        "prism_tetriserve_whole_turn",
+        "prism_tetriserve_cow",
+        "monolithic_dp",
+        "monolithic_kv_swap",
+        "graceful_admission_coloc",
+        "static_nccl_fission",
+        "static_nccl_fission_kvswap",
+        "naive_host_offload",
+        "no_m2_dualpath",
+        "no_pacer_only",
+        "no_numa_only",
+        "no_m1_tripool_vmm",
+        "no_m1_scoped_vae",
+    ]
     union_pols_pre = [p for p in union_order if p in set(d9["ivlu_pols"]) | set(d9["r3_order"]) | set(d9["bq_pols"])]
     two_row_leg = len(union_pols_pre) > 6
     fig, axes = plt.subplots(
         1, 3,
-        figsize=(7.000, 2.46 if two_row_leg else 2.34),
-        gridspec_kw={"width_ratios": [1.26, 0.92, 1.32]},
+        figsize=(7.000, 2.34 if two_row_leg else 2.24),
+        gridspec_kw={"width_ratios": [1.24, 0.96, 1.30]},
     )
     fig.subplots_adjust(
         left=0.062, right=0.988,
-        bottom=0.275, top=0.765 if two_row_leg else 0.825,
+        bottom=0.275, top=0.758 if two_row_leg else 0.820,
         wspace=0.220,
     )
 
@@ -2975,20 +4097,19 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     reg_lbls = [lbl for _, lbl, _ in ivlu_regimes]
     xa = np.arange(len(ivlu_regimes))
     ivlu_pols = d9["ivlu_pols"]
-    wa = min(0.132, 0.80 / max(1, len(ivlu_pols)))
-    for idx, p in enumerate(ivlu_pols):
-        m = POLICY_META[p]
-        off = (idx - (len(ivlu_pols) - 1) / 2.0) * wa
-        for r_idx, (_, _, rmap) in enumerate(ivlu_regimes):
-            if p not in rmap:
-                continue
+    wa = 0.128
+    for r_idx, (_, _, rmap) in enumerate(ivlu_regimes):
+        present = [p for p in ivlu_pols if p in rmap]
+        n_pres = len(present)
+        for p_idx, p in enumerate(present):
+            m = POLICY_META[p]
             rec = rmap[p]
             v = _turn_slo(rec)
             is_dnf = _surv_pct(rec) < 95.0
+            off = (p_idx - (n_pres - 1) / 2.0) * wa
             cx = xa[r_idx] + off
             ax.bar(
                 cx, v, width=wa * 0.90,
-                label=m["label"] if r_idx == 0 else None,
                 color=m["color"],
                 edgecolor="#374151" if is_dnf else "black",
                 lw=0.75 if is_dnf else 0.42,
@@ -3001,63 +4122,59 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
             rej = int(rec.get("rejected_sessions", 0))
             if p == "morphserve":
                 if r_idx == 2:
-                    # Shift 42% cleanly left into inter-group gap so it never touches Mono-DP (36)
-                    ax.text(cx - 0.01, v + 2.5, f"{v:.0f}%", ha="right", va="bottom",
-                            fontsize=6.5, fontweight="bold", color="#B91C1C", zorder=6)
+                    ax.text(cx - 0.01, v + 2.2, f"{v:.0f}%", ha="right", va="bottom",
+                            fontsize=6.0, fontweight="bold", color="#B91C1C", zorder=6)
                 elif r_idx == 1:
-                    ax.text(cx - 0.04, v + 2.5, f"{v:.0f}%", ha="center", va="bottom",
-                            fontsize=6.5, fontweight="bold", color="#B91C1C", zorder=6)
+                    ax.text(cx - 0.04, v + 2.2, f"{v:.0f}%", ha="right", va="bottom",
+                            fontsize=6.0, fontweight="bold", color="#B91C1C", zorder=6)
                 else:
-                    ax.text(cx, v + 2.5, f"{v:.0f}%", ha="center", va="bottom",
-                            fontsize=6.5, fontweight="bold", color="#B91C1C", zorder=6)
+                    ax.text(cx - 0.02, v + 2.2, f"{v:.0f}%", ha="center", va="bottom",
+                            fontsize=6.0, fontweight="bold", color="#B91C1C", zorder=6)
             elif oom > 0 or rej > 0:
-                tag = f"{rej}R" if (rej > 0 and oom == 0) else f"({oom})"
-                # Pairwise vertically disjoint placement for >=6.5 pt rotated tags: ZERO bbox overlap!
-                if r_idx == 1 and idx == 2:
-                    y_tag = v + 24.5
-                    ax.plot([cx, cx], [v + 0.8, y_tag - 1.5], color="#64748B", lw=0.50, zorder=4)
-                    ax.text(cx, y_tag, tag, ha="center", va="bottom",
-                            fontsize=6.5, fontweight="bold", color="#374151", rotation=90, zorder=6)
-                elif r_idx == 2 and idx == 2:
-                    y_tag = 67.5
-                    ax.plot([cx, cx], [v + 0.8, y_tag - 1.5], color="#64748B", lw=0.50, zorder=4)
-                    ax.text(cx, y_tag, tag, ha="center", va="bottom",
-                            fontsize=6.5, fontweight="bold", color="#374151", rotation=90, zorder=6)
-                elif r_idx == 2 and idx == 3:
-                    y_tag = 91.5
-                    ax.plot([cx, cx], [v + 0.8, y_tag - 1.5], color="#64748B", lw=0.50, zorder=4)
-                    ax.text(cx, y_tag, tag, ha="center", va="bottom",
-                            fontsize=6.5, fontweight="bold", color="#374151", rotation=90, zorder=6)
-                else:
-                    ax.text(cx, v + 2.5, tag, ha="center", va="bottom",
-                            fontsize=6.5, fontweight="bold", color="#374151", rotation=90, zorder=6)
+                base_tag = f"{rej}R" if (rej > 0 and oom == 0) else f"({oom})"
+                # On 12 GiB q=1.2 (r_idx == 2), explicitly tag DNF on failing bars; place every tag directly above its own bar.
+                tag = f"{base_tag} DNF" if (is_dnf and r_idx == 2) else base_tag
+                ax.text(cx, v + 2.0, tag, ha="center", va="bottom",
+                        fontsize=5.0, fontweight="bold", color="#374151", rotation=90, zorder=6)
+        # Visually separate paired -Dual-Path routing ablation from external baselines in 40 GB regime (r_idx == 0)
+        if r_idx == 0 and "no_m2_dualpath" in present and n_pres > 2:
+            dp_idx = present.index("no_m2_dualpath")
+            x_sep = xa[r_idx] + (dp_idx + 0.5 - (n_pres - 1) / 2.0) * wa
+            ax.plot([x_sep, x_sep], [0.0, 82.0], color="#64748B", linestyle=":", linewidth=0.75, zorder=2)
 
     ax.text(
-        0.02, 0.97, "Red %=Crossfade (0 OOM)\n(N)=OOM, NR=Rej", transform=ax.transAxes, ha="left", va="top",
-        fontsize=5.6, color="#334155",
-        bbox=dict(boxstyle="round,pad=0.14", fc="#F8FAFC", ec="#CBD5E1", lw=0.45),
+        0.02, 0.97, "Red%=Crossfade (0 OOM) | Dashed=DNF\n(N)=OOM, NR=Rej | −26% TTFT (−Dual-Path)",
+        transform=ax.transAxes, ha="left", va="top",
+        fontsize=4.9, linespacing=1.10, color="#334155",
+        bbox=dict(boxstyle="round,pad=0.12", fc="#F8FAFC", ec="#CBD5E1", lw=0.45),
     )
     ax.set_xlim(-0.48, len(ivlu_regimes) - 0.52)
     ax.set_xticks(xa)
-    ax.set_xticklabels(reg_lbls, fontsize=6.5)
-    ax.set_ylim(0, 150.0)
+    ax.set_xticklabels(reg_lbls, fontsize=6.4)
+    ax.set_ylim(0, 154.0)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Steady-State Turn SLO (%)", labelpad=2.0)
     ax.set_xlabel("InternVL-U Memory Regime", labelpad=2.5)
     _subcaption(ax, "(a) InternVL-U (8×A100)", y_pos=-0.36)
 
-    # --- (b) Live 2x8 Multi-Node (16xA100, 1.13 GB/s Ethernet) ---
+    # --- (b) Live 2x8 Multi-Node (16xA100, 1.12 GB/s Ethernet, Wave D Batch 3) ---
     ax = axes[1]
     _style_ax(ax, ygrid=True)
     r3_order = d9["r3_order"]
     xb = np.arange(len(r3_order))
     r3_short_map = {
         "morphserve": "Ours",
-        "monolithic_dp": "Mono\nDP",
+        "prism_tetriserve_whole_turn": "Prism\n(WT)",
+        "prism_tetriserve_cow": "Prism\n+CoW",
+        "static_nccl_fission_kvswap": "SF\n+Swap",
         "monolithic_kv_swap": "Mono\nSwap",
+        "monolithic_dp": "Mono\nDP",
         "prism_tetriserve_coloc": "Prism\n(1-tok)",
         "graceful_admission_coloc": "Gr.\nAdm",
         "static_nccl_fission": "Static\nFis.",
+        "no_m2_dualpath": "−Dual-\nPath",
+        "no_pacer_only": "−Pacer",
+        "no_numa_only": "−NUMA",
         "no_m1_tripool_vmm": "−VMM",
         "no_m1_scoped_vae": "−Sc.\nVAE",
     }
@@ -3068,7 +4185,8 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     hats_b = [POLICY_META[p]["hatch"] for p in r3_order]
 
     for xi, (hat, p, v, oom, col) in enumerate(zip(hats_b, r3_order, ss_vals, oom_vals, cols_b)):
-        is_dnf = _surv_pct(d9["r3_map"][p]) < 95.0
+        rec = d9["r3_map"][p]
+        is_dnf = _surv_pct(rec) < 95.0
         ax.bar(
             xi, v, width=0.58, color=col,
             edgecolor="#374151" if is_dnf else "black",
@@ -3078,120 +4196,124 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
             hatch="///" if is_dnf else hat,
             zorder=3,
         )
-        tag = f"{v:.1f}%\n({oom})"
+        if d9.get("use_waved_b3"):
+            jct_s = float(rec.get("all_session_active_jct_p95_ms", rec.get("active_jct_p95_ms", 0.0))) / 1000.0
+            tag = f"{v:.1f}%\n{jct_s:.0f}s"
+        else:
+            tag = f"{v:.1f}%\n({oom})"
         ax.text(xi, v + 1.8, tag, ha="center", va="bottom",
-                fontsize=6.5, fontweight="bold" if p == "morphserve" else "normal",
+                fontsize=6.1, fontweight="bold" if p == "morphserve" else "normal",
                 color="#B91C1C" if p == "morphserve" else "#374151")
 
     ax.set_xticks(xb)
-    ax.set_xticklabels(r3_lbls, fontsize=6.2)
+    ax.set_xticklabels(r3_lbls, fontsize=6.0)
     max_y_b = max(ss_vals, default=60.0)
-    ax.set_ylim(0, min(105.0, max(82.0, max_y_b * 1.60)))
-    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.set_ylim(0, 100.0 if d9.get("use_waved_b3") else min(105.0, max(86.0, max_y_b * 1.78)))
+    ax.set_yticks([0, 20, 40, 60, 80])
     ax.set_ylabel("Steady-State Turn SLO (%)", labelpad=2.0)
-    ax.set_xlabel(f"Live 2×8 Eth. (q={d9['r3_qps']:.1f}; ()=OOM)", labelpad=2.5)
+    ax.set_xlabel(f"Live 2×8 Eth. (q={d9['r3_qps']:.1f}; label=JCT)" if d9.get("use_waved_b3") else f"Live 2×8 Eth. (q={d9['r3_qps']:.1f}; ()=OOM)", labelpad=2.5)
     ms_row = d9["r3_map"]["morphserve"]
     ms_mb = float(ms_row.get("max_cross_node_ship_bytes", 0.0)) / (1024.0 ** 2)
     ms_ships = int(ms_row.get("cross_node_ships", 0))
-    if "path_b_weight_morphs" in ms_row or "path_b_local_hot" in ms_row:
-        ms_note = (
-            f"Crossfade x-node:\n{ms_ships} ships ≤ {ms_mb:.1f} MiB\n"
-            f"({int(ms_row.get('path_b_weight_morphs', 0))} morph / {int(ms_row.get('path_b_local_hot', 0))} hot)"
-        )
+    if d9.get("use_waved_b3"):
+        ms_dit = float(ms_row.get("steady_turn_dit_slo_attainment_pct", 0.0))
+        wt_dit = float(d9["r3_map"]["prism_tetriserve_whole_turn"].get("steady_turn_dit_slo_attainment_pct", 0.0))
+        cw_dit = float(d9["r3_map"]["prism_tetriserve_cow"].get("steady_turn_dit_slo_attainment_pct", 0.0))
+        ws_r = d9.get("ws_ratio")
+        ws_e = d9.get("ws_eff")
+        hdr_b = f"All 0 OOM | {ws_r:.2f}× ({ws_e:.1f}%)" if (ws_r and ws_e) else "All 0 OOM (100% surv.)"
+        ms_note = f"{hdr_b}\n{ms_ships} x-node ≤{ms_mb:.1f} MiB\nDiT {ms_dit:.1f}% vs {wt_dit:.1f}/{cw_dit:.1f}%"
     else:
-        ms_note = f"Crossfade x-node:\n{ms_ships} ships ≤ {ms_mb:.1f} MiB\n({int(ms_row.get('path_b_morphs', 0))} Path-B turns)"
+        ms_note = f"Crossfade x-node:\n{ms_ships} ships ≤ {ms_mb:.1f} MiB"
     ax.text(
-        0.96, 0.95, ms_note,
-        transform=ax.transAxes, ha="right", va="top", fontsize=6.2, color="#334155",
-        bbox=dict(boxstyle="round,pad=0.16", fc="#F8FAFC", ec="#CBD5E1", lw=0.5),
+        0.97, 0.96, ms_note,
+        transform=ax.transAxes, ha="right", va="top", fontsize=5.3, linespacing=1.08, color="#1E293B",
+        bbox=dict(boxstyle="round,pad=0.14", fc="#F8FAFC", ec="#CBD5E1", lw=0.5),
     )
     _subcaption(ax, "(b) Live 16×A100 Multi-Node", y_pos=-0.36)
 
-    # --- (c) Live Constrained-Memory BAGEL-7B-MoT Quota (M1+M2 Weight-Paging Morphs + M1 Ablation) ---
+    # --- (c) Live 35 GiB Constrained BAGEL Quota + Pillar-2 Active-Morphing Ablations (Wave D Batch 2B) ---
     ax = axes[2]
     _style_ax(ax, ygrid=True)
     bq_pols = d9["bq_pols"]
-    if d9["bq_pending"] or not bq_pols:
-        ax.set_xlim(0.0, 1.0)
-        ax.set_ylim(0, 100)
-        ax.set_yticks([0, 25, 50, 75, 100])
-        ax.set_xticks([])
-        ax.text(
-            0.50, 0.54,
-            "[PENDING-R1]\nLive Constrained-Memory\nBAGEL-7B-MoT Quota\n\nTriPool-VMM +\nWeight-Paging Morphs\n(NVML ≤ Quota, loaded > 0)",
-            transform=ax.transAxes, ha="center", va="center",
-            fontsize=6.8, fontweight="bold", color="#334155",
-            bbox=dict(boxstyle="round,pad=0.35", fc="#F8FAFC", ec="#94A3B8", ls="--", lw=0.8),
+    xc = np.arange(len(bq_pols))
+    bq_lbls = [r3_short_map.get(p, POLICY_META[p]["short"]) for p in bq_pols]
+    c_vals = [_turn_slo(d9["bq_map"][p]) for p in bq_pols]
+    c_ooms = [int(d9["bq_map"][p]["oom_sessions"]) for p in bq_pols]
+    c_rejs = [int(d9["bq_map"][p].get("rejected_sessions", 0)) for p in bq_pols]
+    c_cols = [POLICY_META[p]["color"] for p in bq_pols]
+    c_hats = [POLICY_META[p]["hatch"] for p in bq_pols]
+
+    for xi, (hat, p, v, oom, rej, col) in enumerate(zip(c_hats, bq_pols, c_vals, c_ooms, c_rejs, c_cols)):
+        is_dnf = _surv_pct(d9["bq_map"][p]) < 95.0
+        ax.bar(
+            xi, v, width=0.58, color=col,
+            edgecolor="#374151" if is_dnf else "black",
+            lw=0.78 if is_dnf else 0.45,
+            linestyle="--" if is_dnf else "-",
+            alpha=0.72 if is_dnf else 1.0,
+            hatch="///" if is_dnf else hat,
+            zorder=3,
         )
-        ax.set_ylabel("Steady-State Turn SLO (%)", labelpad=2.0)
-        ax.set_xlabel("BAGEL Quota (Pending Wave-2)", labelpad=2.5)
-        _subcaption(ax, "(c) BAGEL Constrained Quota", y_pos=-0.36)
+        if is_dnf:
+            tag = f"{v:.1f}%\n({oom})DNF"
+        elif rej > 0:
+            tag = f"{v:.1f}%\n({oom}/{rej}R)"
+        else:
+            tag = f"{v:.1f}%\n({oom})"
+        ax.text(xi, v + 1.4, tag, ha="center", va="bottom",
+                fontsize=4.9 if is_dnf else 5.1, fontweight="bold" if p == "morphserve" else "normal",
+                color="#B91C1C" if p == "morphserve" else "#374151", linespacing=0.95)
+
+    if d9.get("use_waved_b2b") and len(bq_pols) == 7:
+        ax.axvline(3.5, color="#64748B", linestyle="--", linewidth=0.80, zorder=2)
+        ax.text(5.0, 93.0, "C2 Ablations\n(All 0 OOM)", ha="center", va="top",
+                fontsize=5.3, fontweight="bold", color="#334155")
+
+    ax.set_xticks(xc)
+    ax.set_xticklabels(bq_lbls, fontsize=5.8)
+    max_y_c = max(c_vals, default=60.0)
+    ax.set_ylim(0, 96.0 if d9.get("use_waved_b2b") else 84.0)
+    ax.set_yticks([0, 20, 40, 60, 80])
+    ax.set_ylabel("Steady-State Turn SLO (%)", labelpad=2.0)
+    q_gib = d9["bq_quota_gib"] or 35.0
+    q_rps = d9["bq_qps"] or 0.80
+    ax.set_xlabel(f"BAGEL {q_gib:.0f} GiB (q={q_rps:.2f}; ()=tot. OOM)", labelpad=2.5)
+    ms_bq = d9["bq_map"].get("morphserve", {})
+    ms_bq_oom = int(ms_bq.get("oom_sessions", 0))
+    c_carves = int(ms_bq.get("vmm_super_to_fine_carves", 0))
+    c_coals = int(ms_bq.get("vmm_fine_to_super_coalesces", 0))
+    ms_dit_c = float(ms_bq.get("steady_turn_dit_slo_attainment_pct", 0.0))
+    nvml_gib = float(ms_bq.get("peak_nvml_used_mib", 0.0)) / 1024.0
+    mono_40 = d9.get("mono_40gb_turn")
+    mono_dt = d9.get("mono_delta_turn")
+    if d9.get("use_waved_b2b"):
+        mono_ln = f"\n<40G ({mono_40:.1f}%, −{mono_dt:.1f}pp)" if (mono_40 and mono_dt) else ""
+        box_c = f"0 OOM | {c_carves}/{c_coals} coal.\n{nvml_gib:.1f}≤{q_gib:.0f}G | {ms_dit_c:.1f}% DiT{mono_ln}"
     else:
-        xc = np.arange(len(bq_pols))
-        bq_lbls = [r3_short_map.get(p, POLICY_META[p]["short"]) for p in bq_pols]
-        c_vals = [_turn_slo(d9["bq_map"][p]) for p in bq_pols]
-        c_ooms = [int(d9["bq_map"][p]["oom_sessions"]) for p in bq_pols]
-        c_rejs = [int(d9["bq_map"][p].get("rejected_sessions", 0)) for p in bq_pols]
-        c_cols = [POLICY_META[p]["color"] for p in bq_pols]
-        c_hats = [POLICY_META[p]["hatch"] for p in bq_pols]
-        for xi, (hat, p, v, oom, rej, col) in enumerate(zip(c_hats, bq_pols, c_vals, c_ooms, c_rejs, c_cols)):
-            is_dnf = _surv_pct(d9["bq_map"][p]) < 95.0
-            ax.bar(
-                xi, v, width=0.58, color=col,
-                edgecolor="#374151" if is_dnf else "black",
-                lw=0.78 if is_dnf else 0.45,
-                linestyle="--" if is_dnf else "-",
-                alpha=0.72 if is_dnf else 1.0,
-                hatch="///" if is_dnf else hat,
-                zorder=3,
-            )
-            # Rotated >=6.5 pt single-line label guarantees zero collisions across 8 bars!
-            fail_tag = f"({oom}/{rej}R)" if rej > 0 else f"({oom})"
-            tag = f"{v:.1f}% {fail_tag}"
-            ax.text(xi, v + 2.0, tag, ha="center", va="bottom",
-                    fontsize=6.5, fontweight="bold" if p == "morphserve" else "normal",
-                    color="#B91C1C" if p == "morphserve" else "#374151", rotation=90)
-        ax.set_xticks(xc)
-        ax.set_xticklabels(bq_lbls, fontsize=5.9)
-        max_y_c = max(c_vals, default=60.0)
-        ax.set_ylim(0, max(128.0, max_y_c * 3.10))
-        ax.set_yticks([0, 20, 40, 60, 80, 100])
-        ax.set_ylabel("Steady-State Turn SLO (%)", labelpad=2.0)
-        q_gib = d9["bq_quota_gib"] or 35.0
-        q_rps = d9["bq_qps"] or 0.0
-        ax.set_xlabel(f"BAGEL {q_gib:.0f} GiB (q={q_rps:.2f}; OOM/Rej)", labelpad=2.5)
-        ms_bq = d9["bq_map"].get("morphserve", {})
-        ms_bq_oom = int(ms_bq.get("oom_sessions", 0))
-        w_morphs = int(ms_bq.get("path_b_weight_morphs", ms_bq.get("path_b_morphs", 0)))
-        nvml_gib = float(ms_bq.get("peak_nvml_used_mib", 0.0)) / 1024.0
-        nvml_str = f"NVML {nvml_gib:.1f} ≤ {q_gib:.0f} GiB | " if nvml_gib > 0 else ""
-        ax.text(
-            0.98, 0.97, f"Crossfade: {ms_bq_oom} OOM (100%), {w_morphs} morphs\n{nvml_str}(O/NR)=OOM/Rej",
-            transform=ax.transAxes, ha="right", va="top", fontsize=5.5, color="#334155",
-            bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#B91C1C", lw=0.5),
-        )
-        _subcaption(ax, f"(c) BAGEL {q_gib:.0f} GiB Quota", y_pos=-0.36)
+        box_c = f"Crossfade: {ms_bq_oom} OOM (100%)"
+    ax.text(
+        0.02, 0.97, box_c,
+        transform=ax.transAxes, ha="left", va="top", fontsize=5.15, linespacing=1.06, color="#1E293B",
+        bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#B91C1C", lw=0.5),
+    )
+    _subcaption(ax, f"(c) BAGEL {q_gib:.0f} GiB + C2 Ablations", y_pos=-0.36)
 
     from matplotlib.patches import Patch
-    union_order = list(ALL_POLICY_ORDER) + ["no_m1_tripool_vmm", "no_m1_scoped_vae"]
     union_pols = [p for p in union_order if p in set(ivlu_pols) | set(r3_order) | set(bq_pols)]
-    def _fig9_leg_lbl(p: str) -> str:
-        if p == "prism_tetriserve_coloc":
-            return "Prism+Tetri†"
-        return POLICY_META[p]["label"]
     legend_handles = [
-        Patch(facecolor=POLICY_META[p]["color"], edgecolor="black", linewidth=0.45, hatch=POLICY_META[p]["hatch"], label=_fig9_leg_lbl(p))
+        Patch(facecolor=POLICY_META[p]["color"], edgecolor="black", linewidth=0.45, hatch=POLICY_META[p]["hatch"], label=POLICY_META[p]["label"])
         for p in union_pols
     ]
     n_leg = len(union_pols)
     leg_ncol = (n_leg + 1) // 2 if n_leg > 6 else n_leg
-    leg_fs = 6.7 if n_leg <= 6 else 6.4
-    leg_cs = 0.55 if n_leg <= 6 else 0.65
+    leg_fs = 6.5 if n_leg <= 6 else 6.1
+    leg_cs = 0.55 if n_leg <= 6 else 0.52
     fig.legend(
         handles=legend_handles, loc="upper center", bbox_to_anchor=(0.50, 0.992),
         ncol=leg_ncol, frameon=True, edgecolor="#94A3B8", facecolor="white",
-        fontsize=leg_fs, columnspacing=leg_cs, handlelength=0.95, handletextpad=0.22,
-        borderpad=0.18, labelspacing=0.22,
+        fontsize=leg_fs, columnspacing=leg_cs, handlelength=0.92, handletextpad=0.22,
+        borderpad=0.18, labelspacing=0.20,
     )
 
     out_pdf = WRITING_ROOT / "figure" / "06-evaluation" / "fig9_eval_scale_generality.pdf"

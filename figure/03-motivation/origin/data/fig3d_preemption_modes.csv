@@ -6,5 +6,6 @@ BAGEL 1024^2 Step 1-tok (128t),ar_ttft_max_ms,1208.04,ms,whole_turn_1024_and_ivl
 BAGEL 1024^2 Whole-Turn (128t),ar_ttft_max_ms,1264.0,ms,whole_turn_1024_and_ivlu_profile.json
 BAGEL 1024^2 Whole-Turn (128t),max_dit_inter_step_gap_s,8.63,s,whole_turn_1024_and_ivlu_profile.json
 BAGEL 1024^2 Coalesced B=2 (128t),ar_ttft_max_ms,110.56,ms,whole_turn_1024_and_ivlu_profile.json
+BAGEL 1024^2 Coalesced B=2 (128t),ar_tpot_p95_ms,96.56,ms,whole_turn_1024_and_ivlu_profile.json
 BAGEL 1024^2 Coalesced B=2 (128t),tpot_slo_attainment_pct,100.0,%,whole_turn_1024_and_ivlu_profile.json
 Green-Ctx SM Split 54:54 (B=4),dit_concurrent_slowdown_x,1.88,x,branch2_green_ctx_pareto.json

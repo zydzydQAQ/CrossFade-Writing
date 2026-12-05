@@ -83,7 +83,7 @@ def build_fig2() -> VisioCanvas:
     c.box_pt(
         "PanelA_VAE", 196.0, 129.0, 38.3, 27.0,
         fc=BG_AMBER_MID, ec=COL_AMBER, lw=0.60, r_pt=1.0,
-        spans=[("VAE\n", True, 0), ("0.9–7.0 GiB\nSpike", False, 0)],
+        spans=[("VAE\n", True, 0), ("3.5–7.0 GiB\nSpike", False, 0)],
         fs=7.0, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
 

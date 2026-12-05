@@ -26,7 +26,7 @@ Sohaib Ahmad, Qizheng Yang, Haoliang Wang, Ramesh~K. Sitaraman, and Hui Guan.
 \bibitem{alibaba2026gentd26}
 {Alibaba Group}.
 \newblock {GenTD26}: Production generative-{AI} serving trace
-  (\texttt{cluster-trace-v2026-GenAI}).
+  (\texttt{cluster-\allowbreak trace-\allowbreak v2026-\allowbreak GenAI}).
 \newblock \url{https://github.com/alibaba/clusterdata}, 2026.
 
 \bibitem{bai2020pipeswitch}
@@ -62,7 +62,7 @@ Jae-Won Chung, Jeff~J. Ma, Jisang Ahn, Yizhuo Liang, Akshay Jajoo, Myungjin
 \newblock {Cornserve}: A distributed serving system for any-to-any multimodal
   models.
 \newblock In {\em Proceedings of the ACM Conference on AI and Agentic Systems
-  (CAIS)}, 2026.
+  (CAIS)}, pages 1316--1321, 2026.
 
 \bibitem{dao2024flashattention2}
 Tri Dao.
@@ -165,7 +165,7 @@ Mingcong Han, Hanze Zhang, Rong Chen, and Haibo Chen.
 \bibitem{he2025nondeterminism}
 Horace He and {Thinking Machines Lab}.
 \newblock Defeating nondeterminism in {LLM} inference.
-\newblock Thinking Machines Lab: Connectionism,
+\newblock Blog post,
   \url{https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/},
   2025.
 
@@ -369,6 +369,11 @@ Leigang Qu, Feng Cheng, Ziyan Yang, Qi~Zhao, Shanchuan Lin, Yichun Shi, Yicong
 \newblock {VINCIE}: Unlocking in-context image editing from video.
 \newblock arXiv preprint arXiv:2506.10941, 2025.
 
+\bibitem{yang2025qwen3}
+{Qwen Team}.
+\newblock {Qwen3} technical report.
+\newblock arXiv preprint arXiv:2505.09388, 2025.
+
 \bibitem{radford2021clip}
 Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
   Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
@@ -505,20 +510,6 @@ Yechen Xu, Yifei Wang, Nathanael Ren, Yiran Chen, and Danyang Zhuo.
   {GPUs}.
 \newblock In {\em Proceedings of the USENIX Symposium on Operating Systems
   Design and Implementation (OSDI)}, pages 2085--2101, 2026.
-
-\bibitem{yang2025qwen3}
-An~Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo~Zheng, Bowen
-  Yu, Chang Gao, Chengen Huang, Chenxu Lv, Chujie Zheng, Dayiheng Liu, Fan
-  Zhou, Fei Huang, Feng Hu, Hao Ge, Haoran Wei, Huan Lin, Jialong Tang, Jian
-  Yang, Jianhong Tu, Jianwei Zhang, Jianxin Yang, Jiaxi Yang, Jing Zhou,
-  Jingren Zhou, Junyang Lin, Kai Dang, Keqin Bao, Kexin Yang, Le~Yu, Lianghao
-  Deng, Mei Li, Mingfeng Xue, Mingze Li, Pei Zhang, Peng Wang, Qin Zhu, Rui
-  Men, Ruize Gao, Shixuan Liu, Shuang Luo, Tianhao Li, Tianyi Tang, Wenbiao
-  Yin, Xingzhang Ren, Xinyu Wang, Xinyu Zhang, Xuancheng Ren, Yang Fan, Yang
-  Su, Yichang Zhang, Yinger Zhang, Yu~Wan, Yuqiong Liu, Zekun Wang, Zeyu Cui,
-  Zhenru Zhang, Zhipeng Zhou, and Zihan Qiu.
-\newblock {Qwen3} technical report.
-\newblock arXiv preprint arXiv:2505.09388, 2025.
 
 \bibitem{yang2026diflow}
 Lingyun Yang, Suyi Li, Tianyu Feng, Xiaoxiao Jiang, Zhipeng Di, Weiyi Lu, Kan

@@ -81,7 +81,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Ctrl_M2_Box", 8.0, 128.8, 216.0, 40.2,
         fc=BG_BLUE_SOFT, ec=COL_BLUE, lw=0.62, r_pt=1.3,
-        text="P2: Dual-Path Router & H2D Pacer", fs=7.0, bold=True, col="#1E3A8A",
+        text="C2: Dual-Path Router & H2D Pacer", fs=7.0, bold=True, col="#1E3A8A",
         horz_align=1, vert_align=0, margin_top_pt=1.6,
     )
     c.box_pt(
@@ -108,7 +108,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Ctrl_M1_Box", 233.0, 128.8, 78.0, 40.2,
         fc=BG_RED_MIST, ec=COL_OURS, lw=0.62, r_pt=1.3,
-        text="P1: Budget", fs=7.0, bold=True, col="#991B1B",
+        text="C2: Budget", fs=7.0, bold=True, col="#991B1B",
         horz_align=1, vert_align=0, margin_top_pt=1.6,
     )
     c.box_pt(
@@ -124,7 +124,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Ctrl_M4_Box", 320.0, 128.8, 176.0, 40.2,
         fc=BG_TEAL_SOFT, ec=COL_TEAL, lw=0.62, r_pt=1.3,
-        text="P3: Causal Queue & Chunk-EDF Planner", fs=7.0, bold=True, col=COL_TEAL,
+        text="C1: Causal Queue & Chunk-EDF Planner", fs=7.0, bold=True, col=COL_TEAL,
         horz_align=1, vert_align=0, margin_top_pt=1.6,
     )
     c.box_pt(
@@ -180,7 +180,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Exec_M1_Box", 8.0, 39.8, 121.0, 43.2,
         fc=BG_RED_MIST, ec=COL_OURS, lw=0.62, r_pt=1.3,
-        text="P1: TriPool-VMM (C++)", fs=7.0, bold=True, col="#991B1B",
+        text="C2: TriPool-VMM (C++)", fs=7.0, bold=True, col="#991B1B",
         horz_align=1, vert_align=0, margin_top_pt=1.5,
     )
     c.box_pt(
@@ -191,14 +191,14 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Exec_M1_Carve", 11.5, 42.2, 114.0, 13.4,
         fc="#FFFFFF", ec=COL_OURS, lw=0.48, r_pt=0.9,
-        text="Carve/Bundle + Drop (2 ms)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
+        text="Carve/Coalesce + Drop (2 ms)", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
     )
 
     # Col 2: M2 Transport & NUMA Mirror (C++17)
     c.box_pt(
         "Exec_M2_Box", 135.5, 39.8, 113.5, 43.2,
         fc=BG_BLUE_SOFT, ec=COL_BLUE, lw=0.62, r_pt=1.3,
-        text="P2: Peer & Mirror (C++)", fs=7.0, bold=True, col="#1E3A8A",
+        text="C2: Peer & Mirror (C++)", fs=7.0, bold=True, col="#1E3A8A",
         horz_align=1, vert_align=0, margin_top_pt=1.5,
     )
     c.box_pt(
@@ -216,7 +216,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Exec_M3_Box", 255.5, 39.8, 126.5, 43.2,
         fc=BG_PURPLE_SOFT, ec=COL_PURPLE, lw=0.62, r_pt=1.3,
-        text="P1: CPTG & Kernels (Py)", fs=7.0, bold=True, col="#5B21B6",
+        text="Enablers: CPTG & Kernels (Py)", fs=7.0, bold=True, col="#5B21B6",
         horz_align=1, vert_align=0, margin_top_pt=1.5,
     )
     c.box_pt(
@@ -234,7 +234,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Exec_M4_Box", 388.5, 39.8, 107.5, 43.2,
         fc=BG_TEAL_SOFT, ec=COL_TEAL, lw=0.62, r_pt=1.3,
-        text="P3: Preempt Hook (Py)", fs=7.0, bold=True, col=COL_TEAL,
+        text="C1: Preempt Hook (Py)", fs=7.0, bold=True, col=COL_TEAL,
         horz_align=1, vert_align=0, margin_top_pt=1.5,
     )
     c.box_pt(
@@ -259,7 +259,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "HW_GPU_Strip", 3.0, 15.8, 328.0, 14.4,
         fc=BG_HEADER, ec=COL_BORDER, lw=0.60, r_pt=1.2,
-        text="Multi-Node GPU Fleet (8–16× A100-40GB) | 1 GiB Ship 8.06 GB/s, Eth 1.12 GB/s",
+        text="Multi-Node GPU Fleet (8–16× A100-40GB) | Intra 5.54 / UPI 3.10 / Eth 1.12 GB/s",
         fs=6.9, bold=True, col=COL_TEXT,
     )
     c.box_pt(
