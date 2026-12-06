@@ -1,7 +1,7 @@
 quota_label,policy_key,policy_label,steady_turn_slo_pct,steady_session_slo_pct,steady_dit_turn_slo_pct,steady_survival_pct,oom_sessions,steady_oom_sessions,path_b_weight_morphs,vmm_super_to_fine_carves,vmm_fine_to_super_coalesces,vmm_expert_reload_layers,vmm_expert_h2d_gb,all_session_active_jct_p95_s,peak_nvml_gib
 35 GiB Quota,crossfade,Crossfade,44.6,17.5,22.9,100.0,0,0,52,127,127,1447,674.47,511.28,34.8
+35 GiB Quota,prism_tetriserve_whole_turn,Prism+Tetri (WT),37.5,21.7,4.8,63.3,71,44,0,0,0,0,0.0,,34.74
 35 GiB Quota,prism_tetriserve_cow,Prism+Tetri+CoW,37.2,16.7,9.5,100.0,0,0,0,0,0,0,0.0,659.36,34.75
-35 GiB Quota,prism_tetriserve_whole_turn,Prism+Tetri (WT),38.0,24.2,4.8,61.7,75,46,0,0,0,0,0.0,,34.74
 35 GiB Quota,static_nccl_fission_kvswap,Static-Fis.+Swap,24.2,4.2,0.5,93.3,12,8,0,0,0,0,0.0,,34.95
 35 GiB Quota,no_m2_dualpath,−Dual-Path,40.2,17.5,16.7,100.0,0,0,0,97,97,1376,641.38,614.89,33.68
 35 GiB Quota,no_pacer_only,−Pacer,43.8,15.0,21.4,100.0,0,0,52,122,122,1420,661.89,520.13,34.75

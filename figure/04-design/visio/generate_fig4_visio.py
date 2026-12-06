@@ -81,7 +81,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Ctrl_M2_Box", 8.0, 128.8, 216.0, 40.2,
         fc=BG_BLUE_SOFT, ec=COL_BLUE, lw=0.62, r_pt=1.3,
-        text="C2: Dual-Path Router & H2D Pacer", fs=7.0, bold=True, col="#1E3A8A",
+        text="C2: Dual-Path Router & E3 Pacer", fs=7.0, bold=True, col="#1E3A8A",
         horz_align=1, vert_align=0, margin_top_pt=1.6,
     )
     c.box_pt(
@@ -100,8 +100,8 @@ def build_fig4() -> VisioCanvas:
     )
     c.box_pt(
         "Ctrl_M2_Pacer", 155.5, 132.0, 65.0, 25.0,
-        fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.50, r_pt=1.0,
-        text="Half-Node PCIe\nH2D Pacer", fs=7.0, col=COL_TEXT, margin_lr_pt=0.4,
+        fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.50, r_pt=1.0,
+        text="E3: PCIe\nH2D Pacer", fs=7.0, col=COL_TEXT, margin_lr_pt=0.4,
     )
 
     # M1 Budget & Morph Controller (x: 233..311, w=78)
@@ -198,36 +198,36 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Exec_M2_Box", 135.5, 39.8, 113.5, 43.2,
         fc=BG_BLUE_SOFT, ec=COL_BLUE, lw=0.62, r_pt=1.3,
-        text="C2: Peer & Mirror (C++)", fs=7.0, bold=True, col="#1E3A8A",
+        text="C2 + E3–4: Peer & Mirror", fs=6.9, bold=True, col="#1E3A8A",
         horz_align=1, vert_align=0, margin_top_pt=1.5,
     )
     c.box_pt(
         "Exec_M2_Peer", 139.0, 57.4, 106.5, 14.2,
-        fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.48, r_pt=0.9,
-        text="ClusterStateShipper / NCCL", fs=6.8, col=COL_TEXT, margin_lr_pt=0.5,
+        fc=BG_PURPLE_SOFT, ec=COL_PURPLE, lw=0.48, r_pt=0.9,
+        text="E4: Rank-Ordered NCCL P2P", fs=6.5, col=COL_TEXT, margin_lr_pt=0.3,
     )
     c.box_pt(
         "Exec_M2_Mirror", 139.0, 42.2, 106.5, 13.4,
-        fc="#FFFFFF", ec=COL_BLUE, lw=0.48, r_pt=0.9,
-        text="Lazy memfd (0.15/24.5 GiB)", fs=6.8, col=COL_TEXT, margin_lr_pt=0.4,
+        fc=BG_PURPLE_SOFT, ec=COL_PURPLE, lw=0.48, r_pt=0.9,
+        text="E3: memfd (0.15/24.5G)", fs=6.6, col=COL_TEXT, margin_lr_pt=0.3,
     )
 
-    # Col 3: M3 CPTG & CoW Kernels (Python)
+    # Col 3: M3 CPTG Adapters & Enablers 1-2 (Python)
     c.box_pt(
         "Exec_M3_Box", 255.5, 39.8, 126.5, 43.2,
         fc=BG_PURPLE_SOFT, ec=COL_PURPLE, lw=0.62, r_pt=1.3,
-        text="Enablers: CPTG & Kernels (Py)", fs=7.0, bold=True, col="#5B21B6",
+        text="Adapters & Enablers 1–2 (Py)", fs=6.9, bold=True, col="#5B21B6",
         horz_align=1, vert_align=0, margin_top_pt=1.5,
     )
     c.box_pt(
         "Exec_M3_Adapters", 259.0, 57.4, 119.5, 14.2,
-        fc=BG_PURPLE_MID, ec=COL_PURPLE, lw=0.48, r_pt=0.9,
-        text="BAGEL-MoT & InternVL-U CPTG", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
+        fc=BG_BLUE_MID, ec=COL_BLUE, lw=0.48, r_pt=0.9,
+        text="BAGEL-MoT & InternVL-U CPTG", fs=6.9, col=COL_TEXT, margin_lr_pt=0.5,
     )
     c.box_pt(
         "Exec_M3_CoW", 259.0, 42.2, 119.5, 13.4,
         fc="#FFFFFF", ec=COL_PURPLE, lw=0.48, r_pt=0.9,
-        text="CoW 3-Way CFG + GPU Loopback", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
+        text="E1–2: CoW CFG + GPU Loopback", fs=6.6, col=COL_TEXT, margin_lr_pt=0.4,
     )
 
     # Col 4: M4 Worker Preemptor (Python)
@@ -245,7 +245,7 @@ def build_fig4() -> VisioCanvas:
     c.box_pt(
         "Exec_M4_Pack", 392.0, 42.2, 100.5, 13.4,
         fc="#FFFFFF", ec=COL_TEAL, lw=0.48, r_pt=0.9,
-        text="[B, d] Packed AR Microbatch", fs=7.0, col=COL_TEXT, margin_lr_pt=0.6,
+        text="[B, d] Packed AR (+BI Opt.)", fs=6.7, col=COL_TEXT, margin_lr_pt=0.4,
     )
 
     # Data flow arrow between M1 <-> M2 -> M3 -> M4 inside execution plane

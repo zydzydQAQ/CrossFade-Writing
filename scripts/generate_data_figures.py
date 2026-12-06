@@ -246,6 +246,7 @@ def resolve_sources(
     r1_wb2 = results_root / "osdi27-r1-fixes-8c724b5" / "wave_b2"
     wd = results_root / "osdi27-waved-e1d49e5"
     we = results_root / "osdi27-wavee-e1d49e5"
+    wg = results_root / "osdi27-waveg-e1d49e5"
     ov = overrides or {}
 
     def _first(
@@ -506,6 +507,12 @@ def resolve_sources(
         ]),
         "wavee_dir": _first([
             we,
+        ]),
+        "waveg_g3_wt_on": _first([
+            wg / "g3_multinode_16g_q160_guard_controls" / "prism_wt_guard_on" / "m25-multinode-2x8-e2e-report.json",
+        ]),
+        "waveg_g1_wt_on": _first([
+            wg / "g1_bagel35g_q080_guard_controls" / "prism_wt_guard_on" / "m23-suite-a-report.json",
         ]),
     }
 
@@ -2516,6 +2523,11 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
         r3_rows = list(r3["results"])
     r3_map = {r["policy_name"]: r for r in r3_rows}
     if use_waved_b3:
+        g3_wt_p = sources.get("waveg_g3_wt_on")
+        if g3_wt_p is not None and g3_wt_p.is_file():
+            g3_wt_doc = json.loads(g3_wt_p.read_text(encoding="utf-8"))
+            if g3_wt_doc.get("results"):
+                r3_map["prism_tetriserve_whole_turn"] = g3_wt_doc["results"][0]
         r3_pref_order = [
             "morphserve",
             "prism_tetriserve_whole_turn",
@@ -2566,15 +2578,16 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
     if use_waved_b2b:
         b2b_order = [
             "morphserve",
-            "prism_tetriserve_cow",
             "prism_tetriserve_whole_turn",
+            "prism_tetriserve_cow",
             "static_nccl_fission_kvswap",
             "no_m2_dualpath",
             "no_pacer_only",
             "no_numa_only",
         ]
+        g1_wt_p = sources.get("waveg_g1_wt_on")
         for p in b2b_order:
-            jf = b2b_dir / p / "m23-suite-a-report.json"
+            jf = g1_wt_p if (p == "prism_tetriserve_whole_turn" and g1_wt_p is not None and g1_wt_p.is_file()) else (b2b_dir / p / "m23-suite-a-report.json")
             if not jf.is_file():
                 continue
             doc = json.loads(jf.read_text(encoding="utf-8"))
@@ -2880,8 +2893,8 @@ def _verify_pdf_fonts(pdf_path: Path) -> None:
 
 def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     d3 = bundle["fig3"]
-    fig, axes = plt.subplots(2, 2, figsize=(7.000, 3.38))
-    fig.subplots_adjust(left=0.072, right=0.988, bottom=0.136, top=0.896, wspace=0.255, hspace=0.575)
+    fig, axes = plt.subplots(2, 2, figsize=(7.000, 3.44))
+    fig.subplots_adjust(left=0.072, right=0.988, bottom=0.132, top=0.898, wspace=0.255, hspace=0.625)
 
     # --- Panel (a): Live 40 GB & 35 GiB Quota HBM Wall (b=1 & b=2 VAE, C=1..12) ---
     ax = axes[0, 0]
@@ -2938,9 +2951,9 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     ax.text(
         12.25, 1.2,
         f"Live OOM (incl. PyTorch res.):\n"
-        f"b=1 (+{b1_m['vae_alloc_gib']:.1f}/+{b1_m['vae_res_gib']:.1f}G): C={b1_m['oom_nocow_c']} (CoW OOM@{b1_m['oom_cow_c']})\n"
-        f"b=2 (+{b2_m['vae_alloc_gib']:.1f}/+{b2_m['vae_res_gib']:.1f}G): C={b2_m['oom_nocow_c']} (CoW ≤4; C=6>39.5G, @{b2_m['oom_cow_c']})",
-        ha="right", va="bottom", fontsize=4.85, linespacing=1.08, color="#1E293B", zorder=6,
+        f"b=1 (+{b1_m['vae_alloc_gib']:.1f}/+{b1_m['vae_res_gib']:.1f}G): C={b1_m['oom_nocow_c']} (CoW @{b1_m['oom_cow_c']})\n"
+        f"b=2 (+{b2_m['vae_alloc_gib']:.1f}/+{b2_m['vae_res_gib']:.1f}G): C={b2_m['oom_nocow_c']} (CoW ≤4, @{b2_m['oom_cow_c']})",
+        ha="right", va="bottom", fontsize=5.6, linespacing=1.06, color="#1E293B", zorder=6,
         bbox=dict(boxstyle="round,pad=0.12", fc="#FFFFFF", ec="#CBD5E1", lw=0.50),
     )
 
@@ -3089,12 +3102,30 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         bar.set_hatch(h)
         cx = bar.get_x() + bar.get_width() / 2.0
         lbl = f"{v:,.0f}" if v >= 1000.0 else (f"{v:.0f}" if v >= 100.0 else f"{v:.1f}")
-        lbl_y = 34.5 if abs(v - 20.3) <= 2.0 else (v * 1.05 if abs(v - 39.9) <= 2.0 else v * 1.14)
-        ax.text(
-            cx, lbl_y, lbl, ha="center", va="bottom",
-            fontsize=5.35 if v < 50.0 else 5.7, fontweight="bold", color="#0F172A", zorder=7,
-            bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=1.0) if v < 50.0 else None,
-        )
+        if abs(v - 20.3) <= 2.0:
+            # Place cleanly inside bar with crisp white badge (below 20.3 top & 28.6 ms CG line)
+            ax.text(
+                cx, 11.2, lbl, ha="center", va="center",
+                fontsize=5.1, fontweight="bold", color="#0F172A", zorder=8,
+                bbox=dict(boxstyle="square,pad=0.07", fc="white", ec="#0284C7", lw=0.35, alpha=1.0),
+            )
+        elif abs(v - 39.9) <= 2.0:
+            ax.text(
+                cx, v * 1.03, lbl, ha="center", va="bottom",
+                fontsize=5.5, fontweight="bold", color="#0F172A", zorder=7,
+                bbox=dict(boxstyle="square,pad=0.04", fc="white", ec="none", alpha=0.96),
+            )
+        elif abs(v - 10.0) <= 1.5:
+            ax.text(
+                cx, v * 1.05, lbl, ha="center", va="bottom",
+                fontsize=5.5, fontweight="bold", color="#0F172A", zorder=7,
+                bbox=dict(boxstyle="square,pad=0.04", fc="white", ec="none", alpha=0.96),
+            )
+        else:
+            ax.text(
+                cx, v * 1.14, lbl, ha="center", va="bottom",
+                fontsize=5.8, fontweight="bold", color="#0F172A", zorder=7,
+            )
 
     ax.axhline(
         eager_slo, color="#B45309", linestyle="--", linewidth=1.05, zorder=5,
@@ -3108,14 +3139,14 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     if s4m is not None:
         box_d_txt = (
             f"1024² 2-AR (128t) | SM 54:54: {dd['sm_54_54_max_dit_x']:.2f}× DiT\n"
-            f"Uncoal. B=1: {s4m['b1_1024_slo']:.0f}% ({s4m['b1_1024_p95']:.0f} ms) | 1-tok: {s4m['s1_1024_p95']:,.0f} ms\n"
-            f"Whole-Turn: {s4m['wt_1024_ttft']/1000.0:.2f} s TTFT, {s4m['wt_1024_freeze_s']:.2f} s freeze\n"
-            f"Coal. B=2: {s4m['b2_1024_slo']:.0f}% ({s4m['b2_1024_p95']:.1f} ms TPOT / {s4m['b2_1024_ttft']:.0f} ms TTFT)"
+            f"B=1: {s4m['b1_1024_slo']:.0f}% ({s4m['b1_1024_p95']:.0f} ms) | 1-tok: {s4m['s1_1024_p95']:,.0f} ms\n"
+            f"WT: {s4m['wt_1024_ttft']/1000.0:.2f} s TTFT, {s4m['wt_1024_freeze_s']:.2f} s freeze\n"
+            f"B=2: {s4m['b2_1024_slo']:.0f}% ({s4m['b2_1024_p95']:.1f} TPOT / {s4m['b2_1024_ttft']:.0f} TTFT)"
         )
         ax.text(
             0.98, 0.97,
             box_d_txt,
-            transform=ax.transAxes, ha="right", va="top", fontsize=4.85, linespacing=1.10, color="#1E293B", zorder=6,
+            transform=ax.transAxes, ha="right", va="top", fontsize=5.5, linespacing=1.07, color="#1E293B", zorder=6,
             bbox=dict(boxstyle="round,pad=0.13", fc="#FEF2F2", ec="#CBD5E1", lw=0.50),
         )
 
@@ -3123,7 +3154,7 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     ax.set_xlim(-0.55, len(bars_d) - 0.45)
     ax.set_xticks(xd)
     ax.set_xticklabels(d_lbls, fontsize=5.8)
-    ax.set_ylim(4.5, 300000.0)
+    ax.set_ylim(4.5, 95000.0)
     ax.set_yticks([10, 100, 1000, 10000])
     ax.tick_params(axis="y", which="major", labelsize=7.3)
     ax.set_ylabel("Duration (ms, log)", labelpad=2.2)
@@ -3826,15 +3857,29 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
             )
             if not is_dnf:
                 slo_labeled = True
-            lbl_t = f"{v_t:.1f}* DNF" if (is_dnf and is_wavee) else (f"{v_t:.1f}*" if is_dnf else f"{v_t:.1f}")
-            x_t = pos_t + (0.03 if is_dnf else 0.0)
-            ax.text(
-                x_t, v_t + (sd_t if not is_wavee else 0.0) + 3.2, lbl_t,
-                ha="center", va="bottom", fontsize=5.9 if (is_dnf and is_wavee) else 6.3, fontweight="bold",
-                color="#991B1B" if (is_dnf and is_wavee) else ("#374151" if is_dnf else "#5B21B6"), rotation=90,
-            )
+            if is_dnf and is_wavee:
+                # Keep 60.1* strictly below the 95% survival threshold line and place DNF badge inside bar
+                ax.text(
+                    pos_t + 0.02, v_t + 2.5, f"{v_t:.1f}*",
+                    ha="center", va="bottom", fontsize=5.9, fontweight="bold",
+                    color="#991B1B", rotation=90, zorder=6,
+                )
+                ax.text(
+                    pos_t, v_t * 0.48, "DNF",
+                    ha="center", va="center", fontsize=5.6, fontweight="bold",
+                    color="#991B1B", rotation=90, zorder=7,
+                    bbox=dict(boxstyle="square,pad=0.08", fc="white", ec="none", alpha=0.92),
+                )
+            else:
+                lbl_t = f"{v_t:.1f}*" if is_dnf else f"{v_t:.1f}"
+                x_t = pos_t + (0.03 if is_dnf else 0.0)
+                ax.text(
+                    x_t, v_t + (sd_t if not is_wavee else 0.0) + 3.2, lbl_t,
+                    ha="center", va="bottom", fontsize=6.3, fontweight="bold",
+                    color="#374151" if is_dnf else "#5B21B6", rotation=90,
+                )
 
-    ax.axhline(95.0, color="#64748B", linestyle=":", linewidth=0.80, zorder=2)
+    ax.axhline(95.0, color="#64748B", linestyle=":", linewidth=0.95, zorder=2, label="95% Gate")
     ax.set_xticks(x)
     ax.set_xticklabels(xlbls, fontsize=xtick_fs, rotation=36, ha="right", rotation_mode="anchor")
     ax.set_ylim(0, 146 if is_wavee else 144)
@@ -3845,8 +3890,8 @@ def _render_fig8_3seed_wavec(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     )
     ax.xaxis.set_label_coords(0.5, -0.37)
     ax.legend(
-        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=False,
-        fontsize=6.5, handlelength=0.95, columnspacing=0.45,
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=3, frameon=False,
+        fontsize=5.9, handlelength=0.90, columnspacing=0.40, handletextpad=0.25,
     )
     if is_wavee:
         _subcaption(ax, "(b) Survival & Turn SLO" if use_turn else "(b) Survival & Session SLO", y_pos=-0.52)
@@ -4078,13 +4123,13 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     two_row_leg = len(union_pols_pre) > 6
     fig, axes = plt.subplots(
         1, 3,
-        figsize=(7.000, 2.34 if two_row_leg else 2.24),
-        gridspec_kw={"width_ratios": [1.24, 0.96, 1.30]},
+        figsize=(7.000, 2.38 if two_row_leg else 2.26),
+        gridspec_kw={"width_ratios": [1.24, 1.00, 1.38]},
     )
     fig.subplots_adjust(
         left=0.062, right=0.988,
-        bottom=0.275, top=0.758 if two_row_leg else 0.820,
-        wspace=0.220,
+        bottom=0.270, top=0.760 if two_row_leg else 0.820,
+        wspace=0.215,
     )
 
     # --- (a) Cross-Architecture InternVL-U (8xA100) ---
@@ -4097,7 +4142,7 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     reg_lbls = [lbl for _, lbl, _ in ivlu_regimes]
     xa = np.arange(len(ivlu_regimes))
     ivlu_pols = d9["ivlu_pols"]
-    wa = 0.128
+    wa = 0.136
     for r_idx, (_, _, rmap) in enumerate(ivlu_regimes):
         present = [p for p in ivlu_pols if p in rmap]
         n_pres = len(present)
@@ -4122,36 +4167,36 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
             rej = int(rec.get("rejected_sessions", 0))
             if p == "morphserve":
                 if r_idx == 2:
-                    ax.text(cx - 0.01, v + 2.2, f"{v:.0f}%", ha="right", va="bottom",
-                            fontsize=6.0, fontweight="bold", color="#B91C1C", zorder=6)
+                    ax.text(cx + 0.04, v + 2.2, f"{v:.0f}%", ha="right", va="bottom",
+                            fontsize=5.6, fontweight="bold", color="#B91C1C", zorder=6)
                 elif r_idx == 1:
-                    ax.text(cx - 0.04, v + 2.2, f"{v:.0f}%", ha="right", va="bottom",
-                            fontsize=6.0, fontweight="bold", color="#B91C1C", zorder=6)
+                    ax.text(cx - 0.055, v + 2.2, f"{v:.0f}%", ha="right", va="bottom",
+                            fontsize=5.8, fontweight="bold", color="#B91C1C", zorder=6)
                 else:
                     ax.text(cx - 0.02, v + 2.2, f"{v:.0f}%", ha="center", va="bottom",
                             fontsize=6.0, fontweight="bold", color="#B91C1C", zorder=6)
             elif oom > 0 or rej > 0:
                 base_tag = f"{rej}R" if (rej > 0 and oom == 0) else f"({oom})"
-                # On 12 GiB q=1.2 (r_idx == 2), explicitly tag DNF on failing bars; place every tag directly above its own bar.
-                tag = f"{base_tag} DNF" if (is_dnf and r_idx == 2) else base_tag
+                # Consistently tag DNF on all failing (<95% surv.) bars across both 12 GiB regimes
+                tag = f"{base_tag} DNF" if is_dnf else base_tag
                 ax.text(cx, v + 2.0, tag, ha="center", va="bottom",
-                        fontsize=5.0, fontweight="bold", color="#374151", rotation=90, zorder=6)
+                        fontsize=5.4, fontweight="bold", color="#374151", rotation=90, zorder=6)
         # Visually separate paired -Dual-Path routing ablation from external baselines in 40 GB regime (r_idx == 0)
         if r_idx == 0 and "no_m2_dualpath" in present and n_pres > 2:
             dp_idx = present.index("no_m2_dualpath")
             x_sep = xa[r_idx] + (dp_idx + 0.5 - (n_pres - 1) / 2.0) * wa
-            ax.plot([x_sep, x_sep], [0.0, 82.0], color="#64748B", linestyle=":", linewidth=0.75, zorder=2)
+            ax.plot([x_sep, x_sep], [0.0, 86.0], color="#475569", linestyle=":", linewidth=0.90, zorder=2)
 
     ax.text(
-        0.02, 0.97, "Red%=Crossfade (0 OOM) | Dashed=DNF\n(N)=OOM, NR=Rej | −26% TTFT (−Dual-Path)",
+        0.02, 0.97, "Red%=Crossfade (0 OOM) | Dashed=DNF\n(n)=OOM, nR=Rej | −26% TTFT (−Dual-Path)",
         transform=ax.transAxes, ha="left", va="top",
-        fontsize=4.9, linespacing=1.10, color="#334155",
+        fontsize=5.4, linespacing=1.08, color="#334155",
         bbox=dict(boxstyle="round,pad=0.12", fc="#F8FAFC", ec="#CBD5E1", lw=0.45),
     )
-    ax.set_xlim(-0.48, len(ivlu_regimes) - 0.52)
+    ax.set_xlim(-0.50, len(ivlu_regimes) - 0.50)
     ax.set_xticks(xa)
     ax.set_xticklabels(reg_lbls, fontsize=6.4)
-    ax.set_ylim(0, 154.0)
+    ax.set_ylim(0, 182.0)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Steady-State Turn SLO (%)", labelpad=2.0)
     ax.set_xlabel("InternVL-U Memory Regime", labelpad=2.5)
@@ -4202,7 +4247,7 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         else:
             tag = f"{v:.1f}%\n({oom})"
         ax.text(xi, v + 1.8, tag, ha="center", va="bottom",
-                fontsize=6.1, fontweight="bold" if p == "morphserve" else "normal",
+                fontsize=5.7, fontweight="bold" if p == "morphserve" else "normal",
                 color="#B91C1C" if p == "morphserve" else "#374151")
 
     ax.set_xticks(xb)
@@ -4221,7 +4266,7 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         cw_dit = float(d9["r3_map"]["prism_tetriserve_cow"].get("steady_turn_dit_slo_attainment_pct", 0.0))
         ws_r = d9.get("ws_ratio")
         ws_e = d9.get("ws_eff")
-        hdr_b = f"All 0 OOM | {ws_r:.2f}× ({ws_e:.1f}%)" if (ws_r and ws_e) else "All 0 OOM (100% surv.)"
+        hdr_b = "0 steady OOM | 1.88–1.97×" if (ws_r and ws_e) else "0 steady OOM (100% surv.)"
         ms_note = f"{hdr_b}\n{ms_ships} x-node ≤{ms_mb:.1f} MiB\nDiT {ms_dit:.1f}% vs {wt_dit:.1f}/{cw_dit:.1f}%"
     else:
         ms_note = f"Crossfade x-node:\n{ms_ships} ships ≤ {ms_mb:.1f} MiB"
@@ -4256,24 +4301,24 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
             zorder=3,
         )
         if is_dnf:
-            tag = f"{v:.1f}%\n({oom})DNF"
+            tag = f"{v:.1f}%\n({oom})\nDNF"
         elif rej > 0:
             tag = f"{v:.1f}%\n({oom}/{rej}R)"
         else:
             tag = f"{v:.1f}%\n({oom})"
-        ax.text(xi, v + 1.4, tag, ha="center", va="bottom",
-                fontsize=4.9 if is_dnf else 5.1, fontweight="bold" if p == "morphserve" else "normal",
+        ax.text(xi, v + 1.6, tag, ha="center", va="bottom",
+                fontsize=5.3, fontweight="bold" if p == "morphserve" else "normal",
                 color="#B91C1C" if p == "morphserve" else "#374151", linespacing=0.95)
 
     if d9.get("use_waved_b2b") and len(bq_pols) == 7:
         ax.axvline(3.5, color="#64748B", linestyle="--", linewidth=0.80, zorder=2)
-        ax.text(5.0, 93.0, "C2 Ablations\n(All 0 OOM)", ha="center", va="top",
-                fontsize=5.3, fontweight="bold", color="#334155")
+        ax.text(5.0, 99.0, "Routing & Enabler\nAbl. (All 0 OOM)", ha="center", va="top",
+                fontsize=5.5, fontweight="bold", color="#334155")
 
     ax.set_xticks(xc)
-    ax.set_xticklabels(bq_lbls, fontsize=5.8)
+    ax.set_xticklabels(bq_lbls, fontsize=5.5)
     max_y_c = max(c_vals, default=60.0)
-    ax.set_ylim(0, 96.0 if d9.get("use_waved_b2b") else 84.0)
+    ax.set_ylim(0, 103.0 if d9.get("use_waved_b2b") else 84.0)
     ax.set_yticks([0, 20, 40, 60, 80])
     ax.set_ylabel("Steady-State Turn SLO (%)", labelpad=2.0)
     q_gib = d9["bq_quota_gib"] or 35.0
@@ -4289,15 +4334,15 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     mono_dt = d9.get("mono_delta_turn")
     if d9.get("use_waved_b2b"):
         mono_ln = f"\n<40G ({mono_40:.1f}%, −{mono_dt:.1f}pp)" if (mono_40 and mono_dt) else ""
-        box_c = f"0 OOM | {c_carves}/{c_coals} coal.\n{nvml_gib:.1f}≤{q_gib:.0f}G | {ms_dit_c:.1f}% DiT{mono_ln}"
+        box_c = f"0 OOM | {c_carves}/{c_coals} merges\n{nvml_gib:.1f}≤{q_gib:.0f}G | {ms_dit_c:.1f}% DiT{mono_ln}"
     else:
         box_c = f"Crossfade: {ms_bq_oom} OOM (100%)"
     ax.text(
         0.02, 0.97, box_c,
-        transform=ax.transAxes, ha="left", va="top", fontsize=5.15, linespacing=1.06, color="#1E293B",
+        transform=ax.transAxes, ha="left", va="top", fontsize=5.4, linespacing=1.06, color="#1E293B",
         bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#B91C1C", lw=0.5),
     )
-    _subcaption(ax, f"(c) BAGEL {q_gib:.0f} GiB + C2 Ablations", y_pos=-0.36)
+    _subcaption(ax, f"(c) BAGEL {q_gib:.0f} GiB + Routing/Enabler Abl.", y_pos=-0.36)
 
     from matplotlib.patches import Patch
     union_pols = [p for p in union_order if p in set(ivlu_pols) | set(r3_order) | set(bq_pols)]
@@ -4307,8 +4352,8 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     ]
     n_leg = len(union_pols)
     leg_ncol = (n_leg + 1) // 2 if n_leg > 6 else n_leg
-    leg_fs = 6.5 if n_leg <= 6 else 6.1
-    leg_cs = 0.55 if n_leg <= 6 else 0.52
+    leg_fs = 6.3 if n_leg <= 6 else 5.85
+    leg_cs = 0.60 if n_leg <= 6 else 0.58
     fig.legend(
         handles=legend_handles, loc="upper center", bbox_to_anchor=(0.50, 0.992),
         ncol=leg_ncol, frameon=True, edgecolor="#94A3B8", facecolor="white",

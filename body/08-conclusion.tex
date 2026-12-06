@@ -1,6 +1,5 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Unified multimodal serving faces a static paradigm-binding dilemma across time, HBM, and placement.
-\sysname{} resolves it via two coupled CPTG mechanisms---analytical $k$-layer EDF preemption with coalesced AR batching and dual-tier \texttt{TriPool-VMM} with contention-aware routing and drop-clean morphing---plus lossless CoW, loopback, and NUMA/PCIe enablers.
-On 8- and 16-GPU A100 clusters (\texttt{BAGEL-7B-MoT}, \texttt{InternVL-U}; 40\,GB, 35/12\,GiB), \sysname{} holds 0 OOMs with $B{=}1$ bit-exactness, lifts sustainable RPS $1.33\times$ over swap/\texttt{vLLM-Omni} ($1.72{\times}$--$1.77\times$ lower TTFT vs.\ \texttt{WT}/\texttt{+CoW}), beats symmetric \texttt{+CoW} at 0.40\,RPS (0 vs.\ 943 swaps), cuts JCT P95 up to $2.13\times$ under overload/phase-shifts, and scales at $1.97\times$ on 16-GPU Ethernet (45.6\% / 26.7\%) and 35\,GiB morphing (44.6\% Turn, $2.41\times$ DiT, 127/127 coalesces).
+\sysname{} resolves the paradigm-binding dilemma via CPTGs, co-designing temporal (C1: $k$-layer EDF yields, $[B, d]$ AR) and resource elasticity (C2: dual-tier \texttt{TriPool-VMM}, routing, drop-clean morphing) with four enablers (CoW, loopback, NUMA/PCIe, rank-ordered P2P).
+On 8-/16-GPU A100s (\texttt{BAGEL}, \texttt{InternVL-U}; 40\,GB, 35/12\,GiB), \sysname{} holds 0 OOMs ($B{=}1$ exact), lifts RPS $1.33\times$ over swap/\texttt{vLLM-Omni} ($1.72{\times}$--$1.77\times$ TTFT vs.\ \texttt{WT}/\texttt{+CoW}), cuts JCT up to $2.13\times$ ($1.57{\times}$--$3.40\times$ DiT), and scales to 16-GPU Ethernet ($1.88{\times}$--$1.97\times$, $+9.6\%$ \texttt{+CoW} [\texttt{ON}]) and 35\,GiB morphing ($2.27{\times}$--$2.41\times$ DiT, 127--171 merges).

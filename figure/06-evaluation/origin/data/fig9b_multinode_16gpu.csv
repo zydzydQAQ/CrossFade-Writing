@@ -1,6 +1,6 @@
 policy_key,policy_label,steady_turn_slo_pct,steady_session_slo_pct,steady_turn_goodput_tps,steady_dit_turn_slo_pct,steady_survival_pct,oom_sessions,cross_node_ships,max_cross_node_ship_mib,all_session_active_jct_p95_s,wall_s,kv_host_swap_outs
 crossfade,Crossfade,45.6,26.7,2.2067,15.5,100.0,0,33,13.18,490.57,752.4,10376
-prism_tetriserve_whole_turn,Prism+Tetri (WT),41.3,25.0,2.0,6.0,100.0,0,0,0.0,580.29,969.7,17984
+prism_tetriserve_whole_turn,Prism+Tetri (WT),41.9,25.4,2.0267,7.9,100.0,2,0,0.0,708.47,1192.9,20167
 prism_tetriserve_cow,Prism+Tetri+CoW,41.6,24.2,2.0133,9.0,100.0,0,0,0.0,582.78,871.9,31276
 static_nccl_fission_kvswap,Static-Fis.+Swap,27.5,7.5,1.3333,4.9,100.0,0,0,0.0,856.16,1122.2,896
 monolithic_kv_swap,Mono-KVSwap,14.5,4.2,0.7,13.9,100.0,0,0,0.0,582.98,953.3,659

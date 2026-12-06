@@ -89,8 +89,8 @@ def build_fig5() -> VisioCanvas:
     c.box_pt(
         "PanelA_Arena3", 6.0, 97.0, 78.5, 21.8,
         fc=BG_RED_SOFT, ec=COL_OURS, lw=0.62, r_pt=1.0,
-        spans=[("Arena 3: Expert Cache\n", True, 0), ("28L × 448 MiB (0-D2H)", False, 0)],
-        fs=6.9, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
+        spans=[("Arena 3: Expert Cache\n", True, 0), ("28×448 MiB pad (0-D2H)", False, 0)],
+        fs=6.4, col=COL_TEXT, sp_line=-1.04, margin_lr_pt=0.4,
     )
 
     # Center column: Dual-Tier Physical Pool (x: 95.0 .. 161.5, w = 66.5, y: 97.0 .. 169.6)
@@ -150,7 +150,7 @@ def build_fig5() -> VisioCanvas:
     # 2. One-way H2D reload FROM NUMA memfd Host Mirror INTO 64 MiB Super (Zero D2H writeback!)
     c.arrow_pt("PanelA_H2D", 185.3, 111.5, 161.7, 111.5, col=COL_PURPLE, lw=0.88, head_l_pt=2.6, head_w_pt=2.1)
     c.txt_pt("PanelA_H2DLbl", 173.5, 120.0, "H2D\nOnly", fs=5.7, bold=True, col=COL_PURPLE, box_w_pt=24.0, box_h_pt=11.5)
-    c.txt_pt("PanelA_NoD2HLbl", 173.5, 103.5, "Drop:\n0-D2H", fs=5.6, bold=True, col=COL_OURS, box_w_pt=24.0, box_h_pt=11.5)
+    c.txt_pt("PanelA_NoD2HLbl", 173.5, 102.5, "Drop:\n0-D2H", fs=5.6, bold=True, col=COL_OURS, box_w_pt=24.0, box_h_pt=11.5)
 
     # Bottom lifecycle strip inside Panel (a): Scoped-VAE Drop-Clean (y: 19.0 .. 90.5)
     c.box_pt(

@@ -95,8 +95,8 @@ def build_fig2() -> VisioCanvas:
     )
     c.txt_pt(
         "PanelA_LoopLbl", 122.3, 122.8,
-        "Multi-Turn Loopback (ViT + VAE Re-Encode)",
-        fs=7.0, bold=False, col=COL_OURS, box_w_pt=160.0, box_h_pt=8.4,
+        "Multi-Turn Loopback (+1.1 GiB ViT/VAE)",
+        fs=6.9, bold=False, col=COL_OURS, box_w_pt=168.0, box_h_pt=8.4,
     )
 
     # CPTG takeaway pill inside Panel (a)
