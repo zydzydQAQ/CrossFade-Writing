@@ -224,8 +224,18 @@ def resolve_sources(
     results_root: Path,
     overrides: dict[str, Path | None] | None = None,
 ) -> dict[str, Path]:
-    """Resolve categorized 01_..07_ results layout (with legacy hardware-profile/osdi27-* fallbacks)."""
-    # Canonical categorized layout (01_motivation_and_hardware .. 07_exactness_and_quality)
+    """Resolve canonical 6-category results layout (motivation, rate_scale, slo_scale, bursty_cv,
+    ablation_study, other) with legacy 01_..07_ and hardware-profile/osdi27-* fallbacks."""
+    # Canonical 6-category layout
+    mot = results_root / "motivation"
+    rs = results_root / "rate_scale"
+    rs_b40 = rs / "bagel_40gb"
+    rs_b40_e1 = rs_b40 / "e1d49e5_guard_off"
+    rs_b35 = rs / "bagel_35gib"
+    ab = results_root / "ablation_study"
+    oth = results_root / "other"
+
+    # Legacy 01_..07_ & batch-oriented paths (retained strictly as fallbacks)
     c01 = results_root / "01_motivation_and_hardware"
     c02 = results_root / "02_subsystem_microbenchmarks"
     c03 = results_root / "03_e2e_bagel_40gb"
@@ -233,8 +243,6 @@ def resolve_sources(
     c05 = results_root / "05_ablations"
     c06 = results_root / "06_generality_quotas_and_multinode"
     c07 = results_root / "07_exactness_and_quality"
-
-    # Legacy batch-oriented paths (retained strictly as fallbacks)
     hw = results_root / "hardware-profile"
     v2 = results_root / "osdi27-v2"
     w2 = results_root / "osdi27-wave2-3cd8760"
@@ -246,6 +254,7 @@ def resolve_sources(
     r1_wb2 = results_root / "osdi27-r1-fixes-8c724b5" / "wave_b2"
     wd = results_root / "osdi27-waved-e1d49e5"
     we = results_root / "osdi27-wavee-e1d49e5"
+    wf = results_root / "osdi27-wavef-e1d49e5"
     wg = results_root / "osdi27-waveg-e1d49e5"
     ov = overrides or {}
 
@@ -265,8 +274,24 @@ def resolve_sources(
                 return c
         return valid[0]
 
+    def _first_existing(
+        candidates: list[Path | None],
+        explicit: Path | None = None,
+        flag: str | None = None,
+    ) -> Path | None:
+        if explicit is not None:
+            if not (explicit.is_file() or explicit.is_dir()):
+                label = f" ({flag})" if flag else ""
+                raise FileNotFoundError(f"Explicit override path not found{label}: {explicit}")
+            return explicit
+        for c in candidates:
+            if c is not None and (c.is_file() or c.is_dir()):
+                return c
+        return None
+
     r2a_suite_a = _first(
         [
+            rs_b40 / "wave2_qps_sweep" / "m23-suite-a-merged.json",
             c03 / "wave2_qps_sweep" / "m23-suite-a-merged.json",
             w2 / "merged" / "m23-suite-a-merged.json",
             v2 / "r2a-suite-a" / "m23-suite-a-report.json",
@@ -275,7 +300,12 @@ def resolve_sources(
         flag="--suite-a",
     )
     suite_a_overridden = ov.get("suite_a") is not None
-    using_wave2_suite_a = suite_a_overridden or ("wave2" in str(r2a_suite_a)) or ("03_e2e_bagel_40gb" in str(r2a_suite_a))
+    using_wave2_suite_a = (
+        suite_a_overridden
+        or ("wave2" in str(r2a_suite_a))
+        or ("rate_scale" in str(r2a_suite_a))
+        or ("03_e2e_bagel_40gb" in str(r2a_suite_a))
+    )
     # Match default low-QPS and vLLM-Omni sources to Suite-A's trace era so v2 diurnal-lull
     # curves are NEVER silently mixed with stationary-block a0895d7/Wave-2 traces.
     lowqps_candidates: list[Path | None] = (
@@ -287,21 +317,24 @@ def resolve_sources(
         ]
     )
     vllm_dir_candidates: list[Path | None] = (
-        [c03 / "vllm_omni_upstream", w2 / "vllm_omni", r1_a0 / "vllm-omni-8g", v2 / "r2v-vllm-omni"]
+        [rs_b40 / "vllm_omni_upstream", c03 / "vllm_omni_upstream", w2 / "vllm_omni", r1_a0 / "vllm-omni-8g", v2 / "r2v-vllm-omni"]
         if using_wave2_suite_a
-        else [v2 / "r2v-vllm-omni", c03 / "vllm_omni_upstream", w2 / "vllm_omni", r1_a0 / "vllm-omni-8g"]
+        else [v2 / "r2v-vllm-omni", rs_b40 / "vllm_omni_upstream", c03 / "vllm_omni_upstream", w2 / "vllm_omni", r1_a0 / "vllm-omni-8g"]
     )
     # phase_shift_360s uses the exact same static 288-session trace (96/phase, n_steady=261,
     # 0.7705 RPS steady excluding 20s warmup) across r2b-suite-b and osdi27-r1-a0895d7; always
     # prefer the verified zero-CO a0895d7 vLLM-Omni artifact over the legacy dcd9be4 CO file.
     vllm_ps_candidates: list[Path | None] = [
+        oth / "phase_shift_and_think" / "phase_shift_q080_skew_and_parity" / "vanilla_vllm_omni_phase_shift_360s.json",
         c04 / "phase_shift_360s_q080_and_skew" / "vanilla_vllm_omni_phase_shift_360s.json",
         r1_a0 / "vllm-omni-8g" / "vanilla_vllm_omni_phase_shift_360s.json",
         v2 / "r2v-vllm-omni" / "vanilla_vllm_omni_phase_shift_360s.json",
     ]
 
-    return {
+    resolved: dict[str, Path] = {
         "job0a_vmm": _first([
+            mot / "vmm_granularity" / "vmm-bench-full-carve.json",
+            mot / "vmm_granularity" / "vmm-bench.json",
             c01 / "vmm_granularity" / "vmm-bench-full-carve.json",
             c01 / "vmm_granularity" / "vmm-bench.json",
             v2 / "stage1-gate" / "vmm-bench.json",
@@ -309,23 +342,28 @@ def resolve_sources(
             results_root / "phase0-job0a-v2" / "vmm-bench.json",
         ]),
         "job0c_topo": _first([
+            mot / "topology_8gpu_pcie_numa" / "topo-8gpu-report.json",
             c01 / "topology_8gpu_pcie_numa" / "topo-8gpu-report.json",
             hw / "topo-8gpu" / "topo-8gpu-report.json",
             results_root / "phase0-job0c" / "topo-8gpu-report.json",
         ]),
         "singlehop_8gpu": _first([
+            mot / "topology_8gpu_pcie_numa" / "singlehop-crossover-probe.json",
             c01 / "topology_8gpu_pcie_numa" / "singlehop-crossover-probe.json",
         ]),
         "job0d_mot": _first([
+            mot / "baseline_oom_and_twostage_shm" / "motivation-report.json",
             c01 / "baseline_oom_and_twostage_shm" / "motivation-report.json",
             hw / "motivation-baseline" / "motivation-report.json",
             results_root / "phase0-job0d-r2" / "motivation-report.json",
         ]),
         "mot_concurrency_b1": _first([
+            mot / "memory_concurrency_wall" / "mot-concurrency-b1-hbm.json",
             c01 / "memory_concurrency_wall" / "mot-concurrency-b1-hbm.json",
         ]),
         "mot_concurrency": _first(
             [
+                mot / "memory_concurrency_wall" / "mot-concurrency-hbm.json",
                 c01 / "memory_concurrency_wall" / "mot-concurrency-hbm.json",
                 hw / "mot-concurrency" / "mot-concurrency-hbm.json",
             ],
@@ -333,43 +371,41 @@ def resolve_sources(
             flag="--mot-concurrency",
         ),
         "s4_whole_turn_ivlu": _first([
+            mot / "temporal_preemption_and_green_ctx" / "whole_turn_1024_and_ivlu_profile.json",
             c01 / "temporal_preemption_and_green_ctx" / "whole_turn_1024_and_ivlu_profile.json",
         ]),
-        "mot_hw_contrast": _first(
-            [
-                c01 / "mot-hw-contrast" / "mot-hw-contrast.json",
-                hw / "mot-hw-contrast" / "mot-hw-contrast.json",
-                hw / "a800-nvlink-contrast" / "mot-hw-contrast.json",
-            ],
-            explicit=ov.get("mot_hw_contrast"),
-            flag="--mot-hw-contrast",
-        ),
         "mod2_dualpath": _first([
+            oth / "microbenchmarks" / "pillar2_dualpath_numa_pacer" / "module2-report.json",
             c02 / "pillar2_dualpath_numa_pacer" / "module2-report.json",
             w2 / "microbench" / "module2" / "module2-report.json",
             hw / "module2-pcie-numa" / "module2-report.json",
         ]),
         "mod3_cow": _first([
+            oth / "microbenchmarks" / "pillar1_cow_and_loopback" / "module3-report.json",
             c02 / "pillar1_cow_and_loopback" / "module3-report.json",
             w2 / "microbench" / "module3" / "module3-report.json",
             v2 / "stage1-gate" / "module3" / "module3-report.json",
         ]),
         "mod4_preempt": _first([
+            oth / "exactness" / "mmvet_218_and_bi_triton" / "module4-report.json",
             c07 / "mmvet_218_and_bi_triton" / "module4-report.json",
             w2 / "microbench" / "module4_full218" / "module4-report.json",
             v2 / "stage1-gate" / "module4" / "module4-report.json",
         ]),
         "branch2_green_ctx": _first([
+            mot / "temporal_preemption_and_green_ctx" / "branch2_green_ctx" / "branch2_green_ctx_pareto.json",
             c01 / "temporal_preemption_and_green_ctx" / "branch2_green_ctx" / "branch2_green_ctx_pareto.json",
             w2 / "microbench" / "branch2_green_ctx" / "branch2_green_ctx_pareto.json",
             r2_b2 / "branch2_green_ctx_pareto.json",
         ]),
         "branch3_cudagraph": _first([
+            mot / "temporal_preemption_and_green_ctx" / "branch3_cudagraph" / "branch3_m4_cudagraph_sensitivity.json",
             c01 / "temporal_preemption_and_green_ctx" / "branch3_cudagraph" / "branch3_m4_cudagraph_sensitivity.json",
             w2 / "microbench" / "branch3_cudagraph" / "branch3_m4_cudagraph_sensitivity.json",
             r2_b3 / "branch3_m4_cudagraph_sensitivity.json",
         ]),
         "r3_multinode_fabric": _first([
+            mot / "fabric_2x8_multinode" / "m25-multinode-2x8-report.json",
             c01 / "fabric_2x8_multinode" / "m25-multinode-2x8-report.json",
             v2 / "r3-multinode-2x8" / "m25-multinode-2x8-report.json",
             hw / "multinode-2x8-net" / "m25-multinode-2x8-report.json",
@@ -377,6 +413,7 @@ def resolve_sources(
         "r2a_suite_a": r2a_suite_a,
         "r2a_ablation": _first(
             [
+                ab / "bagel_40gb_q110_ref" / "m23-ablations-q110-merged.json",
                 c05 / "bagel_40gb_q110_wave2" / "m23-ablations-q110-merged.json",
                 w2 / "merged" / "m23-ablations-q110-merged.json",
                 ov.get("suite_a"),
@@ -387,6 +424,7 @@ def resolve_sources(
         ),
         "r2b_suite_b": _first(
             [
+                oth / "phase_shift_and_think" / "phase_shift_q080_skew_and_parity" / "m23-suite-b-report.json",
                 c04 / "phase_shift_360s_q080_and_skew" / "m23-suite-b-report.json",
                 w2 / "suite_b_q080" / "m23-suite-b-report.json",
                 v2 / "r2b-suite-b" / "m23-suite-b-report.json",
@@ -396,6 +434,7 @@ def resolve_sources(
         ),
         "r2c_ivlu": _first(
             [
+                oth / "internvl_u" / "wave2_40gb_and_12gib" / "m24-internvlu-merged.json",
                 c06 / "internvl_u_40gb_and_12gib" / "m24-internvlu-merged.json",
                 w2 / "merged" / "m24-internvlu-merged.json",
                 r1_a0 / "internvl-u-12g" / "m24-internvlu-report.json",
@@ -410,6 +449,7 @@ def resolve_sources(
             else Path("__NONE__")
         ),
         "r2f_think": _first([
+            oth / "phase_shift_and_think" / "think_time_sweep" / "m23-think-time-report.json",
             c04 / "think_time_sweep" / "m23-think-time-report.json",
             w2 / "think_time" / "m23-think-time-report.json",
             v2 / "r2f-thinktime" / "m23-think-time-report.json",
@@ -418,6 +458,7 @@ def resolve_sources(
         "r2v_ps360": _first(vllm_ps_candidates, explicit=ov.get("vllm_omni_ps360"), flag="--vllm-omni-ps360"),
         "r3_multinode_e2e": _first(
             [
+                oth / "multinode_2x8" / "wave2_q060_and_mono_ref" / "m25-multinode-2x8-e2e-report.json",
                 c06 / "multinode_2x8_16gpu" / "m25-multinode-2x8-e2e-report.json",
                 w2 / "multinode_2x8" / "m25-multinode-2x8-e2e-report.json",
                 v2 / "r3-multinode-2x8" / "m25-multinode-2x8-e2e-report.json",
@@ -426,10 +467,12 @@ def resolve_sources(
             flag="--multinode",
         ),
         "r3_multinode_mkv": _first([
+            oth / "multinode_2x8" / "wave2_q060_and_mono_ref" / "pre_wave2_mono_kvswap_b856dca" / "m25-multinode-2x8-e2e-report.json",
             c06 / "multinode_2x8_16gpu" / "pre_wave2_mono_kvswap_b856dca" / "m25-multinode-2x8-e2e-report.json",
         ]),
         "r1_bagel_quota": _first(
             [
+                rs_b35 / "wave2_q040_q080_ref" / "m23-bagel-35gib-q0p80-merged.json",
                 c06 / "bagel_35gib_quota_wave2" / "m23-bagel-35gib-q0p80-merged.json",
                 w2 / "merged" / "m23-bagel-35gib-q0p80-merged.json",
                 v2 / "r1-bagel-quota" / "m23-bagel-quota-report.json",
@@ -439,82 +482,138 @@ def resolve_sources(
             flag="--bagel-quota",
         ),
         "wave_a_coalesce": _first([
+            mot / "temporal_preemption_and_green_ctx" / "coalesce_pingpong_wave_a" / "r1-coalesce-pingpong.json",
             c01 / "temporal_preemption_and_green_ctx" / "coalesce_pingpong_wave_a" / "r1-coalesce-pingpong.json",
             r1_wa / "r1-coalesce-pingpong.json",
         ]),
         "wave_b1_sf_kvswap_lowqps": _first([
+            rs_b40 / "sf_kvswap_lowqps" / "m23-suite-a-report.json",
             c03 / "r1_strong_baselines" / "sf_kvswap_lowqps" / "m23-suite-a-report.json",
             r1_wb1 / "suite_a_sf_kvswap_lowqps" / "m23-suite-a-report.json",
         ]),
-        "wave_b1_bagel35_ms": _first([
-            c06 / "bagel_35gib_quota_r1_fixes" / "morphserve" / "m23-suite-a-report.json",
-            r1_wb1 / "bagel_35gib" / "morphserve" / "m23-suite-a-report.json",
-        ]),
-        "wave_b1_bagel35_ga": _first([
-            c06 / "bagel_35gib_quota_r1_fixes" / "graceful_admission_coloc" / "m23-suite-a-report.json",
-            r1_wb1 / "bagel_35gib" / "graceful_admission_coloc" / "m23-suite-a-report.json",
-        ]),
-        "wave_b1_bagel35_mkv": _first([
-            c06 / "bagel_35gib_quota_r1_fixes" / "monolithic_kv_swap" / "m23-suite-a-report.json",
-            r1_wb1 / "bagel_35gib" / "monolithic_kv_swap" / "m23-suite-a-report.json",
-        ]),
-        "wave_b2_prism_wt": _first([
-            c03 / "r1_strong_baselines" / "prism_tetriserve_whole_turn" / "m23-suite-a-report.json",
-            r1_wb2 / "suite_a" / "prism_tetriserve_whole_turn" / "m23-suite-a-report.json",
-        ]),
-        "wave_b2_prism_cow": _first([
-            c03 / "r1_strong_baselines" / "prism_tetriserve_cow" / "m23-suite-a-report.json",
-            r1_wb2 / "suite_a" / "prism_tetriserve_cow" / "m23-suite-a-report.json",
-        ]),
-        "wave_c_q0225": _first([
-            c03 / "r1_sustainable_q0225" / "m23-suite-a-report.json",
-        ]),
         "wave_c_ps030": _first([
+            oth / "phase_shift_and_think" / "phase_shift_360s_q030_ref" / "m23-phase-shift-q030-report.json",
             c04 / "phase_shift_360s_q030_r1" / "m23-phase-shift-q030-report.json",
         ]),
-        "wave_c_ablation_3seed": _first([
-            c05 / "bagel_40gb_q040_3seed_r1",
-        ]),
         "lazy_mirror_shm": _first([
+            oth / "microbenchmarks" / "pillar1_vmm_and_paging" / "r1-lazy-mirror-shm.json",
             c02 / "pillar1_vmm_and_paging" / "r1-lazy-mirror-shm.json",
         ]),
         "waved_b1_summary": _first([
+            rs_b40_e1 / "_audits" / "waved_b1_audit_summary.json",
             wd / "waved_b1_audit_summary.json",
         ]),
         "waved_b1a_guard_dir": _first([
+            ab / "guard_off_evidence",
             wd / "b1a_guard_ablation",
         ]),
         "waved_b2a_report": _first([
+            oth / "phase_shift_and_think" / "phase_shift_360s_q080_e1d49e5" / "m23-suite-b-report.json",
             wd / "b2a_fig7_skew_phaseshift" / "m23-suite-b-report.json",
         ]),
         "waved_b2a_summary": _first([
+            oth / "phase_shift_and_think" / "phase_shift_360s_q080_e1d49e5" / "waved_b2a_audit_summary.json",
             wd / "waved_b2a_audit_summary.json",
         ]),
         "waved_b2b_bagel35_dir": _first([
+            ab / "bagel_35gib_q080_loo" / "waved_guard_on_ref_pending_rerun",
+            wd / "b2b_bagel35g_q080",
+        ]),
+        "bagel35_rate_guard_off_dir": _first([
+            rs_b35 / "e1d49e5_q080_guard_off",
             wd / "b2b_bagel35g_q080",
         ]),
         "waved_b2b_ivlu_dir": _first([
+            oth / "internvl_u" / "e1d49e5_routing_ablation",
             wd / "b2b_internvlu_q160",
         ]),
         "waved_b3_report": _first([
+            oth / "multinode_2x8" / "e1d49e5_q160_guard_off" / "waved_b3" / "m25-multinode-2x8-e2e-report.json",
             wd / "b3_multinode_16g_q160" / "m25-multinode-2x8-e2e-report.json",
         ]),
         "waved_b3_summary": _first([
+            oth / "multinode_2x8" / "e1d49e5_q160_guard_off" / "waved_b3_audit_summary.json",
             wd / "waved_b3_audit_summary.json",
         ]),
+        "waveg_g3_guard_off_dir": _first([
+            oth / "multinode_2x8" / "e1d49e5_q160_guard_off" / "waveg_g3_guard_off",
+            wg / "g3_multinode_16g_q160_guard_controls",
+        ]),
         "wavee_summary": _first([
+            rs_b40_e1 / "_audits" / "wavee_audit_summary.json",
             we / "wavee_audit_summary.json",
         ]),
+        "wavef_summary": _first([
+            rs_b40_e1 / "_audits" / "wavef_audit_summary.json",
+            wf / "wavef_audit_summary.json",
+        ]),
+        "e1d49e5_q015_025_dir": _first([
+            rs_b40_e1 / "q015_025",
+            we / "e1_q015_025",
+        ]),
+        "e1d49e5_q020_dir": _first([
+            rs_b40_e1 / "q020_3seed",
+            wf / "f1_q020_guard_off_3seed",
+        ]),
+        "e1d49e5_q040_dir": _first([
+            rs_b40_e1 / "q040_3seed",
+            we / "e2_q040_guard_off_3seed",
+        ]),
+        "e1d49e5_q080_dir": _first([
+            rs_b40_e1 / "q080",
+            we / "e1_q080_40gb",
+        ]),
+        "e1d49e5_q110_dir": _first([
+            rs_b40_e1 / "q110",
+            wf / "f2_q110_3x2_samenode",
+        ]),
+        "wavee_loo_q040_dir": _first([
+            ab / "bagel_40gb_q040_loo",
+            we / "e2_loo_q040",
+        ]),
         "wavee_dir": _first([
+            rs_b40_e1,
             we,
         ]),
-        "waveg_g3_wt_on": _first([
+    }
+
+    # Optional / legacy-only artifacts (populated only when explicitly overridden or present on disk)
+    optional_sources: dict[str, Path | None] = {
+        "mot_hw_contrast": _first_existing(
+            [
+                mot / "mot-hw-contrast" / "mot-hw-contrast.json",
+                c01 / "mot-hw-contrast" / "mot-hw-contrast.json",
+                hw / "mot-hw-contrast" / "mot-hw-contrast.json",
+                hw / "a800-nvlink-contrast" / "mot-hw-contrast.json",
+            ],
+            explicit=ov.get("mot_hw_contrast"),
+            flag="--mot-hw-contrast",
+        ),
+        "wave_b2_prism_wt": _first_existing([
+            c03 / "r1_strong_baselines" / "prism_tetriserve_whole_turn" / "m23-suite-a-report.json",
+            r1_wb2 / "suite_a" / "prism_tetriserve_whole_turn" / "m23-suite-a-report.json",
+        ]),
+        "wave_b2_prism_cow": _first_existing([
+            c03 / "r1_strong_baselines" / "prism_tetriserve_cow" / "m23-suite-a-report.json",
+            r1_wb2 / "suite_a" / "prism_tetriserve_cow" / "m23-suite-a-report.json",
+        ]),
+        "wave_c_q0225": _first_existing([
+            c03 / "r1_sustainable_q0225" / "m23-suite-a-report.json",
+        ]),
+        "wave_c_ablation_3seed": _first_existing([
+            c05 / "bagel_40gb_q040_3seed_r1",
+        ]),
+        "waveg_g3_wt_on": _first_existing([
             wg / "g3_multinode_16g_q160_guard_controls" / "prism_wt_guard_on" / "m25-multinode-2x8-e2e-report.json",
         ]),
-        "waveg_g1_wt_on": _first([
+        "waveg_g1_wt_on": _first_existing([
             wg / "g1_bagel35g_q080_guard_controls" / "prism_wt_guard_on" / "m23-suite-a-report.json",
         ]),
     }
+    for k, p in optional_sources.items():
+        if p is not None:
+            resolved[k] = p
+    return resolved
 
 
 def load_json(sources: dict[str, Path], key: str) -> dict[str, Any]:
@@ -1083,6 +1182,8 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
     # so every flagship point on Fig. 6(a) and Fig. 6(b) comes from the single frozen build e1d49e5.
     we_sum_path = sources.get("wavee_summary")
     we_dir = sources.get("wavee_dir")
+    q015_025_dir = sources.get("e1d49e5_q015_025_dir") or ((we_dir / "e1_q015_025") if we_dir else None)
+    q080_dir = sources.get("e1d49e5_q080_dir") or ((we_dir / "e1_q080_40gb") if we_dir else None)
     wd_ga_dir = sources.get("waved_b1a_guard_dir")
     ms_q080_guard_on: dict[str, Any] | None = None
     if we_sum_path is not None and we_sum_path.is_file():
@@ -1113,7 +1214,7 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
             q_val = round(float(row["offered_qps"]), 2)
             if grid_filter is not None and q_val not in grid_filter:
                 continue
-            raw_r = _load_qps_row(we_dir / "e1_q015_025" / tag / "m23-suite-a-report.json", q_val) if we_dir else None
+            raw_r = _load_qps_row(q015_025_dir / tag / "m23-suite-a-report.json", q_val) if q015_025_dir else None
             merged_r = dict(sweep_by_pol[p_key].get(q_val, {}))
             if raw_r is not None:
                 merged_r.update(raw_r)
@@ -1176,7 +1277,7 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
                 continue
             if grid_filter is not None and 0.80 not in grid_filter:
                 continue
-            raw_r = _load_qps_row(we_dir / "e1_q080_40gb" / tag / "m23-suite-a-report.json", 0.80) if we_dir else None
+            raw_r = _load_qps_row(q080_dir / tag / "m23-suite-a-report.json", 0.80) if q080_dir else None
             merged_r = dict(sweep_by_pol[p_key].get(0.80, {}))
             if raw_r is not None:
                 merged_r.update(raw_r)
@@ -1191,7 +1292,7 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
 
         # (4) q=1.10 guard=OFF full raw reports (prefer Wave F same-node Node-4 f2_q110_3x2_samenode!)
         wf_dir = (we_dir.parent / "osdi27-wavef-e1d49e5") if we_dir else None
-        wf_audit_path = (wf_dir / "wavef_audit_summary.json") if wf_dir else None
+        wf_audit_path = sources.get("wavef_summary") or ((wf_dir / "wavef_audit_summary.json") if wf_dir else None)
         wf = json.loads(wf_audit_path.read_text(encoding="utf-8")) if (wf_audit_path and wf_audit_path.is_file()) else None
 
         # (4a) Wave F same-node q=0.20 3-seed uniform guard=OFF (Node-3) -> makes ALL 6 Fig. 6(a) loads uniformly guard=OFF!
@@ -1227,7 +1328,11 @@ def extract_fig6_data(sources: dict[str, Path], all_qps: bool = False) -> dict[s
                 })
                 sweep_by_pol[p_key][0.20] = base_row
 
-        wf_q110_dir = (wf_dir / "f2_q110_3x2_samenode") if (wf_dir and (wf_dir / "f2_q110_3x2_samenode").is_dir()) else None
+        e1_q110_src = sources.get("e1d49e5_q110_dir")
+        if e1_q110_src is not None and e1_q110_src.is_dir():
+            wf_q110_dir = e1_q110_src
+        else:
+            wf_q110_dir = (wf_dir / "f2_q110_3x2_samenode") if (wf_dir and (wf_dir / "f2_q110_3x2_samenode").is_dir()) else None
         q110_raw_specs = [
             (
                 "morphserve",
@@ -2215,13 +2320,13 @@ def _extract_fig8_wavee_loo(sources: dict[str, Path], slo_metric: str = "auto") 
     if b2b_ms_p is not None and b2b_ms_p.is_file() and b2b_nn_p is not None and b2b_nn_p.is_file():
         numa_shared_shm = float(json.loads(b2b_ms_p.read_text(encoding="utf-8"))["qps_sweep"][0]["host_shmem_delta_gib"])
         unshared_shm = float(json.loads(b2b_nn_p.read_text(encoding="utf-8"))["qps_sweep"][0]["host_shmem_delta_gib"])
-        numa_src = "osdi27-waved-e1d49e5/b2b_bagel35g_q080/crossfade/m23-suite-a-report.json"
-        unshared_src = "osdi27-waved-e1d49e5/b2b_bagel35g_q080/no_numa_only/m23-suite-a-report.json"
+        numa_src = "ablation_study/bagel_35gib_q080_loo/waved_guard_on_ref_pending_rerun/crossfade/m23-suite-a-report.json"
+        unshared_src = "ablation_study/bagel_35gib_q080_loo/waved_guard_on_ref_pending_rerun/no_numa_only/m23-suite-a-report.json"
     else:
         numa_shared_shm = float(q110_by_name["full_morphserve"]["host_shmem_delta_gib"])
         unshared_shm = float(q110_by_name["no_m2_pacer_numa"]["host_shmem_delta_gib"])
-        numa_src = "bagel_40gb_q110_wave2/m23-ablations-q110-merged.json"
-        unshared_src = "bagel_40gb_q110_wave2/m23-ablations-q110-merged.json"
+        numa_src = "ablation_study/bagel_40gb_q110_ref/m23-ablations-q110-merged.json"
+        unshared_src = "ablation_study/bagel_40gb_q110_ref/m23-ablations-q110-merged.json"
     naive_off_shm = float(q110_by_name["naive_host_offload"]["host_shmem_delta_gib"])
     naive_off_dnf = _surv_pct(q110_by_name["naive_host_offload"]) < 95.0
 
@@ -2233,7 +2338,7 @@ def _extract_fig8_wavee_loo(sources: dict[str, Path], slo_metric: str = "auto") 
             "color": "#B91C1C",
             "hatch": "",
             "is_dnf": False,
-            "source": "osdi27-wavee-e1d49e5/e2_loo_q040/full_crossfade",
+            "source": "ablation_study/bagel_40gb_q040_loo/full_crossfade",
         },
         {
             "key": "numa_shared_morph",
@@ -2260,7 +2365,7 @@ def _extract_fig8_wavee_loo(sources: dict[str, Path], slo_metric: str = "auto") 
             "color": "#4B5563",
             "hatch": "///",
             "is_dnf": naive_off_dnf,
-            "source": "bagel_40gb_q110_wave2/m23-ablations-q110-merged.json",
+            "source": "ablation_study/bagel_40gb_q110_ref/m23-ablations-q110-merged.json",
         },
     ]
 
@@ -2567,7 +2672,11 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
 
     # Panel (c): Live 35 GiB Constrained BAGEL Quota + Pillar-2 Active-Morphing Ablations (Wave D Batch 2B)
     b2b_dir = sources.get("waved_b2b_bagel35_dir")
-    use_waved_b2b = b2b_dir is not None and (b2b_dir / "morphserve" / "m23-suite-a-report.json").is_file()
+    b35_rate_dir = sources.get("bagel35_rate_guard_off_dir")
+    use_waved_b2b = (
+        (b2b_dir is not None and (b2b_dir / "morphserve" / "m23-suite-a-report.json").is_file())
+        or (b35_rate_dir is not None and (b35_rate_dir / "morphserve_guard_off" / "m23-suite-a-report.json").is_file())
+    )
     bq_pending = False
     bq_pols: list[str] = []
     bq_map: dict[str, dict[str, Any]] = {}
@@ -2587,8 +2696,17 @@ def extract_fig9_data(sources: dict[str, Path]) -> dict[str, Any]:
         ]
         g1_wt_p = sources.get("waveg_g1_wt_on")
         for p in b2b_order:
-            jf = g1_wt_p if (p == "prism_tetriserve_whole_turn" and g1_wt_p is not None and g1_wt_p.is_file()) else (b2b_dir / p / "m23-suite-a-report.json")
-            if not jf.is_file():
+            candidates_c: list[Path | None] = []
+            if p == "prism_tetriserve_whole_turn":
+                candidates_c.append(g1_wt_p)
+            if b2b_dir is not None:
+                candidates_c.append(b2b_dir / p / "m23-suite-a-report.json")
+            if b35_rate_dir is not None:
+                candidates_c.append(b35_rate_dir / p / "m23-suite-a-report.json")
+                if p == "morphserve":
+                    candidates_c.append(b35_rate_dir / "morphserve_guard_off" / "m23-suite-a-report.json")
+            jf = next((c for c in candidates_c if c is not None and c.is_file()), None)
+            if jf is None:
                 continue
             doc = json.loads(jf.read_text(encoding="utf-8"))
             pts = doc.get("qps_sweep") or []
@@ -3472,10 +3590,15 @@ def render_fig7(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         ax.set_xlabel(f"360 s Online Phase-Shift (q = {qps:.2f} RPS)", labelpad=2.5)
         ms_dit = float(overall_map["morphserve"]["steady_turn_dit_slo_attainment_pct"])
         wt_dit = float(overall_map["prism_tetriserve_whole_turn"]["steady_turn_dit_slo_attainment_pct"])
-        cw_dit = float(overall_map["prism_tetriserve_cow"]["steady_turn_dit_slo_attainment_pct"])
+        cw_entry = overall_map.get("prism_tetriserve_cow")
+        dit_cmp = (
+            f"DiT Turn: {ms_dit:.1f}% vs {wt_dit:.1f}/{float(cw_entry['steady_turn_dit_slo_attainment_pct']):.1f}% Prism"
+            if cw_entry is not None
+            else f"DiT Turn: {ms_dit:.1f}% vs {wt_dit:.1f}% Prism(WT)"
+        )
         ax.text(
             0.97, 0.95,
-            f"Red % = Crossfade (0 OOM; Ph2 win)\nDiT Turn: {ms_dit:.1f}% vs {wt_dit:.1f}/{cw_dit:.1f}% Prism\n(N) = Phase Steady OOMs",
+            f"Red % = Crossfade (0 OOM; Ph2 win)\n{dit_cmp}\n(N) = Phase Steady OOMs",
             transform=ax.transAxes, ha="right", va="top", fontsize=5.6, color="#1E293B",
             bbox=dict(boxstyle="round,pad=0.14", fc="#F8FAFC", ec="#CBD5E1", lw=0.5),
         )
@@ -3525,12 +3648,17 @@ def render_fig7(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
         ax.set_xlabel(f"360 s Online Phase-Shift (q = {qps:.2f} RPS; Lower Better)", labelpad=2.5)
         ms_jct = float(overall_map["morphserve"]["all_session_active_jct_p95_ms"]) / 1000.0
         wt_jct = float(overall_map["prism_tetriserve_whole_turn"]["all_session_active_jct_p95_ms"]) / 1000.0
-        cw_jct = float(overall_map["prism_tetriserve_cow"]["all_session_active_jct_p95_ms"]) / 1000.0
+        cw_entry = overall_map.get("prism_tetriserve_cow")
         ms_wall = float(overall_map["morphserve"]["wall_seconds"])
         wt_wall = float(overall_map["prism_tetriserve_whole_turn"]["wall_seconds"])
+        if cw_entry is not None:
+            cw_jct = float(cw_entry["all_session_active_jct_p95_ms"]) / 1000.0
+            jct_cmp = f"vs {wt_jct:,.0f}/{cw_jct:,.0f} s Prism ({wt_jct/ms_jct:.2f}–{cw_jct/ms_jct:.2f}×)"
+        else:
+            jct_cmp = f"vs {wt_jct:,.0f} s Prism(WT) ({wt_jct/ms_jct:.2f}×)"
         ax.text(
             0.03, 0.96,
-            f"Overall JCT: {ms_jct:.0f} s (Crossfade)\nvs {wt_jct:,.0f}/{cw_jct:,.0f} s Prism ({wt_jct/ms_jct:.2f}–{cw_jct/ms_jct:.2f}×)\nWall: {ms_wall:,.0f} s vs {wt_wall:,.0f} s WT ({wt_wall/ms_wall:.2f}×)",
+            f"Overall JCT: {ms_jct:.0f} s (Crossfade)\n{jct_cmp}\nWall: {ms_wall:,.0f} s vs {wt_wall:,.0f} s WT ({wt_wall/ms_wall:.2f}×)",
             transform=ax.transAxes, ha="left", va="top", fontsize=5.6, color="#1E293B",
             bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#B91C1C", lw=0.5),
         )
@@ -4263,11 +4391,16 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     if d9.get("use_waved_b3"):
         ms_dit = float(ms_row.get("steady_turn_dit_slo_attainment_pct", 0.0))
         wt_dit = float(d9["r3_map"]["prism_tetriserve_whole_turn"].get("steady_turn_dit_slo_attainment_pct", 0.0))
-        cw_dit = float(d9["r3_map"]["prism_tetriserve_cow"].get("steady_turn_dit_slo_attainment_pct", 0.0))
+        cw_row = d9["r3_map"].get("prism_tetriserve_cow")
         ws_r = d9.get("ws_ratio")
         ws_e = d9.get("ws_eff")
         hdr_b = "0 steady OOM | 1.88–1.97×" if (ws_r and ws_e) else "0 steady OOM (100% surv.)"
-        ms_note = f"{hdr_b}\n{ms_ships} x-node ≤{ms_mb:.1f} MiB\nDiT {ms_dit:.1f}% vs {wt_dit:.1f}/{cw_dit:.1f}%"
+        if cw_row is not None:
+            cw_dit = float(cw_row.get("steady_turn_dit_slo_attainment_pct", 0.0))
+            dit_line = f"DiT {ms_dit:.1f}% vs {wt_dit:.1f}/{cw_dit:.1f}%"
+        else:
+            dit_line = f"DiT {ms_dit:.1f}% vs {wt_dit:.1f}%"
+        ms_note = f"{hdr_b}\n{ms_ships} x-node ≤{ms_mb:.1f} MiB\n{dit_line}"
     else:
         ms_note = f"Crossfade x-node:\n{ms_ships} ships ≤ {ms_mb:.1f} MiB"
     ax.text(
@@ -4310,9 +4443,10 @@ def render_fig9(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
                 fontsize=5.3, fontweight="bold" if p == "morphserve" else "normal",
                 color="#B91C1C" if p == "morphserve" else "#374151", linespacing=0.95)
 
-    if d9.get("use_waved_b2b") and len(bq_pols) == 7:
-        ax.axvline(3.5, color="#64748B", linestyle="--", linewidth=0.80, zorder=2)
-        ax.text(5.0, 99.0, "Routing & Enabler\nAbl. (All 0 OOM)", ha="center", va="top",
+    if d9.get("use_waved_b2b") and "no_m2_dualpath" in bq_pols:
+        sep_idx = bq_pols.index("no_m2_dualpath")
+        ax.axvline(sep_idx - 0.5, color="#64748B", linestyle="--", linewidth=0.80, zorder=2)
+        ax.text(sep_idx + (len(bq_pols) - 1 - sep_idx) / 2.0, 99.0, "Routing & Enabler\nAbl. (All 0 OOM)", ha="center", va="top",
                 fontsize=5.5, fontweight="bold", color="#334155")
 
     ax.set_xticks(xc)
@@ -4410,7 +4544,7 @@ def main() -> None:
         "--results-dir",
         type=Path,
         default=DEFAULT_RESULTS_ROOT if DEFAULT_RESULTS_ROOT.is_dir() else FALLBACK_RESULTS_ROOT,
-        help="Path to Crossfade results/ directory containing 01_motivation_and_hardware/..07_exactness_and_quality/ (or legacy layout).",
+        help="Path to Crossfade results/ directory containing motivation/, rate_scale/, slo_scale/, bursty_cv/, ablation_study/, other/ (or legacy layout).",
     )
     parser.add_argument("--only", type=str, default="fig3,fig6,fig7,fig8,fig9", help="Comma-separated figure ids to render.")
     parser.add_argument("--mot-concurrency", type=Path, default=None, help="Optional live concurrency HBM JSON path (Fig 3a).")
