@@ -516,11 +516,13 @@ def resolve_sources(
             wd / "waved_b2a_audit_summary.json",
         ]),
         "waved_b2b_bagel35_dir": _first([
+            ab / "bagel_35gib_q080_loo" / "0bf5c52_guard_off",
             ab / "bagel_35gib_q080_loo" / "ce8ce09_guard_off",
             ab / "bagel_35gib_q080_loo" / "waved_guard_on_ref_pending_rerun",
             wd / "b2b_bagel35g_q080",
         ]),
         "bagel35_rate_guard_off_dir": _first([
+            rs_b35 / "0bf5c52_guard_off" / "q0p80",
             rs_b35 / "ce8ce09_guard_off" / "q0p80",
             rs_b35 / "e1d49e5_q080_guard_off",
             wd / "b2b_bagel35g_q080",
@@ -2333,8 +2335,8 @@ def _extract_fig8_wavee_loo(sources: dict[str, Path], slo_metric: str = "auto") 
     if b2b_ms_p is not None and b2b_ms_p.is_file() and b2b_nn_p is not None and b2b_nn_p.is_file():
         numa_shared_shm = float(json.loads(b2b_ms_p.read_text(encoding="utf-8"))["qps_sweep"][0]["host_shmem_delta_gib"])
         unshared_shm = float(json.loads(b2b_nn_p.read_text(encoding="utf-8"))["qps_sweep"][0]["host_shmem_delta_gib"])
-        numa_src = "rate_scale/bagel_35gib/ce8ce09_guard_off/q0p80/morphserve/m23-suite-a-report.json"
-        unshared_src = "ablation_study/bagel_35gib_q080_loo/ce8ce09_guard_off/no_numa_only/m23-suite-a-report.json"
+        numa_src = str(b2b_ms_p.relative_to(sources["results_root"])) if "results_root" in sources else "rate_scale/bagel_35gib/0bf5c52_guard_off/q0p80/morphserve/m23-suite-a-report.json"
+        unshared_src = str(b2b_nn_p.relative_to(sources["results_root"])) if "results_root" in sources else "ablation_study/bagel_35gib_q080_loo/0bf5c52_guard_off/no_numa_only/m23-suite-a-report.json"
     else:
         numa_shared_shm = float(q110_by_name["full_morphserve"]["host_shmem_delta_gib"])
         unshared_shm = float(q110_by_name["no_m2_pacer_numa"]["host_shmem_delta_gib"])
