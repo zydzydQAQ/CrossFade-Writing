@@ -1,17 +1,17 @@
 \section{Implementation}
 \label{sec:impl}
 
-\sysname{} is built as a 4-layer DAG of 13,366 LOC C++17---control plane (6,106 LOC: engine, router, budget planner, atlas, aggregator), VMM/transport (5,522 LOC), and C ABI (1,738 LOC)---with 21,900 LOC Python worker runtime (\texttt{Cluster\allowbreak Work\allowbreak Steal\allowbreak Pool}, adapters), 12,477 LOC benchmarks (incl.\ \texttt{vLLM-Omni}), and 19,567 LOC tests (4/4 CTest, 218/218 pytest).
-
-\paragraph{Zero-\texttt{nvcc} C ABI and CPTG Adapters.}
-Host C++17 builds \texttt{libcrossfade\_\allowbreak core.so} without \texttt{nvcc} or \texttt{pybind11} (\texttt{dlopen}ing \texttt{libcuda.so.1}/\texttt{libnccl.so.2}).
-Python binds via \texttt{ctypes} over 292-LOC \texttt{c\_api.h} (121 symbols: 119 \texttt{cf\_*} calls incl.\ \texttt{coalesce\_\allowbreak fine\_\allowbreak to\_\allowbreak super} and stream-synced \texttt{unmap\_range}, plus 2 \texttt{CUDAPluggableAllocator} hooks) over \texttt{Page\allowbreak Backend}, \texttt{Peer\allowbreak Byte\allowbreak Transport} (NCCL/TCP/FIFO), and \texttt{CPTG\allowbreak Model\allowbreak Adapter} for \texttt{BAGEL-7B-MoT}~\cite{deng2025bagel} and \texttt{InternVL-U}~\cite{internvlu2026}.
-\texttt{BAGEL} yields per $k$-layer (Eq.~\ref{eq:layer_chunk}); decoupled \texttt{InternVL-U} (4.25\,GiB DiT, 0.44\,MiB bridge) wraps HF \texttt{generate()}, so 40\,GB $1024^2$ yields every 4 blocks (${\sim}81$\,ms) for packed \emph{VLM waves} ($B_{\max}{=}8$ text, serial multimodal; shared with \texttt{Prism (WT)}; 44.3--45.2\,ms, \S\ref{sec:eval-scale}), while $512^2$/12\,GiB yield at \texttt{scheduler.step()}.
-Optional \texttt{batch\_\allowbreak invariant\_\allowbreak decode} (zero-split-K Triton GEMMs, single-block RMSNorm, per-row attention) supports eager/CG (\S\ref{sec:eval-exactness}); all policies share NVML resets, OOM retries, and monotonic clocks.
-
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figure/06-evaluation/fig6_eval_slo_cdf.pdf}
-  \caption{End-to-end $8{\times}$A100 \texttt{BAGEL-7B-MoT} across nine policies (uniform guard-\texttt{OFF}; star = opt-in guard-\texttt{ON} at $q{=}0.80$). (a)~Steady Turn SLO over $q{\in}\{0.15\text{--}1.10\}$\,RPS ($n{=}866/605$; 3-seed mean ${\pm}$ SD at $q{\in}\{0.20, 0.40\}$ for \sysname{}, \texttt{WT}, \texttt{+CoW}, \texttt{Mono-KVSwap}). (b)~Improper CDF $F_{\text{all}}(x)$ at $q{=}1.10$ ($n{=}264/165$).}
+  \caption{End-to-end $8{\times}$A100 \texttt{BAGEL-7B-MoT} across six policies under un-smoothed bursty traces ($\text{CV}{=}2.24$--$3.28$, uniform guard-\texttt{OFF}). (a)~Steady Turn SLO over $q{\in}\{0.15\text{--}1.10\}$\,RPS (top axis: $q/R_0$, $R_0{\approx}0.31$\,RPS; 3-seed mean ${\pm}$ SD at $q{=}0.40$ for \sysname{} and \texttt{Prism-WT}). (b)~Empirical step improper CDF $F_{\text{all}}(x)$ at $q{=}1.10$ ($n{=}264/165$ steady; \texttt{Prism-WT+Queue} and \texttt{vLLM-Omni} hit OOM \texttt{DNF}).}
   \label{fig:eval_slo_cdf}
 \end{figure*}
+
+\sysname{} is built as a 4-layer DAG of 13,732 LOC C++17 (11,082 sources, 2,650 headers) with 25,941 LOC Python worker runtime (\texttt{Cluster\allowbreak Work\allowbreak Steal\allowbreak Pool}, adapters), 19,404 LOC benchmarks (incl.\ \texttt{vLLM-\allowbreak Omni}), and 25,444 LOC tests (4/4 CTest, 272/272 pytest).
+
+\paragraph{Zero-\texttt{nvcc} C ABI and CPTG Adapters.}
+Host C++17 builds the core shared library without \texttt{nvcc} or \texttt{pybind11}, loading \texttt{libcuda.so.1} and \texttt{libnccl.so.2} via \texttt{dlopen}.
+Python binds via \texttt{ctypes} over 295-LOC \texttt{c\_api.h} (121 symbols: 119 \texttt{cf\_*} calls for super-page coalescing and stream-synced unmapping, plus two \texttt{CUDAPluggableAllocator} hooks) backing the page backend, peer transport (NCCL/\allowbreak TCP/\allowbreak FIFO), and model adapters for \texttt{BAGEL-7B-MoT}~\cite{deng2025bagel} and \texttt{InternVL-U}~\cite{internvlu2026}.
+\texttt{BAGEL} yields per $k$-layer and attention/MLP sub-layer (Eq.~\ref{eq:layer_chunk}); decoupled \texttt{InternVL-U} (4.25\,GiB DiT, 0.44\,MiB bridge) wraps HF \texttt{generate()}, yielding every 4 blocks (${\sim}81$\,ms) at 40\,GB $1024^2$ for packed \emph{VLM waves} ($B_{\max}{=}8$ text; shared with \texttt{Prism-WT}, \S\ref{sec:eval-scale}), and at \texttt{scheduler.\allowbreak step()} under $512^2$/12\,GiB.
+Optional \texttt{batch\_\allowbreak invariant\_\allowbreak decode} (zero-split-K Triton GEMMs, single-block RMSNorm, per-row attention) supports eager/CG (\S\ref{sec:eval-exactness}); all policies share NVML resets, OOM retries, and monotonic clocks.

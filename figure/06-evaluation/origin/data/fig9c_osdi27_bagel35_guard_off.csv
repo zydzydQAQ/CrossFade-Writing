@@ -1,0 +1,8 @@
+variant,turn_slo_pct,sess_slo_pct,dit_turn_slo_pct,ttft_p95_s,survival_pct,oom_steady,oom_total
+morphserve,43.8,20.0,15.7,13.39,100.0,0,0
+uniform_2mib,41.0,15.0,17.6,22.17,100.0,0,1
+no_m1_scoped_vae,44.9,19.2,17.1,19.24,98.3,2,4
+no_m1_tripool_vmm,45.2,24.2,9.5,2.62,90.0,12,19
+prism_tetriserve_whole_turn,28.9,10.8,0.5,17.60,69.2,37,63
+static_nccl_fission_kvswap,15.4,0.0,2.9,29.00,88.3,14,19
+monolithic_kv_swap,1.7,2.5,3.3,166.39,71.7,34,55

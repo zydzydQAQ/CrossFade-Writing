@@ -3,9 +3,9 @@
 [Main]
 doc -n;
 newbook name:="fig6_eval_slo_cdf_W1" option:=lsname;
-impASC fname:="%Ydata\fig6a_qps_slo_sweep.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+impASC fname:="%Ydata\fig6a_osdi27_rate_scale.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
 newbook name:="fig6_eval_slo_cdf_W2" option:=lsname;
-impASC fname:="%Ydata\fig6b_dit_improper_cdf.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
+impASC fname:="%Ydata\fig6b_osdi27_q110_step_cdf.csv" options.ImpMode:=0 options.Names.AutoNames:=1;
 win -t plot line "fig6_eval_slo_cdf_G";
 page.unit = 0;
 page.width = 7.0000;

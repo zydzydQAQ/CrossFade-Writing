@@ -4,25 +4,27 @@
 \subsection{System Overview}
 \label{sec:design_overview}
 
-\sysname{} separates cluster scheduling from per-worker execution around CPTGs (Figure~\ref{fig:architecture}): an asynchronous C++17 coordinator tracks HBM, resident expert fraction $\alpha_g$, queue wait $Q_g$, and fabric telemetry across $N$ GPUs ($g{\in}\{1,\dots,N\}$, budget $M$), while each worker pairs a Python adapter with GIL-free \texttt{libcrossfade\_\allowbreak core.so} (CUDA VMM, pinned mirrors, peer transport) enforcing zero approximation ($B{=}1$ exact AR, $\text{SSIM}{=}1.0000$) via two coupled cores---\textbf{C1} (\S\ref{sec:design_preempt}) and \textbf{C2} (\S\ref{sec:design_resource})---and four \textbf{Enablers} (\S\ref{sec:design_resource}).
+\sysname{} separates cluster scheduling from per-worker execution around CPTGs (Figure~\ref{fig:architecture}).
+An asynchronous C++17 coordinator tracks HBM headroom, resident expert fraction $\alpha_g$, queue wait $Q_g$, and fabric telemetry across $N$ GPUs ($g{\in}\{1,\dots,N\}$, memory budget $M$).
+Each worker pairs a Python model adapter with the GIL-free \texttt{libcrossfade\_\allowbreak core.so} library (CUDA VMM, pinned host mirrors, and peer transport), enforcing zero approximation ($B{=}1$ bit-exact AR, $\text{SSIM}{=}1.0000$) through two coupled cores---\textbf{C1} (\S\ref{sec:design_preempt}) and \textbf{C2} (\S\ref{sec:design_resource})---backed by four engineering \textbf{Enablers} (\S\ref{sec:design_resource}).
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figure/04-design/fig4_architecture.pdf}
-  \caption{Two-plane architecture of \sysname{}: 13,366-LOC C++17 core (6,106 control + 5,522 VMM/transport + 1,738 zero-\texttt{nvcc} pure C ABI, 121 symbols) linked to the 21,900-LOC Python runtime and CPTG adapters.}
+  \caption{Two-plane architecture of \sysname{}: 13,732-LOC C++17 core (control plane, VMM/transport, and zero-\texttt{nvcc} pure C ABI, 121 symbols) linked to the 25,941-LOC Python runtime and CPTG adapters.}
   \label{fig:architecture}
 \end{figure*}
 
-\subsection{C1: Sub-Step Preemption \& Coalescing}
+\subsection{C1: Sub-Step Preemption, Coalescing, and Queue Scheduling}
 \label{sec:design_preempt}
 
-Because a 279.3\,ms \texttt{BAGEL} step exceeds $D_{\text{ar}}$ by $2.75\times$ (\S\ref{sec:mot_preempt}), \sysname{} checks Algorithm~1 at every MoT layer (Figure~\ref{fig:tripool_preempt}(b)), with Eq.~\ref{eq:layer_chunk}'s $k(B)$ setting the coalescing horizon and yield interval.
-A C++17 earliest-deadline-first (EDF) controller tracks $\hat{t}_{\text{ar}}(B){=}\hat{t}_{\text{ar},1}{+}(B{-}1)\hat{t}_{\text{extra}}$, guard $t_{\text{grd}}{=}22.0$\,ms in eager cluster runs (12.0\,ms isolated; 2.0\,ms CG), and resolution/CFG-isolated exponential moving average (EMA) $\hat{t}_{\text{lay}}$ to set quantum $k \in \{1,\dots,L\}$:
+Because a 279.3\,ms \texttt{BAGEL} denoising step exceeds $D_{\text{ar}}$ by $2.75\times$ (\S\ref{sec:mot_preempt}), \sysname{} evaluates Algorithm~1 at every MoT layer (Figure~\ref{fig:tripool_preempt}(b)), using Eq.~\ref{eq:layer_chunk}'s adaptive chunk $k(B)$ to govern both the yield interval and coalescing horizon.
+A C++17 earliest-deadline-first (EDF) controller tracks batch-width-aware decode latency $\hat{t}_{\text{ar}}(B){=}\hat{t}_{\text{ar},1}{+}(B{-}1)\hat{t}_{\text{extra}}$, jitter guard $t_{\text{grd}}$ (22.0\,ms in eager cluster runs, 12.0\,ms isolated, and 2.0\,ms under CUDA Graphs), and a resolution- and CFG-isolated exponential moving average (EMA) $\hat{t}_{\text{lay}}$ to compute quantum $k \in \{1,\dots,L\}$:
 \begin{equation}
 \label{eq:layer_chunk}
 k(B) = \max\!\Bigl(1,\, \min\!\Bigl(L,\, \Bigl\lfloor \frac{D_{\text{ar}} - \hat{t}_{\text{ar}}(B) - t_{\text{grd}}}{\hat{t}_{\text{lay}}} \Bigr\rfloor\Bigr)\Bigr).
 \end{equation}
-To prevent anti-phase ping-pong, each boundary evaluates the one-chunk deferral window:
+To prevent anti-phase ping-pong across concurrent AR turns, each yield boundary evaluates a one-chunk coalescing window:
 \begin{equation}
 \label{eq:edf_coalesce}
 w_{\text{coal}}(B', k') = \hat{t}_{\text{ar}}(B') + k'\hat{t}_{\text{lay}} + t_{\text{grd}},
@@ -33,15 +35,15 @@ via Algorithm~1:
 \fcolorbox{insightframe}{insightbg}{%
   \parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{\scriptsize
     \textbf{Algorithm~1: Per-Layer Yield \& EDF Microbatch Coalescing}\vspace{1.5pt}\\
-    \texttt{1:} Ready decode tasks $J$ (deadlines $d_j$), $t_{\text{now}}$, next layer $t_{\text{next}}{=}\hat{t}_{\text{lay}}$\\
+    \texttt{1:} Ready decode tasks $J$ (deadlines $d_j$), $t_{\text{now}}$, next unit $t_{\text{next}}{=}\hat{t}_{\text{lay}}$\\
     \texttt{2:} $s_j{\gets}d_j{-}t_{\text{now}}\;\forall j{\in}J$;\; $s_{\text{lead}}{\gets}\min_j s_j$;\; $B_{\text{act}}{\gets}\min(B_{\max}, |J|)$\\
-    \texttt{3:} \textbf{if} $s_{\text{lead}} > t_{\text{next}}{+}\hat{t}_{\text{ar}}(B_{\text{act}}){+}t_{\text{grd}}$ \textbf{then return} \hfill{\emph{// defer 1 layer}}\\
+    \texttt{3:} \textbf{if} $s_{\text{lead}} > t_{\text{next}}{+}\hat{t}_{\text{ar}}(B_{\text{act}}){+}t_{\text{grd}}$ \textbf{then return} \hfill{\emph{// batch-aware defer}}\\
     \texttt{4:} Sort \& re-index $J$ by $s_0{\le}s_1{\le}\dots$;\; $S{\gets}\{0\}$ \hfill{\emph{// admit leader}}\\
     \texttt{5:} \textbf{for} $j{=}1\dots |J|{-}1$ \textbf{while} $|S| < B_{\max}$ \textbf{do}\\
     \texttt{6:} \quad $B'{\gets}|S|{+}1$;\; $k'{\gets}k(B')$ (Eq.~\ref{eq:layer_chunk});\; $w{\gets}w_{\text{coal}}(B', k')$ (Eq.~\ref{eq:edf_coalesce})\\
-    \texttt{7:} \quad \textbf{if} $s_j{\le}w \land (s_0{<}\hat{t}_{\text{ar}}(1) \lor \hat{t}_{\text{ar}}(B'){\le}s_0)$ \textbf{then} $S{\gets}S{\cup}\{j\}$\\
+    \texttt{7:} \quad \textbf{if} $s_j{\le}w \land (s_0{<}\hat{t}_{\text{ar}}(1) \lor \hat{t}_{\text{ar}}(B'){\le}s_0)$ \textbf{then} $S{\gets}S{\cup}\{j\}$ \hfill{\emph{// leader-safe}}\\
     \texttt{8:} Run packed $[|S|, d]$ decode step; refresh $\hat{t}_{\text{ar}}$ EMA, $k$, $t_{\text{now}}$, $s_j$\\
-    \texttt{9:} \textbf{if} $\min_{j{\in}J{\setminus}S} s_j < 0.85\,D_{\text{ar}}$ and line~3 does not defer \textbf{then} recheck $J{\setminus}S$ once
+    \texttt{9:} \textbf{if} (new arrival $\lor \min_{j{\in}J{\setminus}S} s_j < 0.85\,D_{\text{ar}}$) $\land$ line~3 yields \textbf{then} recheck once
   }%
 }\par\vskip\smallskipamount
 
@@ -52,43 +54,53 @@ via Algorithm~1:
   \label{fig:tripool_preempt}
 \end{figure*}
 
-Prompt prefill completes before entering $J$ (excluding async prefill from $\hat{t}_{\text{ar}}$ EMA).
-After 28-layer calibration, steady-state layers skip per-layer host syncs via projected GPU time $\max(t_{\text{now}}, t_{\text{sync}}{+}t_{\text{queued}})$ and double-buffered CUDA events every 1--4 layers (${\sim}38$\,ms idle pace), syncing once on yield.
-Unclamped $w_{\text{coal}}(B', k'){\le}D_{\text{ar}}$ sets the next-yield horizon without pulling peers early; a deferred peer in $(w_{\text{coal}}, D_{\text{ar}}]$ drops below $0.85\,D_{\text{ar}}$ after $S$ and runs in line~9's single recheck, collapsing its phase gap into $B{=}2$ (16 vs.\ 32 yields, Table~\ref{tab:eval_microbench}).
-At $1024^2$ eager ($k{=}1$, 39.9\,ms/L), $w_{\text{coal}}(B', 1){>}D_{\text{ar}}$ ($B'{\ge}2$) admits waiting peers (100\% coalescing), leaving bursts ($\hat{t}_{\text{ar}}(1){+}\hat{t}_{\text{lay}}{>}D_{\text{ar}}$) to future work (\S\ref{sec:eval-limitations}).
-Packed $[B, d]$ ($5.16\times$ eager / $7.71\times$ CG at $B{=}8$) pairs with optional \texttt{batch\_\allowbreak invariant\_\allowbreak decode} Triton kernels removing cuBLAS \texttt{bf16} ties (0.0 diff, $B{\in}\{1..8\}$: eager $+4.2$--7.6\% [$+3.02$--4.16\,ms]; CG $+5.5$--16.9\%, $14.31{\to}15.10$\,ms $B{=}1$; \S\ref{sec:impl}, \S\ref{sec:eval-exactness}).
+Prompt prefill completes before a task enters $J$.
+Line~3 enforces \emph{batch-size-aware deferral}: the next DiT layer launches only if the earliest deadline accommodates $t_{\text{next}}{+}\hat{t}_{\text{ar}}(B_{\text{act}}){+}t_{\text{grd}}$.
+Line~7 admits peer $j$ to $S$ within $w_{\text{coal}}(B', k')$ while protecting a solo-feasible leader ($s_0{\ge}\hat{t}_{\text{ar}}(1) \Rightarrow \hat{t}_{\text{ar}}(B'){\le}s_0$), relaxing if $s_0{<}\hat{t}_{\text{ar}}(1)$ to amortize yields.
+Steady-state layers avoid host syncs via projected GPU time and double-buffered CUDA events every 1--4 layers (${\sim}38$\,ms), syncing on yield; line~9's single recheck collapses anti-phase gaps into $B{=}2$ (16 vs.\ 32 yields, Table~\ref{tab:eval_microbench}).
+At $1024^2$ eager ($k{=}1$, 39.9\,ms/L), \sysname{} splits each packed 3-way CFG layer at the attention/MLP residual boundary (${\sim}20$\,ms sub-layers, zero unbatching overhead, bit-exact $\text{SSIM}{=}1.0000$) and permits multi-step AR bursts whenever DiT retains slack.
+Under CUDA Graphs ($D_{\text{ar}}{=}28.38$\,ms at $2\times$ CG $T_0$, 50\,ms SLA), a 3-branch $1024^2$ layer (40.91\,ms) exceeds $D_{\text{ar}}$, so \sysname{} supports \emph{per-CFG-branch} (14.24\,ms, $2.87\times$) and \emph{branch sub-layer} (\texttt{Attn} 4.92 / \texttt{MLP} 9.34\,ms, $4.38\times$) yields at $+4.2$--5.4\% solo overhead, hitting 100.0\% / 98.9\% TPOT SLO (\S\ref{sec:eval-ablation}, \S\ref{sec:eval-limitations}).
+Packed $[B, d]$ microbatching ($5.16\times$ eager / $7.71\times$ CG at $B{=}8$) pairs with optional BI Triton decode (0.0 diff across $B{\in}\{1..8\}$, \S\ref{sec:eval-exactness}).
 
-Four default guards couple preemption to \S\ref{sec:design_resource}: (1)~H2D waits pause at yields while async morphs stream; (2)~end-of-sequence (EOS) emits immediately; (3)~with active decodes, ${\le}1$ short text prefill admits per yield while slack ${>}\min(\hat{t}_{\text{ar}}{+}t_{\text{grd}}{+}28\text{\,ms}, 0.90\,D_{\text{ar}})$ (omitting $\hat{t}_{\text{lay}}$ can nudge $1024^2$ TPOT, \S\ref{sec:eval-e2e}), deferring ViT prefills up to $\min(2.5\text{\,s}, 0.45\,B_{\text{ttft}})$; and (4)~active/deferred AR turns drain to EOS in batched waves (pausing polls) before Arena-2 VAE bursts.
-Opt-in Guard~(5) (\emph{off by default}) gates only \emph{new} mid-DiT prefills when projected AR exceeds DiT slack ($\kappa_{\text{dit}} T_0{-}t_{\text{elapsed}}$) and $t_{\text{rem,dit}}{\le}\min(3.5\,\mathrm{s}, 0.50\,B_{\text{ttft}})$ ($B_{\text{ttft}}$ = TTFT budget).
-Our $3{\times}2$ factorial (\S\ref{sec:eval-ablation}) shows default-\texttt{OFF} lifts $q{=}0.40$ ($+6.7$\,pp Turn, $97.6{<}101.4$\,ms; \texttt{ON} bunches prefills to 104.8\,ms) and $1.10$ ($+2.5$\,pp, 2.40 vs.\ 2.86\,s, 0 OOM), while opt-in \texttt{ON} aids $q{=}0.80$ (46.3--48.5 vs.\ 43.8\%, $+5.8$\,pp vs.\ \texttt{ON} Prisms).
-Under 12\,GiB \texttt{InternVL-U} co-paging, VA handoff yields per step (\S\ref{sec:impl}, \S\ref{sec:eval-limitations}); waiting turns use \texttt{Gpu\allowbreak Wait\allowbreak Queue\allowbreak Scheduler}~\cite{jeong2025flashgen} (EDF/shortest-remaining-processing-time [SRPT], prior-miss, expired tiers; 45\,s/5-bypass aging, 90\,s cap, bounded stickiness).
+Four default guards couple preemption to \S\ref{sec:design_resource}: (1)~H2D waits pause across yields while async morphs stream; (2)~EOS emits immediately; (3)~at most one short text prefill admits per yield when $s_{\text{lead}}{\ge}\hat{t}_{\text{ar}}{+}\hat{t}_{\text{lay}}{+}t_{\text{grd}}{+}12$\,ms (with light-AR starvation escape and ViT deferral capped at $\min(2.5\,\text{s}, 0.45\,B_{\text{ttft}})$); and (4)~active/deferred AR turns drain in batched waves before Arena-2 VAE bursts.
+Opt-in Guard~(5) stays \emph{off by default} because deferring prefills bunches arrivals (\S\ref{sec:eval-ablation}); 12\,GiB \texttt{InternVL-U} co-paging yields at step boundaries.
+
+\paragraph{Causal Turn-Level Queue Scheduling.}
+Above sub-step preemption, each GPU dispatches queued turns via \texttt{Gpu\allowbreak Wait\allowbreak Queue\allowbreak Scheduler} (\texttt{memory\_\allowbreak slack} mode; baselines use \texttt{FCFS}, and \S\ref{sec:eval-ablation} isolates queueing via \texttt{-Queue} and symmetric \texttt{Prism-WT+Queue}).
+Each release runs three strictly causal stages (zero future lookahead):
+(1)~\emph{Bounded anti-starvation} promotes feasible waiters at 45\,s wait or 5 bypasses (guarded on memory-fitting turns so a heavy waiter cannot break a shorter feasible waiter's deadline before 45\,s), while expired waiters wait until a 90\,s cap;
+(2)~\emph{Memory-fit bypass} filters non-urgent candidates to live free HBM (falling back to smallest footprint if none fits); and
+(3)~\emph{Three-bucket Moore-Hodgson EDF/SRPT} prioritizes AR over DiT using slack $s_w{=}d_w{-}t_{\text{now}}{-}\hat{t}_{\text{exec}, w}$: \emph{Bucket~0} (feasible, session-intact) uses EDF when jointly feasible and causal current-turn SRPT ($\hat{t}_{\text{exec}}$, completed-turn progress, slack, FIFO) under overload; \emph{Bucket~1} (feasible, prior-miss) orders by tightest slack; \emph{Bucket~2} (expired) drains by SRPT.
+Bounded lock stickiness yields exclusive holders at turn boundaries for heavy ($1024^2$), expired, prior-miss, or memory-blocked next turns.
 
 \subsection{C2: Elastic Memory and State Placement}
 \label{sec:design_resource}
 
 \paragraph{TriPool-VMM: Three-Arena Dual-Tier Virtual Memory.}
 \label{sec:design_vmm}
-Unlike homogeneous VMM/paged allocators~\cite{kwon2023vllm,prabhu2025vattention,guo2024gmlake,yu2026prism}, \texttt{TriPool-VMM} (Figure~\ref{fig:tripool_preempt}(a)) shares one physical HBM pool across three virtual-address (VA) arenas using fine pages ($P_f{=}2$\,MiB) and super-handles ($P_s{\in}\{16, 64\}$\,MiB):
+Unlike homogeneous VMM and paged allocators~\cite{kwon2023vllm,prabhu2025vattention,guo2024gmlake,yu2026prism}, \texttt{TriPool-VMM} (Figure~\ref{fig:tripool_preempt}(a)) shares one physical HBM pool across three virtual-address (VA) arenas combining fine pages ($P_f{=}2$\,MiB) and super-handles ($P_s{\in}\{16, 64\}$\,MiB):
 \begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt,parsep=0pt]
-  \item \textbf{Arena~1 (KV, $P_f{=}2$\,MiB):} Maps KV on demand (1.73\,ms P50/28L). When K/V each fit in 1\,MiB (${\le}1{,}024$ tok), they share one page (56 vs.\ 112\,MiB floor); overflow promotes to two regions (${\le}2$\,MiB/L D2D, releasing the old page post-copy) synchronously during AR appends while \texttt{cfg\_text} is quiescent and calls \texttt{rebind\_\allowbreak cow\_\allowbreak branches} before denoising; pins/CoW-parent checks keep \texttt{main} resident across LRU swap (CG fixes two regions from token~0; $+1.40/{-}0.09$\,ms, 0.0 diff).
-  \item \textbf{Arena~2 (Scoped VAE, $P_s$):} Intercepts VAE scratch via \texttt{CUDA\allowbreak Pluggable\allowbreak Allocator} (\texttt{use\_\allowbreak mem\_\allowbreak pool}) with first-fit coalescing. NCCL threads stay outside \texttt{use\_\allowbreak mem\_\allowbreak pool}; on exit, \texttt{run\_\allowbreak in\_\allowbreak transient\_\allowbreak scope} clones outputs, deletes the pool, runs \texttt{gc.collect()} to 0 allocs, and syncs before \texttt{bulk\_\allowbreak unmap\_\allowbreak transient} (blocking delayed-GC reuse; skipping unmap on lingering exception refs).
-  \item \textbf{Arena~3 (Experts, $P_s$):} Maps experts at $\alpha_g{\in}[0, 1]$ ($28{\times}444.52$\,MiB in 12.25\,GiB, 99.22\% packing on \texttt{BAGEL}). On 12\,GiB \texttt{InternVL-U}, $P_s{=}16$\,MiB packs vision-language model (VLM) parameters via topological or First-Fit Decreasing (FFD, 256\,MiB stride) bins with 20-block DiT bins and Arena-2 VAE for exclusive VLM$\leftrightarrow$DiT/VAE handoff in 6.5\,GiB. Read-only mirrors allow zero-D2H \emph{Drop-Clean} tail eviction (${\sim}2.0$\,ms), pinning active layers (\texttt{PINNED}/\texttt{QUEUED}/\texttt{STREAMING}) across yields so KV evictions preserve prefix contiguity $p{=}\alpha_g L$.
+  \item \textbf{Arena~1 (KV, $P_f{=}2$\,MiB):} Maps KV on demand (1.73\,ms P50 across 28 layers). When K and V each fit in 1\,MiB (${\le}1{,}024$ tokens), they share one page (56 vs.\ 112\,MiB floor); overflow promotes to two regions (${\le}2$\,MiB/layer D2D, releasing the old page post-copy) synchronously during AR appends while \texttt{cfg\_text} is quiescent and rebinds CoW branches before denoising. Pinning and CoW-parent checks keep \texttt{main} resident across LRU host swap (CUDA Graph mode fixes two regions from token~0; $+1.40/{-}0.09$\,ms, 0.0 diff).
+  \item \textbf{Arena~2 (Scoped VAE, $P_s$):} Intercepts VAE scratch via PyTorch's pluggable allocator (\texttt{use\_mem\_pool}) with first-fit coalescing. NCCL threads stay outside the pool; on scope exit, the runtime clones outputs, drops the pool, runs \texttt{gc.collect()} to zero live allocations, and synchronizes before bulk-unmapping transient ranges (preventing delayed-GC reuse and skipping unmap if exception references linger).
+  \item \textbf{Arena~3 (Experts, $P_s$):} Maps secondary experts at $\alpha_g{\in}[0, 1]$ ($28{\times}444.52$\,MiB in 12.25\,GiB, 99.22\% packing on \texttt{BAGEL}). On 12\,GiB \texttt{InternVL-U}, $P_s{=}16$\,MiB packs VLM parameters via topological or First-Fit Decreasing (256\,MiB stride) bins alongside 20-block DiT bins and Arena-2 VAE for exclusive VLM$\leftrightarrow$DiT/VAE handoff within 6.5\,GiB. Read-only host mirrors enable zero-D2H \emph{Drop-Clean} tail eviction (${\sim}2.0$\,ms), pinning active layers (\texttt{PINNED}, \texttt{QUEUED}, or \texttt{STREAMING}) across yields so evictions preserve prefix contiguity $p{=}\alpha_g L$.
 \end{itemize}
 
 \paragraph{CUDA-API-Sound Conversion and HBM Budgeting.}
-Every \texttt{cuMemMap} passes $\texttt{offset}{=}0$.
-Under the VMM mutex, \texttt{carve} swaps one $P_s$ handle for $P_s/P_f$ fine handles above a reservation floor (non-resident experts, relaxing under pressure to pinned/\texttt{QUEUED}/\texttt{STREAMING} layers) with best-effort rollback (walled off from PyTorch by memory fractions); \texttt{bundle} stitches VA ranges, and online super-page merging (\texttt{coalesce\_\allowbreak fine\_\allowbreak to\_\allowbreak super}) reclaims idle fine handles at ${\ge}2P_s/P_f$ free (127/127 carves/merges at 35\,GiB, \S\ref{sec:eval-scale}).
-Super-slot acquisition tries free $P_s$, excess fine bundling, swap drain, cap growth (transients try cap growth before bundling, idle bundling/KV swap before eviction), Drop-Clean tail eviction ($L{-}1{\to}0$), base bundling, LRU swap, and overflow.
-Under KV pressure, 40\,GB (\texttt{allow\_\allowbreak overflow=True}, \texttt{prefer\_\allowbreak kv\_\allowbreak swap\_\allowbreak over\_\allowbreak expert\_\allowbreak evict=True}) prefers KV swap (129 session-swap events, 0 morphs at 16-GPU) over 444.52\,MiB/L reloads; strict quotas (\texttt{False}, 35\,GiB) Drop-Clean evict experts (108 KV + 1,339 transient = 1,447 layers) with 127/127 carves/merges.
-Additive NVML splits (\texttt{WorkerBudgetPlanner}: VMM + PyTorch + 1,408/1,344\,MiB CUDA/NCCL reserve) enforce quotas: 40\,GB \texttt{BAGEL} pairs 12,544\,MiB super with demand KV (6.75\,GiB dynamic PyTorch above 15.31\,GiB non-DiT + 0.75\,GiB NCCL; Arena~2 ${<}7.5/5.5/3.5$\,GiB dec.\ or 3.0\,GiB enc.), while strict quotas (0.85/0.65 watermarks) pair 6.5\,GiB+32\,MiB (12\,GiB \texttt{InternVL-U}) or 12,544+1,920\,MiB (35\,GiB \texttt{BAGEL}) so VAE borrows Arena~3 and reloads behind Step-1.
+Every \texttt{cuMemMap} call passes $\texttt{offset}{=}0$.
+Under the VMM mutex, \texttt{carve} exchanges one $P_s$ handle for $P_s/P_f$ fine handles above a reservation floor with best-effort rollback; \texttt{bundle} stitches VA ranges, and online super-page merging reclaims idle fine handles once ${\ge}2P_s/P_f$ are free (108/108 carves and merges at 35\,GiB, \S\ref{sec:eval-scale}).
+Super-slot acquisition cascades through free $P_s$, excess fine bundling, swap drain, cap growth, Drop-Clean tail eviction ($L{-}1{\to}0$), base bundling, LRU swap, and overflow.
+On 40\,GB GPUs, \texttt{BAGEL} pairs 12,544\,MiB expert super-handles with demand-grown 2\,MiB KV pages down to an equalized \textbf{2,816\,MiB non-VAE PyTorch floor} (matched identically on \texttt{Prism-WT}).
+Headroom-gated \emph{Scoped-VAE} routes VAE scratch into Arena~2 only below resolution/batch thresholds ($<3.0/3.5/5.5/7.5$\,GiB on 40\,GB for encode, $512^2$, $1024^2$, and $b{\ge}2$; unconditional for $b{\ge}2$ or $<2.0$--4.0\,GiB under strict quotas).
+Strict quotas (overflow disabled, 0.85/0.65 swap watermarks) enforce additive NVML splits (6.5\,GiB + 32\,MiB on 12\,GiB \texttt{InternVL-U}; 12,544 + 1,920\,MiB on 35\,GiB \texttt{BAGEL}) so Arena-2 VAE borrows Arena~3 via Drop-Clean eviction and reloads behind Step-1.
 
 \paragraph{State-Aware Routing and Morphing.}
 \label{sec:design_router}
-At startup, the coordinator calibrates 1-pair peak peer bandwidths, tier aggregate caps $C_\tau$, fixed handoff $T_{\text{ho}}(\tau)$ ($\tau \in \{\text{intra}, \text{xsock}, \text{xnode}\}$), solo/aggregate H2D rates, and a sparse \texttt{PerformanceAtlas}.
-Routing evaluates Eq.~\ref{eq:dual_path_cost} with contention-scaled rates $R_{\text{p2p}}(\tau){=}\min(R_{\text{1p}}, C_\tau / n_{\text{conc}})$ and $R_{\text{h2d}}{=}\min(R_{\text{solo}}, C_{\text{h2d}} / n_{\text{h2d}})$ ($n_{\text{conc}}, n_{\text{h2d}}{\ge}1$ counting active concurrent streams, excluding queued morphs already in $W_{\text{h2d}}$); initial placement pairs AR-only/\texttt{bridge\_\allowbreak mllm\_\allowbreak dit} with low-$\alpha_g$ GPUs and \texttt{tight\_\allowbreak mot} with high-$\alpha_g$ GPUs, while \texttt{Cluster\allowbreak Work\allowbreak Steal\allowbreak Pool} steals under skew via coordinator queue/KV reservations (freeing source KV; local KV growth falls back to LRU swap).
+At startup, the coordinator calibrates fabric-tier peer bandwidth $R_{\text{p2p}}(\tau)$ and fixed handoff latency $T_{\text{ho}}(\tau)$ across tiers $\tau \in \{\text{intra}, \text{xsock}, \text{xnode}\}$, solo PCIe H2D bandwidth $R_{\text{h2d}}$ (paired with the per-root PCIe pacer that serializes bulk morphs per root complex, capturing queuing in $W_{\text{h2d}}(g)$), and a sparse \texttt{Performance\allowbreak Atlas} (which stretches active DiT queue wait $Q_g$ under co-located AR batching).
+Initial AR placement prefers idle GPUs---pairing AR-only and \texttt{bridge\_\allowbreak mllm\_\allowbreak dit} turns with low-$\alpha_g$ GPUs and \texttt{tight\_mot} with high-$\alpha_g$ GPUs---and under load avoids $1024^2$-saturated GPUs in favor of idle or $512^2$ peers.
+Multi-turn AR arrivals ($t{>}0$) stay resident to preserve in-HBM loopback tensors and escape via lockless streaming NCCL only under real multi-AR contention, while a coordinator-backed work-stealing pool rebalances skewed DiT queues via queue and KV reservations (freeing source KV, with LRU swap fallback).
 
-At an AR-to-DiT edge on $g_s$ (state $S_{\text{st}}$, expert $S_{\text{exp}}$), let $Q_g$ be queue wait, $W_{\text{h2d}}(g)$ pacer wait, $T_{\text{map}}(g)$ map time, and $T_{\text{step1}}$ Step-1 compute.
-With overlap $\eta{=}0.90$, $t_{\text{cmp}}{=}\eta T_{\text{step1}}/L$, $t_{\text{dma}}{=}S_{\text{exp}}/(L R_{\text{h2d}})$, prefix $p{=}\alpha_g L$, and tail $m{=}(1{-}\alpha_g)L$, the two-stage flow-shop gives $T_{\text{dma}}(g){=}0$ for resident experts ($m{=}0$, 40--80\,GB+) and for $m \ge 1$:
+At an AR-to-DiT edge on $g_s$ (state $S_{\text{st}}$, expert $S_{\text{exp}}$), let $Q_g$ be queue wait, $W_{\text{h2d}}(g)$ per-root pacer wait, $T_{\text{map}}(g)$ VMM map time, and $T_{\text{step1}}$ Step-1 compute.
+With overlap $\eta{=}0.90$, $t_{\text{cmp}}{=}\eta T_{\text{step1}}/L$, $t_{\text{dma}}{=}S_{\text{exp}}/(L R_{\text{h2d}})$, resident prefix $p{=}\alpha_g L$, and missing tail $m{=}(1{-}\alpha_g)L$, the two-stage flow-shop yields $T_{\text{dma}}(g){=}0$ for resident experts ($m{=}0$, typical on 40--80\,GB+ GPUs) and for $m \ge 1$:
 \begin{equation}
 \label{eq:dma_stall}
 T_{\text{dma}}(g) = \max\!\left\{\!\begin{aligned}
@@ -96,23 +108,26 @@ T_{\text{dma}}(g) = \max\!\left\{\!\begin{aligned}
   &m\,t_{\text{dma}} - (p{+}m{-}1)\,t_{\text{cmp}}
 \end{aligned}\!\right\}.
 \end{equation}
-At measured 28-layer $R_{\text{h2d}}{=}11.07$\,GB/s (solo 12.32\,GB/s; $1024^2$ \texttt{ctx=1024}: 41.04\,ms/L), Eq.~\ref{eq:dma_stall} predicts 181.1\,ms (84.6\%) vs.\ live 194.3\,ms (83.5\%) at $\alpha_g{=}0$, and 0\,ms vs.\ a ${\sim}3.5$--3.8\,ms/layer contention floor at $\alpha_g{\in}\{0.25, 0.50\}$ (78.8/48.5\,ms, hiding 91.1\%/91.8\%; Table~\ref{tab:eval_microbench}); at $512^2$, shorter Step-1 (279\,ms) exposes more stall (17.9--87.2\% hiding), favoring local-hot or shipping.
+At measured 28-layer $R_{\text{h2d}}{=}11.07$\,GB/s (solo 12.32\,GB/s; $1024^2$ \texttt{ctx=1024}: 41.04\,ms/L), Eq.~\ref{eq:dma_stall} predicts 181.1\,ms (84.6\% hidden) vs.\ live 194.3\,ms (83.5\%) at $\alpha_g{=}0$, and 0\,ms vs.\ a ${\sim}3.5$--3.8\,ms/layer contention floor at $\alpha_g{\in}\{0.25, 0.50\}$ (78.8 and 48.5\,ms, hiding 91.1\% and 91.8\%; Table~\ref{tab:eval_microbench}); at $512^2$, shorter Step-1 (279\,ms) exposes more stall (17.9--87.2\% hiding), favoring local-hot execution or shipping.
 
-Eq.~\ref{eq:dual_path_cost} compares Path~B (local execution: \texttt{local\_\allowbreak hot} when $\alpha_{g_s}{=}1$, or \texttt{in\_\allowbreak place\_\allowbreak morph} when $\alpha_{g_s}{<}1$) on $g_s$ against Path~A (\texttt{state\_\allowbreak ship}) to $g_d \neq g_s$ on $\tau = \tau(g_s, g_d)$:
+Eq.~\ref{eq:dual_path_cost} compares Path~B (local execution: \texttt{local\_\allowbreak hot} when $\alpha_{g_s}{=}1$, or \texttt{in\_\allowbreak place\_\allowbreak morph} when $\alpha_{g_s}{<}1$) on $g_s$ against Path~A (\texttt{state\_\allowbreak ship}) to peer $g_d \neq g_s$ over fabric tier $\tau = \tau(g_s, g_d)$:
 \begin{equation}
 \label{eq:dual_path_cost}
 \begin{aligned}
 T_{\text{morph}}(g_s) &= Q_{g_s} + W_{\text{h2d}}(g_s) + T_{\text{map}}(g_s) + T_{\text{dma}}(g_s), \\
-T_{\text{ship}}(g_s{\to}g_d) &= \frac{\gamma S_{\text{st}}}{R_{\text{p2p}}(\tau)} + T_{\text{ho}}(\tau) + Q_{g_d}.
+T_{\text{ship}}(g_s{\to}g_d) &= \frac{S_{\text{st}}}{R_{\text{p2p}}(\tau)} + T_{\text{ho}}(\tau) + Q_{g_d}.
 \end{aligned}
 \end{equation}
-Here $\gamma{=}1.0$ on unified dual-path peers (running follow-up AR locally) and $\gamma{=}1{+}\hat{p}_{\text{edit}} \in [1, 2]$ on asymmetric dedicated-\texttt{gen} peers (e.g., \texttt{Static-Fission}, requiring return ships; causal window $H{=}64$).
-If $\alpha_{g_d} < 1$, $g_d$'s zero-queue morph cost is added to $T_{\text{ship}}$ (adding $Q_{g_d}$ sequentially avoids pinning KV on a queued peer); Path~A fires iff $\min_{g_d \neq g_s} T_{\text{ship}} < T_{\text{morph}}(g_s)$ (separating \texttt{local\_hot} from \texttt{weight\_morphs}).
-Three guards apply: (1)~peers lacking $S_{\text{st}}$ free KV (+512\,MiB when $Q_{g_d}{>}1$\,ms, $S_{\text{st}}{>}64$\,MiB) get infinite ship cost; (2)~2.0\,s hysteresis blocks ${>}64$\,MiB hot-peer ping-pong ($\alpha_g{\ge}0.99$); and (3)~a bandwidth-scaled cross-node cap (${\approx}0.11\,\mathrm{s}{\cdot}R_{\text{p2p}}(\text{xnode})$, 128\,MiB on 1.12\,GB/s Ethernet) keeps MoT KV intra-node while allowing cross-node bridges.
+Because every unified peer can execute follow-up AR turns locally, Path~A incurs only a single-hop state transfer.
+If $\alpha_{g_d} < 1$, $g_d$'s zero-queue morph cost is added to $T_{\text{ship}}$ (keeping $Q_{g_d}$ sequential avoids pinning KV prematurely on a queued peer); Path~A fires iff $\min_{g_d \neq g_s} T_{\text{ship}} < T_{\text{morph}}(g_s)$ (separating \texttt{local\_\allowbreak hot} from \texttt{weight\_\allowbreak morphs}).
+Three safety guards protect stability:
+(1)~peers lacking $S_{\text{st}}$ free KV (plus a $+512$\,MiB headroom margin when $Q_{g_d}{>}1$\,ms and $S_{\text{st}}{>}64$\,MiB on \texttt{tight\_mot}) receive infinite ship cost;
+(2)~a $2.0$\,s hysteresis prevents ping-ponging ${>}64$\,MiB KV from hot peers ($\alpha_{g_s}{\ge}0.99$) onto busy peers; and
+(3)~a bandwidth-scaled cross-node cap (${\approx}0.11\,\mathrm{s}{\cdot}R_{\text{p2p}}(\text{xnode})$, 128\,MiB on 1.12\,GB/s Ethernet) keeps large MoT KV intra-node while permitting cross-node semantic bridges.
 
 \paragraph{Lossless State and Concurrency Enablers (E1--E4).}
-Four engineering enablers support both cores without claiming prefix sharing or mirroring as primary novelties:
-(E1)~\emph{CoW 3-way CFG views} alias 99.7--99.9\% shared \texttt{main}/\texttt{cfg\_text} prefixes ($\texttt{t}[:L_{\text{sh}}]$, $-49.9\%$ KV~\cite{zheng2024sglang}); default \texttt{strict\_lossless} calls the identical FlashAttention-2 (FA2)~\cite{dao2024flashattention2} kernel as \texttt{Mono-DP} (288/288 \texttt{uint8} SHAs, $\text{SSIM}{=}1.0000$; optional \texttt{FlashPrefix-CFG} log-sum-exp merge skips prefix re-reads with minor \texttt{bf16} drift); \texttt{Prism+Tetri+CoW} shares the same CoW.
-(E2)~\emph{Bit-exact GPU loopback} runs 1D \texttt{float64} kernels matching Pillow 22-bit bicubic and TorchVision \texttt{int16} in HBM, cutting 68.7--140.7\,ms/turn PIL overhead (180.56\,ms w/ decode; FP32/CPU fallback on 1:64-FP64 GPUs).
-(E3)~\emph{Lazy NUMA mirror \& PCIe pacing} allocate \texttt{memfd} (\texttt{mbind}+\texttt{cuMemHostRegister}) under a socket lock on first eviction (0.018/0.15\,GiB GPU/node idle; 9.82\,s one-time init at $\alpha_g{=}0.5$, pre-warmable; 24.5\,GiB/node [$4.0\times$ below 98.0\,GiB]), while per-root FIFO \texttt{flock(LOCK\_EX)} serializes bulk morphs (${\ge}\min(8, L/4)$ layers, preventing $12.32{\to}3.09$\,GB/s collapse), enqueuing all layer H2Ds upfront on the copy stream so the \texttt{sync\_expert\_h2d} daemon releases independently of AR yields (KV unpaced).
+Four engineering enablers support both cores without claiming prefix sharing or host mirroring as primary novelties:
+(E1)~\emph{CoW 3-way CFG views} alias 99.7--99.9\% shared \texttt{main}/\texttt{cfg\_text} prefixes ($\texttt{t}[:L_{\text{sh}}]$, $-49.9\%$ KV~\cite{zheng2024sglang}); default \texttt{strict\_lossless} invokes the identical FlashAttention-2 (FA2)~\cite{dao2024flashattention2} kernel as monolithic serving (288/288 \texttt{uint8} SHAs, $\text{SSIM}{=}1.0000$; optional \texttt{FlashPrefix-CFG} log-sum-exp merge skips prefix re-reads with minor \texttt{bf16} drift), and our ablations isolate CoW and loopback independently (\S\ref{sec:eval-ablation}).
+(E2)~\emph{Bit-exact GPU loopback} executes 1D \texttt{float64} kernels matching Pillow 22-bit bicubic and TorchVision \texttt{int16} in HBM, eliminating 68.7--140.7\,ms/turn PIL overhead (180.56\,ms with decode; FP32/CPU fallback on 1:64-FP64 GPUs).
+(E3)~\emph{Lazy NUMA mirror \& PCIe pacing} allocate \texttt{memfd} (\texttt{mbind}+\texttt{cuMemHostRegister}) under a socket lock on first eviction (0.018/0.15\,GiB GPU/node idle; 9.82\,s one-time init at $\alpha_g{=}0.5$, pre-warmable; 24.5\,GiB/node, $4.0\times$ below 98.0\,GiB), while per-root FIFO \texttt{flock(LOCK\_EX)} serializes bulk morphs (${\ge}\min(8, L/4)$ layers, preventing $12.32{\to}3.09$\,GB/s collapse), enqueuing all layer H2Ds upfront on the copy stream so the sync daemon releases independently of AR yields (KV remains unpaced).
 (E4)~\emph{Deadlock-free P2P} overlaps grouped \texttt{ncclSend}/\texttt{ncclRecv} in rank order ($\min{<}\max$, coordinator-serialized cycles) with DRAM fallback.

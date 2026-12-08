@@ -1,0 +1,5 @@
+config,host_shmem_gib
+40GB Lazy,0.15
+35GiB NUMA,24.65
+35GiB −NUMA,98.15
+Naive (DNF),182.16

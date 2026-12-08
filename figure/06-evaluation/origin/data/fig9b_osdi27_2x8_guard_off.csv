@@ -1,0 +1,5 @@
+policy,turn_slo_pct,sess_slo_pct,active_jct_p95_s,survival_pct,oom_steady,oom_total,turn_goodput_tps
+morphserve,46.1,27.1,494.4,100.0,0,0,2.233
+prism_tetriserve_whole_turn,36.6,19.6,795.8,100.0,0,0,1.773
+static_nccl_fission_kvswap,17.4,3.3,819.7,99.6,1,2,0.840
+monolithic_kv_swap,5.0,2.1,951.1,100.0,0,0,0.240

@@ -1,0 +1,10 @@
+variant,turn_slo_pct,sess_slo_pct,ttft_p95_s,tpot_p95_ms,active_jct_p95_s,survival_pct,oom_steady,oom_total
+full_morphserve,66.8,46.3,2.23,71.1,185.4,100.0,0,0
+no_m4_layer_chunk,39.9,13.8,24.36,58.7,151.7,100.0,0,0
+no_substep_preempt,59.2,36.3,2.86,58.5,172.6,100.0,0,0
+no_ar_coalesce,59.2,33.8,2.15,103.6,171.4,100.0,0,0
+no_queue_sched,58.0,40.0,3.34,60.7,281.4,100.0,0,0
+no_cow_only,63.0,42.5,2.14,70.5,157.3,92.5,6,8
+no_loopback_only,62.6,41.3,2.24,69.1,187.0,100.0,0,0
+no_m2_dual_path,65.5,41.3,2.43,71.4,262.8,100.0,0,0
+no_m1_tripool_vmm,66.8,46.3,2.17,72.3,162.3,100.0,0,0

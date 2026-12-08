@@ -1,5 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-\sysname{} resolves the paradigm-binding dilemma via CPTGs, co-designing temporal (C1: $k$-layer EDF yields, $[B, d]$ AR) and resource elasticity (C2: dual-tier \texttt{TriPool-VMM}, routing, drop-clean morphing) with four enablers (CoW, loopback, NUMA/PCIe, rank-ordered P2P).
-On 8-/16-GPU A100s (\texttt{BAGEL}, \texttt{InternVL-U}; 40\,GB, 35/12\,GiB), \sysname{} holds 0 OOMs ($B{=}1$ exact), lifts RPS $1.33\times$ over swap/\texttt{vLLM-Omni} ($1.72{\times}$--$1.77\times$ TTFT vs.\ \texttt{WT}/\texttt{+CoW}), cuts JCT up to $2.13\times$ ($1.57{\times}$--$3.40\times$ DiT), and scales to 16-GPU Ethernet ($1.88{\times}$--$1.97\times$, $+9.6\%$ \texttt{+CoW} [\texttt{ON}]) and 35\,GiB morphing ($2.27{\times}$--$2.41\times$ DiT, 127--171 merges).
+\sysname{} resolves paradigm binding via CPTGs, co-designing temporal elasticity (C1: $k$-layer/sub-layer EDF yields, $[B, d]$ AR coalescing, causal queueing) and resource elasticity (C2: dual-tier \texttt{TriPool-VMM}, state-aware routing, drop-clean morphing) with four lossless enablers (CoW, loopback, NUMA/PCIe mirroring, rank-ordered P2P).
+On 8- and 16-GPU A100s (\texttt{BAGEL}, \texttt{InternVL-U}; 40\,GB, $b{=}2$ VAE, 35/12\,GiB), \sysname{} holds 0 steady OOMs with bit-exact $B{=}1$ parity, clears 92.1/85.0\% SLO at $q{=}0.15$, and sweeps every load, SLO tier, burstiness level, and 360\,s phase-shift ($2.33{\times}$--$3.57\times$ lower JCT, 80.7\% util) vs.\ FCFS and symmetric queues.
+It eliminates $b{=}2$ VAE and 35\,GiB OOMs ($0$ vs.\ $3/4$ \texttt{-VMM}, $25$--$52$ \texttt{WT}), closes $1024^2$ CG preemption ($98.9\%$ at $2\times$ CG), and scales at $1.97\times$ ($98.5\%$) on 16-GPU Ethernet ($+25.9\%$ goodput, $1.61\times$ lower JCT).

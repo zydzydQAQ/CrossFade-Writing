@@ -3029,8 +3029,8 @@ def _verify_pdf_fonts(pdf_path: Path) -> None:
 
 def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     d3 = bundle["fig3"]
-    fig, axes = plt.subplots(2, 2, figsize=(7.000, 3.44))
-    fig.subplots_adjust(left=0.072, right=0.988, bottom=0.132, top=0.898, wspace=0.255, hspace=0.625)
+    fig, axes = plt.subplots(2, 2, figsize=(7.000, 3.54))
+    fig.subplots_adjust(left=0.072, right=0.988, bottom=0.152, top=0.902, wspace=0.255, hspace=0.610)
 
     # --- Panel (a): Live 40 GB & 35 GiB Quota HBM Wall (b=1 & b=2 VAE, C=1..12) ---
     ax = axes[0, 0]
@@ -3157,10 +3157,20 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     ax.annotate(
         f"128 MiB: {rows_b[idx_128][2]:.2f} ms ({sp_128:.1f}×)",
         xy=(rows_b[idx_128][0], rows_b[idx_128][2] * 1.18),
-        xytext=(335.0, 22.0),
+        xytext=(335.0, 36.0),
         ha="right", va="center", fontsize=5.6, fontweight="bold", color="#B91C1C",
         arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=0.80),
     )
+    idx_256 = next((i for i, r in enumerate(rows_b) if r[0] == 256), None)
+    if idx_256 is not None:
+        ax.annotate(
+            f"256 MiB: {rows_b[idx_256][3]:.2f} ms\n(unpaced; min 0.20)",
+            xy=(rows_b[idx_256][0], rows_b[idx_256][3] * 1.22),
+            xytext=(335.0, 9.2),
+            ha="right", va="center", fontsize=5.0, color="#1D4ED8",
+            arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=0.65, shrinkA=1.0, shrinkB=2.0),
+            zorder=7,
+        )
     bc = d3.get("b_carve")
     if bc is not None:
         ax.text(
@@ -3199,7 +3209,7 @@ def render_fig3(bundle: dict[str, Any], plt: Any, np: Any) -> Path:
     sh = d3.get("c_singlehop")
     if sh is not None:
         xo_lines = [
-            "Single-Hop (γ=1): 4P-UPI / Eth.",
+            "Single-Hop: 4P-UPI / Eth.",
             f"IVL-U (0.44 MiB): {sh['ivlu_4p_xsock_ms']:.2f} / {sh['ivlu_eth_ms']:.1f} ms → Ship",
             f"BAGEL T0 (4.9 MiB): {sh['t0_4p_xsock_ms']:.2f} / {sh['t0_eth_ms']:.1f} ms → Ship",
             f"BAGEL T3 (978 MiB): {sh['t3_cow_4p_xsock_ms']:.0f} / {sh['t3_cow_eth_ms']:.0f} ms → Morph",

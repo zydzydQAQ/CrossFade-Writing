@@ -22,6 +22,7 @@ Sohaib Ahmad, Qizheng Yang, Haoliang Wang, Ramesh~K. Sitaraman, and Hui Guan.
   query-aware model scaling.
 \newblock In {\em Proceedings of the Conference on Machine Learning and Systems
   (MLSys)}, volume~7, 2025.
+\newblock 16~pp., individually paginated in MLSys Proceedings.
 
 \bibitem{alibaba2026gentd26}
 {Alibaba Group}.
@@ -70,6 +71,7 @@ Tri Dao.
   partitioning.
 \newblock In {\em Proceedings of the International Conference on Learning
   Representations (ICLR)}, 2024.
+\newblock OpenReview (mZn2Xyh9Ec), 16~pp., unpaginated proceedings.
 
 \bibitem{dao2022flashattention}
 Tri Dao, Daniel~Y. Fu, Stefano Ermon, Atri Rudra, and Christopher R{\'e}.
@@ -174,6 +176,7 @@ Jonathan Ho and Tim Salimans.
 \newblock Classifier-free diffusion guidance.
 \newblock In {\em Proceedings of the NeurIPS Workshop on Deep Generative Models
   and Downstream Applications (NeurIPS-W)}, 2021.
+\newblock OpenReview (qw8AKxfYbI), 14~pp., unpaginated workshop proceedings.
 
 \bibitem{hong2026eevee}
 Zicong Hong, Yuyan Chen, Haoyue Zhang, Peng Li, Wuhui Chen, Song Guo, and
@@ -204,6 +207,7 @@ Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin, Rohan Sanda, Steven
 \newblock {M*}: A modular, extensible, serving system for multimodal models.
 \newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
   2026.
+\newblock arXiv:2606.12688; proceedings pagination pending.
 
 \bibitem{jiang2026flashps}
 Xiaoxiao Jiang, Suyi Li, Lingyun Yang, Tianyu Feng, Zhipeng Di, Weiyi Lu,
@@ -321,8 +325,8 @@ Matthias Minderer, Alexey Gritsenko, and Neil Houlsby.
 Konstantinos Papaioannou and Thaleia~Dimitra Doudali.
 \newblock Rocks, pebbles and sand: Modality-aware scheduling for multimodal
   large language model inference.
-\newblock In {\em Proceedings of the ACM SIGOPS Annual Technical Conference
-  (ATC)}, pages 67--82, 2026.
+\newblock In {\em Proceedings of the USENIX Annual Technical Conference (ATC)},
+  pages 67--82, 2026.
 
 \bibitem{patel2024splitwise}
 Pratyush Patel, Esha Choukse, Chaojie Zhang, Aashaka Shah, {\'I}{\~n}igo Goiri,
@@ -562,6 +566,7 @@ Jinxin Yu, Xueqing Chen, Yudong Pan, Lian Liu, Shengwen Liang, Huawei Li,
   token-wise reuse.
 \newblock In {\em Proceedings of the International Conference on Machine
   Learning (ICML)}, 2026.
+\newblock OpenReview; PMLR proceedings pagination pending.
 
 \bibitem{yu2026prism}
 Shan Yu, Yifan Qiao, Mingyuan Ma, Yangmin Li, Shuo Yang, Xinyuan Tong, Yang
